@@ -4,6 +4,8 @@ Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
 
 Run local models on an Apple Silicon Mac. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py) for the installer, model manager and web dashboard. That's the only file you need. The installer downloads the weights and runtime you choose.
 
+[**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
+
 [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
 ## Start here
@@ -160,7 +162,9 @@ The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token p
 
 ## Other models
 
-`advisor --all` lists model variants and memory estimates. `inventory --all --details` distinguishes installed files from available downloads. The catalog includes Qwen, DeepSeek, GLM, Inkling, Nemotron and Apex, with MLX-Serve, oMLX, llama.cpp, DS4 and Sushi runtimes. Some profiles are experimental. Optional components include Z-Image Turbo, LTX video and GUI integrations.
+The [support catalog](catalog/README.md) compares 26 chat model keys and 42 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
+
+Use the [recipe guide](recipes/README.md) for exact versions, weight sources, memory and cache settings, and commands for each variant. Run `advisor --all` for memory estimates or `inventory --all --details` to see which files are already installed.
 
 For **stock Qwen4** with the same 1M window on a 128 GiB or larger Mac, stop the running model first:
 

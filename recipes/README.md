@@ -1,0 +1,666 @@
+# Model and runtime recipes
+
+[RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
+
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.11**, catalog `2026-12-14.5`.
+
+| I want to… | Go to |
+|---|---|
+| Run the 1M Cyber or stock checkpoint | [Qwen4 on MLX](#qwen4-on-mlx) |
+| Compare stock GGUF, a LoRA and a draft model | [Qwen4 on llama.cpp](#qwen4-on-llamacpp) |
+| Start on a smaller Mac | [Qwen3.6](#qwen36) · [Inkling 2 Mini](#inkling-2-mini) · [Nemotron Bolt](#nemotron-bolt) |
+| Compare runtimes for the same family | [Qwen3.8](#qwen38-flash-next) · [GLM and Apex](#glm-and-apex) |
+| Run DeepSeek or tune SSD reuse | [DeepSeek Flash](#deepseek-flash) · [DeepSeek 1017](#deepseek-1017) |
+| Generate media or check a build | [Image and video](#image-and-video) · [Runtime builds](#runtime-builds) · [Verify a recipe](#verify-a-recipe) |
+
+## Using a recipe
+
+Expand the **Preview** below any table. Each command selects one variant and prints its plan. Replace `plan` with `install` after checking disk and memory. Stop the model before changing variants. For example, on a Mac with at least 128 GiB:
+
+```sh
+python3 roadwarrior.py install --components omp,qwen4-cyber \
+  --variants qwen4-cyber=oq4e-mtp-mlxserve-26.12.4
+python3 roadwarrior.py start qwen4-cyber
+python3 roadwarrior.py monitor open
+```
+
+**Files** is the catalog weight estimate, not peak memory or the space needed for a fresh install. Shared weights are counted in each row. **OMP window / output** gives the normal route limits before RAM-tier caps. Output is part of the window. Client compaction can begin earlier. Unless specified, the model or client supplies sampling defaults.
+
+**Prefill** reads input. **Decode** writes output. **MTP** drafts several tokens for the main model to check. A **prefix cache** saves work when the beginning of a prompt repeats. The **KV cache** holds attention state. Neither cache increases the context limit.
+
+## Qwen4 on MLX
+
+**Choose by checkpoint first.** Cyber is a complete, separately downloaded model. The two stock options share seven shards and port 18427. Switching between them changes the engine, not the weights.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `qwen4-cyber=oq4e-mtp-mlxserve-26.12.4` | 32.82 GiB | 1,048,576 / 8,192 | **Low-refusal** · **Recommended for 128 GiB+**. Full Cyber oQ4e checkpoint on MLX-Serve 26.12.4. No runtime adapter. |
+| `qwen4-omlx=oq4e-mlxserve-26.12.4` | 32.80 GiB | 1,048,576 / 8,192 | **Stock** · Same MLX-Serve configuration, with the original oQ4e checkpoint. |
+| `qwen4-omlx=oq4e-mtp-085` | 32.80 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.5 with MLX 0.32.5. Shorter window, MTP on, cache off. Uses pinned per-model tokenizer and processor code. |
+
+<details>
+<summary>Preview these 3 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**qwen4-cyber** · `oq4e-mtp-mlxserve-26.12.4`  
+[allitojimenez/Qwen4-35B-A3B-Cyber-oQ4e-mtp @ aa3650d5](https://huggingface.co/allitojimenez/Qwen4-35B-A3B-Cyber-oQ4e-mtp/tree/aa3650d58ede34273b954e75d9383af736dcef74)  
+API: `127.0.0.1:18428/v1` · `Qwen4-35B-A3B-Cyber-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-cyber --variants qwen4-cyber=oq4e-mtp-mlxserve-26.12.4
+```
+
+**qwen4-omlx** · `oq4e-mlxserve-26.12.4`  
+[mlx-community/Qwen4-35B-A3B-oQ4e-mtp @ b2ba2a33](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/tree/b2ba2a33a33b9885ec2795ad418bcf54735499d1)  
+API: `127.0.0.1:18427/v1` · `Qwen4-35B-A3B-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq4e-mlxserve-26.12.4
+```
+
+**qwen4-omlx** · `oq4e-mtp-085`  
+[mlx-community/Qwen4-35B-A3B-oQ4e-mtp @ b2ba2a33](https://huggingface.co/mlx-community/Qwen4-35B-A3B-oQ4e-mtp/tree/b2ba2a33a33b9885ec2795ad418bcf54735499d1)  
+API: `127.0.0.1:18427/v1` · `Qwen4-35B-A3B-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq4e-mtp-085
+```
+
+</details>
+
+| MLX-Serve 26.12.4 setting | How it affects a request |
+|---|---|
+| 1,048,576 context · 8,192 output | Up to 1,040,384 input tokens including system messages, images and tools when reserving the full reply. |
+| 2 concurrent slots · native MTP | Two requests can overlap. A slot is not a guarantee of a second full 1M window. |
+| 4 hot prefixes · 28 GiB total | Shared RAM budget across prefixes, not 28 GiB per entry. No disk prefix cache. |
+| 84 GiB GPU ceiling | Includes weights, active KV and hot prefixes. The manager also reserves 8 GiB for macOS. |
+| 1,200 s timeout | Allows long cold prefills. A near-full Cyber input took about 280 s before its first token. |
+
+On the M5 Max Cyber run, the engine reported **8,192-token prefill chunks**, unquantized KV, adaptive MTP depth 6 with exact acceptance, and prompt lookup with a 3-token key and 5-token draft. Sampling defaults were temperature 1, top-p 0.95 and top-k 20. These are runtime readings, not forced per-request settings. Check **Loaded** for the settings on your machine.
+
+> [!NOTE]
+> The Cyber capacity check returned one token. A separate stock test generated the full 8,192 tokens, and a stock retrieval check found 8 of 8 markers at 1,048,064 input tokens with prefix reuse. These are different tests. For Qwen4 in OMP, choose `off`, `low`, `high` or `xhigh` with **Shift+Tab**.
+
+## Qwen4 on llama.cpp
+
+All three recipes use **llama.cpp b13077**, three Q4_K_M shards, a Q8 vision projector, Jinja templates, one slot and a GPU layer request of 99. The Cyber links point to the **adapter source**; the base and optional draft sidecar come from the stock repository.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `qwen4-gguf=q4km` | 31.21 GiB | 32,768 / 8,192 | **Stock** · 32,768 context. No LoRA and no MTP sidecar required. |
+| `qwen4-gguf=q4km-cyber-lora` | 31.28 GiB | 1,048,576 / 8,192 | **Low-refusal** · Adds the 74 MB Cyber LoRA. Serial decoding, with no draft model. |
+| `qwen4-gguf=q4km-cyber-lora-mtp` | 32.29 GiB | 1,048,576 / 8,192 | **Low-refusal** · Adds the Q4_0 draft model, up to 3 draft tokens, 99 draft GPU layers and a 20 GiB RAM prompt cache. |
+
+<details>
+<summary>Preview these 3 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**qwen4-gguf** · `q4km`  
+[ggml-org/Qwen4-35B-A3B-GGUF @ a13293c9](https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/a13293c9b6e09d4a3d767b3f5cad8e0b8491eb11)  
+API: `127.0.0.1:18426/v1` · `Qwen4-35B-A3B-GGUF`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-gguf --variants qwen4-gguf=q4km
+```
+
+**qwen4-gguf** · `q4km-cyber-lora`  
+[sergiogmn/Qwen4-35B-A3B-Cyber-GGUF @ a9f200d7](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF/tree/a9f200d7d361c32648c305201b919bf5f826dd95)  
+API: `127.0.0.1:18426/v1` · `Qwen4-35B-A3B-Cyber`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-gguf --variants qwen4-gguf=q4km-cyber-lora
+```
+
+**qwen4-gguf** · `q4km-cyber-lora-mtp`  
+[sergiogmn/Qwen4-35B-A3B-Cyber-GGUF @ a9f200d7](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF/tree/a9f200d7d361c32648c305201b919bf5f826dd95)  
+API: `127.0.0.1:18426/v1` · `Qwen4-35B-A3B-Cyber`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-gguf --variants qwen4-gguf=q4km-cyber-lora-mtp
+```
+
+</details>
+
+Both adapter modes have a configured 1M window, but the recorded functional checks were at 32K. With `qwen4-gguf` installed, `python3 roadwarrior.py prefetch-qwen4-mtp` downloads or verifies the sidecar without changing the selected mode.
+
+## Qwen3.6
+
+Both variants use the same 35B-A3B 4-bit checkpoint and port 18084. On 32, 64 and 96 GiB Macs, guided setup caps the MLX-Serve OMP window at 16,384, 65,536 and 131,072 tokens respectively. The server ceiling stays at 262,144.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `qwen36=mlx4` | 19.47 GiB | 262,144 / 32,768 | **Stock** · **Recommended for 32–96 GiB**. MLX-Serve 26.10.1 with vision and a separate 4-bit MTP head. |
+| `qwen36=paddock` | 19.47 GiB | 32,768 / 4,096 | **Stock** · Paddock Metal, batch size 1, text only. Optional Studio UI on port 11500. |
+
+<details>
+<summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**qwen36** · `mlx4`  
+[mlx-community/Qwen3.6-35B-A3B-4bit @ 38740b84](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-4bit/tree/38740b847e4cb78f352aba30aa41c76e08e6eb46)  
+API: `127.0.0.1:18084/v1` · `Qwen3.6-35B-A3B-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen36 --variants qwen36=mlx4
+```
+
+**qwen36** · `paddock`  
+[mlx-community/Qwen3.6-35B-A3B-4bit @ 38740b84](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-4bit/tree/38740b847e4cb78f352aba30aa41c76e08e6eb46)  
+API: `127.0.0.1:18084/v1` · `Qwen3.6-35B-A3B-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen36 --variants qwen36=paddock
+```
+
+</details>
+
+The MLX-Serve recipe uses [these MTP weights](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-MTP-4bit/tree/0295b81421bf4d0fccca9a7c0fcfb1418dda3516). Installation renames tensor namespaces in the header without changing the tensor bytes. The sampling and cache controls follow the single-stream settings below.
+
+## Qwen3.8 Flash Next
+
+### Single-stream MLX-Serve
+
+These recipes and Qwen3.6 MLX-Serve use **one request, one resident model, 8,192-token prefill chunks and a 7,200 s timeout**. KV quantization, decode attention quantization, prompt lookup and external drafting are off. Prefix and tokenizer cache entries are both zero. MTP depth is 3 when enabled.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `qwen-fast=mlxserve4-uncensored-26.11.3` | 99.96 GiB | 262,144 / 32,768 | **Uncensored** · ARC4NUM 4-bit, MLX-Serve 26.11.3 with MTP. Plugins and MXFP8 conversion of the output head are disabled. |
+| `qwen-fast=mlxserve4-uncensored` | 99.96 GiB | 262,144 / 32,768 | **Uncensored** · MLX-Serve 26.10.3 with MTP. Same ARC4NUM checkpoint, previous engine. |
+| `qwen-fast=mlxserve4-uncensored-26.10.1` | 99.96 GiB | 262,144 / 32,768 | **Uncensored** · MLX-Serve 26.10.1 with MTP. Experimental comparison; vision untested on this build. |
+| `qwen-stock=mixed4-8` | 99.96 GiB | 262,144 / 32,768 | **Stock** · MLX-Serve 26.10.3 with MTP, mixed 4/8-bit weights, n-gram table and vision encoder. |
+| `qwen-fp4-local=modelopt-fp4-serial` | 95.24 GiB | 262,144 / 8,192 | **Stock** · MLX-Serve 26.10.3. NVIDIA ModelOpt NVFP4 experts, mixed MXFP8 and BF16 modules. MTP disabled. |
+| `qwen-fp4-local=modelopt-fp4-mtp` | 95.24 GiB | 262,144 / 8,192 | **Stock** · Same ModelOpt weights and engine, with MTP enabled. Both FP4 modes cap the reclaimable MLX buffer cache at 256 MiB. |
+
+<details>
+<summary>Preview these 6 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**qwen-fast** · `mlxserve4-uncensored-26.11.3`  
+[ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit @ 9ebf9993](https://huggingface.co/ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit/tree/9ebf9993b1eaec96aec938bf883601b51a90393b)  
+API: `127.0.0.1:18082/v1` · `Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-fast --variants qwen-fast=mlxserve4-uncensored-26.11.3
+```
+
+**qwen-fast** · `mlxserve4-uncensored`  
+[ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit @ 9ebf9993](https://huggingface.co/ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit/tree/9ebf9993b1eaec96aec938bf883601b51a90393b)  
+API: `127.0.0.1:18082/v1` · `Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-fast --variants qwen-fast=mlxserve4-uncensored
+```
+
+**qwen-fast** · `mlxserve4-uncensored-26.10.1`  
+[ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit @ 9ebf9993](https://huggingface.co/ARC4NUM/Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit/tree/9ebf9993b1eaec96aec938bf883601b51a90393b)  
+API: `127.0.0.1:18082/v1` · `Qwen3.8-Flash-Next-Uncensored-MLX-Serve-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-fast --variants qwen-fast=mlxserve4-uncensored-26.10.1
+```
+
+**qwen-stock** · `mixed4-8`  
+[ddalcu/Qwen3.8-Flash-Next-MLX-Serve-mixed-4-8bit @ ef5b919d](https://huggingface.co/ddalcu/Qwen3.8-Flash-Next-MLX-Serve-mixed-4-8bit/tree/ef5b919d31534faa1997666f1a22d362cd6383cd)  
+API: `127.0.0.1:18083/v1` · `Qwen3.8-Flash-Next-MLX-Serve-mixed-4-8bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-stock --variants qwen-stock=mixed4-8
+```
+
+**qwen-fp4-local** · `modelopt-fp4-serial`  
+[nvidia/Qwen3.8-Flash-Next-FP4-Local @ b9ce18a6](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local/tree/b9ce18a6887e18c089fdea8509a33e63429a3300)  
+API: `127.0.0.1:18416/v1` · `Qwen3.8-Flash-Next-FP4-Local`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-fp4-local --variants qwen-fp4-local=modelopt-fp4-serial
+```
+
+**qwen-fp4-local** · `modelopt-fp4-mtp`  
+[nvidia/Qwen3.8-Flash-Next-FP4-Local @ b9ce18a6](https://huggingface.co/nvidia/Qwen3.8-Flash-Next-FP4-Local/tree/b9ce18a6887e18c089fdea8509a33e63429a3300)  
+API: `127.0.0.1:18416/v1` · `Qwen3.8-Flash-Next-FP4-Local`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-fp4-local --variants qwen-fp4-local=modelopt-fp4-mtp
+```
+
+</details>
+
+### oMLX and Sushi
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `qwen=oq4-abliterated` | 106.26 GiB | 163,840 / 32,768 | **Abliterated** · oMLX 0.7.2. Serial oQ4e with a 262,144-token server window. The standard agent window is smaller. |
+| `qwen=oq2` | 63.05 GiB | 131,072 / 32,768 | **Stock** · oMLX 0.7.2. Lighter oQ2 conversion with a 131,072-token server window. Uses the same API alias as the other qwen variant. |
+| `cyber-frost=mixed4568-native-serial-ple-ssd` | 106.27 GiB | 139,264 / 8,192 | **Cyber post-train** · oMLX 0.7.2. Mixed 4/5/6/8-bit, group size 32. The publisher template always enables reasoning. Server window 262,144. |
+| `qwen-sushi=stq275-dflash2` | 77.05 GiB | 262,144 / 8,192 | **Stock** · Sushi 1.4.1. Text-only, mixed 2–4-bit expert banks at 2.75 bits per weight and 8-bit dense layers. |
+
+<details>
+<summary>Preview these 4 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**qwen** · `oq4-abliterated`  
+[grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit @ 78735a47](https://huggingface.co/grant-ai/Qwen3.8-Flash-Next-Abliterated-MLX-4bit/tree/78735a47c7b31bb7012b275c504b55a7508b3aab)  
+API: `127.0.0.1:8002/v1` · `qwen3.8-flash-next-abliterated`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen --variants qwen=oq4-abliterated
+```
+
+**qwen** · `oq2`  
+[Vontra/Qwen3.8-Flash-Next-MLX-oQ2 @ d19b088e](https://huggingface.co/Vontra/Qwen3.8-Flash-Next-MLX-oQ2/tree/d19b088ea59cac4206d6ecd5eddec54f96934209)  
+API: `127.0.0.1:8002/v1` · `qwen3.8-flash-next-abliterated`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen --variants qwen=oq2
+```
+
+**cyber-frost** · `mixed4568-native-serial-ple-ssd`  
+[grant-ai/CYBER-FROST-3.8-MLX-4bit @ ddec1541](https://huggingface.co/grant-ai/CYBER-FROST-3.8-MLX-4bit/tree/ddec154115d16b044d8567254c6d34ff8ca7a2fb)  
+API: `127.0.0.1:18417/v1` · `CYBER-FROST-3.8-MLX-4bit`
+
+```sh
+python3 roadwarrior.py plan --components omp,cyber-frost --variants cyber-frost=mixed4568-native-serial-ple-ssd
+```
+
+**qwen-sushi** · `stq275-dflash2`  
+[beamster/Qwen3.8-Flash-Next-Sushi-STQ-2.75bpw @ 06011ea7](https://huggingface.co/beamster/Qwen3.8-Flash-Next-Sushi-STQ-2.75bpw/tree/06011ea7359b7b13dc1c697abaeac7042c5f8a89)  
+API: `127.0.0.1:18414/v1` · `Qwen3.8-Flash-Next-Sushi-STQ-2.75bpw`
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen-sushi --variants qwen-sushi=stq275-dflash2
+```
+
+</details>
+
+- **oMLX:** one request, balanced memory guard, SSD-backed per-layer embeddings, no MTP, DFlash or TurboQuant KV. Temperature 1, top-p 0.95, top-k 20. Both `qwen` variants use a 50 GB paged SSD cache and no hot cache. Cyber-Frost disables the prompt cache entirely.
+- **Sushi:** [DFlash2 drafter](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2/tree/a22a1744e85c17364dcc54a6a420af7135d4c7f6) depth 2–8, MTP depth 1–3, MTP lookup off. KV16, GDN32, 8,192-token prefill, no RAM or disk prefix cache, 7,200 s timeout.
+
+## DeepSeek Flash
+
+### V4 Flash 0731 and Vision
+
+The text profiles run on Metal with a 1,024-token prefill chunk. The two Quality128 recipes pair a main model with its matching DSpark support file. Headroom128 drops the draft model and reduces the context window. Several services advertise the same model ID, so use the **port and ID together**.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `deepseek-stock=quality128` | 102.56 GiB | 300,000 / 16,384 | **Stock** · DS4 with a dedicated stock Quality128 GGUF and DSpark. Text only. |
+| `deepseek=quality128` | 102.56 GiB | 300,000 / 16,384 | **Abliterated** · DS4 with the modified Quality128 weights and a matching DSpark file. |
+| `deepseek=headroom128` | 80.76 GiB | 65,536 / 16,384 | **Abliterated** · DS4 with the smaller target model only. Saves about 22 GiB of weight storage versus Quality128. |
+| `deepseek-vision=basic128` | 102.21 GiB | 300,000 / 4,000 | **Abliterated** · DS4 Vision with IQ2_M routed weights, a separate encoder and 1,024-token prefill. The normal launch uses the target alone; DSpark is optional. |
+| `deepseek-vision-stock=iq2s` | 96.65 GiB | 300,000 / 4,000 | **Stock** · llama.cpp b10797. Four IQ2_S shards and an F16 projector. Flash attention on, 99 GPU layers requested, batch 2,048, microbatch 1,024, one slot and no context shift. |
+
+<details>
+<summary>Preview these 5 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**deepseek-stock** · `quality128`  
+[apetersson/DeepSeek-V4-Flash-0731-DS4-Quality128 @ f07f3e15](https://huggingface.co/apetersson/DeepSeek-V4-Flash-0731-DS4-Quality128/tree/f07f3e15fb1e5555a12d7f9c3ac5e44497e0dade)  
+API: `127.0.0.1:8005/v1` · `deepseek-v4-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek-stock --variants deepseek-stock=quality128
+```
+
+**deepseek** · `quality128`  
+[apetersson/DeepSeek-V4-Flash-0731-Abliterated-DS4-Quality128 @ c0f4f59a](https://huggingface.co/apetersson/DeepSeek-V4-Flash-0731-Abliterated-DS4-Quality128/tree/c0f4f59a6d9eacad413293259a98ec7a53bec4f6)  
+API: `127.0.0.1:8001/v1` · `deepseek-v4-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek --variants deepseek=quality128
+```
+
+**deepseek** · `headroom128`  
+[apetersson/DeepSeek-V4-Flash-0731-Abliterated-DS4-Headroom128 @ 08f6c622](https://huggingface.co/apetersson/DeepSeek-V4-Flash-0731-Abliterated-DS4-Headroom128/tree/08f6c6225ab4d29a735ab7d48d46bd0a3a767a07)  
+API: `127.0.0.1:8001/v1` · `deepseek-v4-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek --variants deepseek=headroom128
+```
+
+**deepseek-vision** · `basic128`  
+[apetersson/DeepSeek-V4-Flash-Vision-Exp-Abliterated @ 71e308af](https://huggingface.co/apetersson/DeepSeek-V4-Flash-Vision-Exp-Abliterated/tree/71e308afc1120c9688da67e54d1b54fe6ddd5c94)  
+API: `127.0.0.1:8004/v1` · `deepseek-v4-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek-vision --variants deepseek-vision=basic128
+```
+
+**deepseek-vision-stock** · `iq2s`  
+[prometheusAIR/DeepSeek-V4-Flash-Vision-Exp-GGUF @ eca44366](https://huggingface.co/prometheusAIR/DeepSeek-V4-Flash-Vision-Exp-GGUF/tree/eca443662a651439b6adf0941395eb9ba8690037)  
+API: `127.0.0.1:8006/v1` · `deepseek-v4-flash-vision-stock`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek-vision-stock --variants deepseek-vision-stock=iq2s
+```
+
+</details>
+
+### V4.1 Flash on DS4
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `ds41=q2-ssd` | 340.60 GiB | 1,048,576 / 4,096 | **Stock** · DS4 ArgoDrive with the typed-example patch, Q2 weights and FP8 Engram. Text only, no drafting. SSD streaming with a 32 GB expert cache and a 512-token prefill cap. |
+
+<details>
+<summary>Preview this recipe · commands, checkpoint revisions and API IDs</summary>
+
+**ds41** · `q2-ssd`  
+[antirez/deepseek-v4.1-flash-gguf @ dd8a266f](https://huggingface.co/antirez/deepseek-v4.1-flash-gguf/tree/dd8a266f7145edc19e2334b46e19b6821f221dc7)  
+API: `127.0.0.1:18411/v1` · `deepseek-v4.1-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,ds41 --variants ds41=q2-ssd
+```
+
+</details>
+
+This recipe allocates a large context on a machine with much less RAM than the weight files occupy. Keep the weights on fast storage. The configured window is not a full-window retrieval result.
+
+## DeepSeek 1017
+
+All three recipes are text only and use Sushi with DSpark, **56 GiB resident budget**, a 1,024-token prefill chunk, a 7,200 s timeout and a 1,000,000-token server ceiling. The normal OMP budget leaves 65,536 tokens for input. The stock STQ pack averages 1.75 bits per routed expert weight, with a 4-bit trunk and 6-bit head.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `deepseek1017-stock=stq175-dspark-res88` | 309.31 GiB | 73,728 / 8,192 | **Stock** · Portable R5. The res88 name is historical. Two prefix entries, no idle RAM retention and an 8 GiB disk cache by default. |
+| `deepseek1017-stock=stq175-dspark-sushi173` | 309.31 GiB | 73,728 / 8,192 | **Stock** · Upstream Sushi 1.7.3. Same stock checkpoint and resident budget, but prefix reuse is off. |
+| `deepseek1017-abliterated=heretic-stq175-fp8w-res56` | 310.05 GiB | 73,728 / 8,192 | **Abliterated** · R5 with 38 locally derived FP8 attention projections. Keeps the stock expert weights and draft head. Prefix cache off. The source link identifies the modified input, not a prebuilt hybrid. |
+
+<details>
+<summary>Preview these 3 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**deepseek1017-stock** · `stq175-dspark-res88`  
+[beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw @ 07fec972](https://huggingface.co/beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw/tree/07fec972538639726b868f81e89d9d4f5005fe10)  
+API: `127.0.0.1:18418/v1` · `DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek1017-stock --variants deepseek1017-stock=stq175-dspark-res88
+```
+
+**deepseek1017-stock** · `stq175-dspark-sushi173`  
+[beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw @ 07fec972](https://huggingface.co/beamster/DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw/tree/07fec972538639726b868f81e89d9d4f5005fe10)  
+API: `127.0.0.1:18418/v1` · `DeepSeek-V4.1-Flash-1017-Sushi-STQ-1.75bpw`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek1017-stock --variants deepseek1017-stock=stq175-dspark-sushi173
+```
+
+**deepseek1017-abliterated** · `heretic-stq175-fp8w-res56`  
+[pqhaz/DeepSeek-V4.1-Flash-1017-heretic @ 12d58ad0](https://huggingface.co/pqhaz/DeepSeek-V4.1-Flash-1017-heretic/tree/12d58ad0878b5008e80d720251adb969a0069412)  
+API: `127.0.0.1:18420/v1` · `DeepSeek-V4.1-Flash-1017-Heretic-STQ175-FP8W`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek1017-abliterated --variants deepseek1017-abliterated=heretic-stq175-fp8w-res56
+```
+
+</details>
+
+**Switch prefix reuse on R5** · Each command restarts the running stock model. Choose one. Disk snapshots are separated by model and runtime manifest hashes.
+
+```sh
+python3 roadwarrior.py restart deepseek1017-stock --prefix-cache disk
+```
+
+```sh
+python3 roadwarrior.py restart deepseek1017-stock --prefix-cache off
+```
+
+## Inkling 2 Mini
+
+### MLX-LM and oMLX
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `inkling-stock=nvfp4-mxfp8` | 18.21 GiB | 32,768 / 8,192 | **Stock** · MLX-LM PR 2086 and MLX 0.32.4. NVFP4/MXFP8, local response parser, low reasoning effort, one prompt and one decode slot, two prompt-cache entries. |
+| `inkling-mtp=oq4e-mtp-084` | 15.71 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.4 with MLX 0.32.5 and MLX-VLM 0.8.1. Preferred MTP build for this family. |
+| `inkling-mtp=oq4e-mtp-083` | 15.71 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.3 with MLX 0.32.4 and MLX-VLM 0.7.11. Earlier MTP runtime with separate settings. |
+| `inkling-mtp=oq4e-mtp` | 15.71 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.2 with MLX 0.32.4. Original MTP runtime. |
+| `inkling-mtp=oq4e-serial` | 15.71 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.2 with MLX 0.32.4. Disables MTP for a same-weight comparison. |
+
+<details>
+<summary>Preview these 5 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**inkling-stock** · `nvfp4-mxfp8`  
+[thinkingmachines/Inkling-2-Mini @ b85c3cfa](https://huggingface.co/thinkingmachines/Inkling-2-Mini/tree/b85c3cfa615fc413cc9af3379f491b963f3b586a)  
+API: `127.0.0.1:18422/v1` · `Inkling-2-Mini-MLX`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-stock --variants inkling-stock=nvfp4-mxfp8
+```
+
+**inkling-mtp** · `oq4e-mtp-084`  
+[mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea0427](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp/tree/3eea042751cd296b7266628a8342c1749242e1fe)  
+API: `127.0.0.1:18423/v1` · `Inkling-2-Mini-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-mtp --variants inkling-mtp=oq4e-mtp-084
+```
+
+**inkling-mtp** · `oq4e-mtp-083`  
+[mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea0427](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp/tree/3eea042751cd296b7266628a8342c1749242e1fe)  
+API: `127.0.0.1:18423/v1` · `Inkling-2-Mini-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-mtp --variants inkling-mtp=oq4e-mtp-083
+```
+
+**inkling-mtp** · `oq4e-mtp`  
+[mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea0427](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp/tree/3eea042751cd296b7266628a8342c1749242e1fe)  
+API: `127.0.0.1:18423/v1` · `Inkling-2-Mini-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-mtp --variants inkling-mtp=oq4e-mtp
+```
+
+**inkling-mtp** · `oq4e-serial`  
+[mlx-community/Inkling-2-Mini-oQ4e-mtp @ 3eea0427](https://huggingface.co/mlx-community/Inkling-2-Mini-oQ4e-mtp/tree/3eea042751cd296b7266628a8342c1749242e1fe)  
+API: `127.0.0.1:18423/v1` · `Inkling-2-Mini-oQ4e-mtp`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-mtp --variants inkling-mtp=oq4e-serial
+```
+
+</details>
+
+The oMLX variants reuse the same oQ4e checkpoint. Each pins the model, disables the prompt cache and sets the server window to 131,072. In 0.8.3 and 0.8.4, asking for strict JSON relies on prompting rather than enforced decoding.
+
+### GGUF on llama.cpp
+
+One slot, 99 GPU layers requested, Jinja templates, low reasoning effort and a 32,768-token window. AtomicChat is text only. The official GGUF pair uses a Q8 vision projector.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `inkling-atomic=q4k` | 15.43 GiB | 32,768 / 8,192 | **Stock** · b12600. The AD-Q4_K base without an adapter. |
+| `inkling-atomic=q4k-lora` | 15.43 GiB | 32,768 / 8,192 | **Uncensored** · b12600. Adds the AtomicChat LoRA to the same base. The API alias changes to inkling-mini-adapter. |
+| `inkling-ggml=iq4nl` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b12600. Official IQ4_NL weights and projector. This is the first-install build. |
+| `inkling-ggml=iq4nl-13171` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b13171. Newer Metal kernels with the same model ID, port, weights and projector. |
+
+<details>
+<summary>Preview these 4 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**inkling-atomic** · `q4k`  
+[AtomicChat/Inkling-2-Mini-GGUF @ 4f0c56af](https://huggingface.co/AtomicChat/Inkling-2-Mini-GGUF/tree/4f0c56af7e0c242e620be6394983d245b8c3fd27)  
+API: `127.0.0.1:18424/v1` · `inkling-mini-stock`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-atomic --variants inkling-atomic=q4k
+```
+
+**inkling-atomic** · `q4k-lora`  
+[AtomicChat/Inkling-2-Mini-Uncensored-GGUF @ 40886ab6](https://huggingface.co/AtomicChat/Inkling-2-Mini-Uncensored-GGUF/tree/40886ab636cabb4decf4998224f790b462ab048e)  
+API: `127.0.0.1:18424/v1` · `inkling-mini-adapter`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-atomic --variants inkling-atomic=q4k-lora
+```
+
+**inkling-ggml** · `iq4nl`  
+[ggml-org/Inkling-2-Mini-GGUF @ e8a2cecf](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/tree/e8a2cecf0e78914f07cc27b9be711a9b2c7561d9)  
+API: `127.0.0.1:18425/v1` · `inkling-ggml-iq4nl`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-ggml --variants inkling-ggml=iq4nl
+```
+
+**inkling-ggml** · `iq4nl-13171`  
+[ggml-org/Inkling-2-Mini-GGUF @ e8a2cecf](https://huggingface.co/ggml-org/Inkling-2-Mini-GGUF/tree/e8a2cecf0e78914f07cc27b9be711a9b2c7561d9)  
+API: `127.0.0.1:18425/v1` · `inkling-ggml-iq4nl`
+
+```sh
+python3 roadwarrior.py plan --components omp,inkling-ggml --variants inkling-ggml=iq4nl-13171
+```
+
+</details>
+
+## GLM and Apex
+
+### GLM-5.3 Flash
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `glm=q2` | 90.93 GiB | 300,000 / 32,768 | **Stock** · DS4 Metal with an image encoder, embedded MTP and exact sampling. The server allows 32,768 output tokens. |
+| `glm=iq1s` | 86.69 GiB | 65,536 / 32,768 | **Stock** · DS4 Metal. UD-IQ1_S text-only build, no vision encoder or MTP. Shorter 65,536-token window. |
+| `glm-sushi=exl3-24bpw` | 91.10 GiB | 262,144 / 2,048 | **Stock** · Sushi 1.7.0. EXL3 at 2.4 bits per weight, KV8, 512-token prefill and 7,200 s timeout. No vision, drafting or prefix cache. |
+
+<details>
+<summary>Preview these 3 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**glm** · `q2`  
+[antirez/glm-5.3-flash-gguf @ b2fa29d7](https://huggingface.co/antirez/glm-5.3-flash-gguf/tree/b2fa29d7a6b410db11221c904973967b80b760f5)  
+API: `127.0.0.1:8003/v1` · `glm-5.3-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,glm --variants glm=q2
+```
+
+**glm** · `iq1s`  
+[unsloth/GLM-5.3-Flash-GGUF @ 2975ab41](https://huggingface.co/unsloth/GLM-5.3-Flash-GGUF/tree/2975ab414d30340466d8c51533c6e91f0cca64c1)  
+API: `127.0.0.1:8003/v1` · `glm-5.3-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,glm --variants glm=iq1s
+```
+
+**glm-sushi** · `exl3-24bpw`  
+[beamster/GLM-5.3-Flash-Sushi-2.4bpw @ 0bc3bf15](https://huggingface.co/beamster/GLM-5.3-Flash-Sushi-2.4bpw/tree/0bc3bf157723d2bb7723e31118addf48b22101b0)  
+API: `127.0.0.1:18421/v1` · `GLM-5.3-Flash-Sushi-2.4bpw`
+
+```sh
+python3 roadwarrior.py plan --components omp,glm-sushi --variants glm-sushi=exl3-24bpw
+```
+
+</details>
+
+**Choose a memory mode for GLM Sushi.** The default `ssd48` streams weights with a 48 GiB budget. `resident` removes the streaming budget and keeps the model in memory. A measured run used about 89 GiB of process RSS. Neither mode changes the checkpoint.
+
+```sh
+python3 roadwarrior.py start glm-sushi --glm-mode resident
+```
+
+Use `setup --glm-mode ssd48` to save the streaming preference instead of overriding one launch.
+
+### Apex Flash 1
+
+Both builds use the same patched DS4 engine, cold SSD streaming, a 16 GB expert cache and zero fully resident layers. No vision or drafting. The native output setting is 32,768; the client route reserves 4,096. Both have known failures with strict array arguments in tool calls.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `apex=ds4-mixed-q2` | 89.88 GiB | 1,048,576 / 4,096 | **Stock** · Mixed IQ2_XXS/Q2_K GGUF. Use the stock endpoint on port 18412 as the comparison baseline. |
+| `apex-abliterated=ds4-mixed-q2` | 89.88 GiB | 1,048,576 / 4,096 | **Abliterated** · Modified GGUF on port 18413. Its API model ID is identical to the stock profile. |
+
+<details>
+<summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**apex** · `ds4-mixed-q2`  
+[shamidk/apex-flash-1-DS4-Q2-GGUF @ fb11bd30](https://huggingface.co/shamidk/apex-flash-1-DS4-Q2-GGUF/tree/fb11bd30896b3bad991ab6a831f5969ab2bf2dd0)  
+API: `127.0.0.1:18412/v1` · `glm-5.3-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,apex --variants apex=ds4-mixed-q2
+```
+
+**apex-abliterated** · `ds4-mixed-q2`  
+[shamidk/apex-flash-1-abliterated-DS4-Q2-GGUF @ 4d6892da](https://huggingface.co/shamidk/apex-flash-1-abliterated-DS4-Q2-GGUF/tree/4d6892da780d6afc18d27aa796ab78c7fc697678)  
+API: `127.0.0.1:18413/v1` · `glm-5.3-flash`
+
+```sh
+python3 roadwarrior.py plan --components omp,apex-abliterated --variants apex-abliterated=ds4-mixed-q2
+```
+
+</details>
+
+## Nemotron Bolt
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `nemotron-bolt=native24gb-serial` | 23.35 GiB | 262,144 / 8,192 | **Stock** · oMLX 0.7.2 with MLX 0.32.4. IQ2_XXS experts, NVFP4 Mamba layers, Q8 attention and BF16 embeddings, router and vision layers. |
+
+<details>
+<summary>Preview this recipe · commands, checkpoint revisions and API IDs</summary>
+
+**nemotron-bolt** · `native24gb-serial`  
+[txgsync/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr-MLX @ 98c0cb75](https://huggingface.co/txgsync/NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr-MLX/tree/98c0cb759b3e6d7ee6f962a7282901a804498e54)  
+API: `127.0.0.1:18415/v1` · `NVIDIA-Nemotron-3.5-Bolt-74B-A9B-24GB-LiLiCorr-MLX`
+
+```sh
+python3 roadwarrior.py plan --components omp,nemotron-bolt --variants nemotron-bolt=native24gb-serial
+```
+
+</details>
+
+The model is pinned and preloaded in its own process. It uses a balanced memory guard, one request at a time, no prompt cache, no TurboQuant KV and no MTP or DFlash. Sampling defaults are temperature 1, top-p 0.95 and top-k 20. This profile permits the pinned model implementation to run Python code.
+
+## Image and video
+
+Stop large chat models first. These jobs run separately from the chat server and don't use OMP's token window.
+
+| Recipe | Inputs and defaults | Runtime |
+|---|---|---|
+| [Z-Image Turbo](https://huggingface.co/Tongyi-MAI/Z-Image-Turbo/tree/f332072aa78be7aecdf3ee76d5c247082da564a6) · `z-image` | BF16, 9 steps, low-memory VAE. Text to image or one reference image with strength control. | MFLUX 0.24.0 on MLX 0.32.2. Image API on 8890; CPU ComfyUI frontend on 8190. |
+| `flux-klein-9b` | FLUX.2 Klein 9B, 4 steps, full-precision VAE. One reference image for experimental edits. | Existing files only. Uses the image worker; no image-strength argument. |
+| `flux-klein-9b-unfiltered` | Same 4-step Klein recipe with the modified text encoder. | Existing files only. The installer does not acquire either Klein preset. |
+| [LTX 2.3 distilled](https://huggingface.co/dgrauet/ltx-2.3-mlx-q4/tree/f306259444116d71927188af2fbbf7fdc1a8089a) · `ltx-video` | Q4 transformer and [Gemma 3 12B 4-bit encoder](https://huggingface.co/mlx-community/gemma-3-12b-it-4bit/tree/86cc6a8dedbc456dd0e4af01a9d09f396f77e558). 640 × 384, 24 fps, seed 15, distilled 8 + 3 steps. | LTX-2-MLX 0.18.0, Python 3.11.13, MLX 0.32.2 and private FFmpeg/ffprobe 9.0.2. |
+| `ltx-comfy` | Text-to-video and image-to-video workflows returning a native video and MP4. | Adds a ComfyUI node for the same MLX worker. Requires the managed CPU frontend. |
+
+<details>
+<summary>Image and video commands</summary>
+
+**Image** · These paths assume the default library. The image CLI defaults to 1024 × 1024 and seed 42.
+
+```sh
+python3 roadwarrior.py install --components z-image
+python3 ~/models/image-generation/imagectl.py start
+python3 ~/models/image-generation/imagectl.py generate z-image-turbo 'A green ceramic pitcher on a wooden table' --size 1024x1024 --seed 42
+python3 ~/models/image-generation/imagectl.py stop
+```
+
+**Video** · The first `video` call checks readiness. Only `--generate` runs the job. Text accepts 49 or 97 frames. With `--reference`, use 49 frames.
+
+```sh
+python3 roadwarrior.py install --components ltx-video
+python3 roadwarrior.py video
+python3 roadwarrior.py video --generate --frames 49 --seed 15 --prompt 'A small red sailboat drifts across a pond.'
+```
+
+</details>
+
+## Runtime builds
+
+Model and engine versions are pinned independently. These identifiers are useful when comparing machines. A newer system-wide binary does not automatically replace a managed runtime.
+
+| Engine | What the installer uses |
+|---|---|
+| MLX-Serve | arm64 release archives. 26.12.4 (`83e69b6f`), 26.11.3 (`90047978`), 26.10.3 (`046b6476`) and 26.10.1 (`02bee553`). Stock and Cyber Qwen4 share the 26.12.4 binary, not the model files. |
+| oMLX | Versioned Python environments. 0.7.2 uses MLX 0.32.4. Inkling 0.8.2–0.8.4 and stock Qwen4 0.8.5 use their own package manifests. |
+| MLX-LM | Inkling stock uses the PR 2086 build `0.32.2+inkling.0c4c991` with Transformers 5.24.0, not the oMLX stack. |
+| llama.cpp | Qwen4 uses b13077, Inkling uses b12600 or b13171. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
+| DS4 | Separate Metal builds: Flash 0731 `8db89fe0`, Vision `e5b19e28`, GLM `767e5176`. V4.1 uses ArgoDrive `4f7b1400` with a typed-example patch. Apex uses `4bd088c2` with a schema patch. |
+| Sushi | Qwen 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
+| Paddock | Runner at `2d25d44e` with RoadWarrior's Qwen3.6 Metal patch, built using Cargo's locked dependency set. Studio 0.1.21 is separate. Start the model, then run `python3 roadwarrior.py paddock-studio`. |
+
+## Verify a recipe
+
+Use the first two commands to inspect the installer without loading a model. Choose a new or empty extraction directory. The last two commands check an installed model; full hashing reads all its weight files.
+
+```sh
+python3 roadwarrior.py bundle-info
+python3 roadwarrior.py bundle-extract ./roadwarrior-assets
+python3 roadwarrior.py doctor --components qwen4-cyber
+python3 roadwarrior.py verify --components qwen4-cyber --full-hash
+```
+
+In the extracted bundle, `core/modelctl.py` defines the service commands. For profiles with a dedicated launcher, inspect its `candidate.json`, `common.py` and runtime manifest. The [support catalog](../catalog/README.md#agents) lists compatible clients. In the [dashboard](../README.md#what-the-dashboard-measures), compare **Loaded** with **Live sessions** to distinguish configured limits from actual usage.
