@@ -85,7 +85,7 @@ Setup adds presets without selecting one. It can install OMP 19.6.0 if missing. 
 
 ![Two active requests with separate token counts, speeds and context usage](docs/media/live-sessions.gif)
 
-**Performance** keeps up to an hour in memory. Expand a graph for individual readings. **Recent requests** lists completed work separately. A gap means no reading. GPU and system RAM overlap on Apple Silicon; don't add them together.
+**Performance** keeps up to an hour in memory. Token rates, generated tokens and request times use lines to show trends across successive readings, not continuous activity between requests. Expand a graph for individual readings. **Recent requests** lists completed work separately. GPU and system RAM overlap on Apple Silicon; don't add them together.
 
 ![An OMP request using 73,124 tokens of context, with live cache, performance graphs and recent requests](docs/media/performance.png)
 
