@@ -2,6 +2,8 @@
 
 Run local models on an Apple Silicon Mac. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py) for the installer, model manager and web dashboard. That's the only file you need. The installer downloads the weights and runtime you choose.
 
+[Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
+
 ## Start here
 
 Use Python 3.9 or newer. The starter MLX profiles require macOS 15 or newer. Run these commands in the directory where you saved the script:
@@ -12,7 +14,7 @@ python3 roadwarrior.py plan        # Preview downloads and configuration changes
 python3 roadwarrior.py             # Choose 1 for guided setup, 2 to pick a model
 ```
 
-The wizard shows the plan before installing. It uses `~/models` for a new library. To put the library on another volume, place `--root /path/to/models` **before** the command and use the same path each time. Installation doesn't start a server or change your selected OMP model.
+The wizard shows the plan before installing. A new library defaults to `~/models`. RoadWarrior also recognizes an existing library beside the script or in its `models/` subdirectory. To choose another directory under your home folder, put `--root "$HOME/LocalAI/models"` **before** the command and use it consistently. Installation doesn't start a server or change your selected OMP model.
 
 | Unified memory | Suggested model | Agent context / output tokens |
 |---|---|---:|
@@ -23,26 +25,83 @@ The wizard shows the plan before installing. It uses `~/models` for a new librar
 
 **Qwen4 Cyber** is a refusal-reduced checkpoint, not the GGUF adapter. Allow 32.82 GiB for its files, plus the runtime and at least 10 GiB of free space. Prefer stock weights? Use `python3 roadwarrior.py install --components omp,qwen36` or see the [stock Qwen4 example](#other-models) below. Run one large model at a time.
 
-## Load a model
+## Command line (CLI)
+
+Use `python3 roadwarrior.py [global options] COMMAND [command options]`. You don't need the dashboard. For example, on a Mac with at least 64 GiB, preview and install the 64 GiB starter, then start Qwen3.6:
+
+```sh
+python3 roadwarrior.py plan --profile 64
+python3 roadwarrior.py install --profile 64
+python3 roadwarrior.py models
+python3 roadwarrior.py start qwen36
+python3 roadwarrior.py current
+```
+
+`models` lists service keys and states. `current` shows the active model and API address. `start` waits for readiness, then returns to the shell with the model running. Add `--follow` to stay attached to the log.
+
+```sh
+python3 roadwarrior.py logs qwen36 -n 50 --follow
+# Press Ctrl-C to leave the log. The model stays loaded.
+python3 roadwarrior.py restart qwen36
+python3 roadwarrior.py stop qwen36
+```
+
+If you installed the 128 GiB starter, use `qwen4-cyber` instead of `qwen36`. With both installed, `python3 roadwarrior.py switch qwen4-cyber` stops the current model and loads Cyber. `start` refuses to displace another model. `stop all` unloads all managed model services.
+
+### Choosing what to install
+
+| Option | When to use it |
+|---|---|
+| `--profile 64` | Pick a RAM tier from the table above. Omit it for automatic selection. |
+| `--components omp,qwen36` | Choose exact components instead of a tier. Don't combine with `--profile`. |
+| `--variants qwen36=paddock` | Select a particular runtime or weight variant. See `advisor --all` for names. |
+| `--dry-run` | Preview a supported operation without writing files. |
+| `--yes` | Accept the printed plan without prompting. Review `plan` first. |
+| `--skip-model-downloads` | Skip model snapshots. A staged profile still needs weights before it can run. |
+| `--skip-runtime-builds` | Skip local runtime creation. Useful when refreshing only the controller. |
+| `--wired-mode no` | Leave macOS wired memory unchanged (default). `session` lasts until reboot; `persistent` installs a LaunchDaemon. Both changes require `sudo`. |
+
+## Interactive terminal (TUI)
+
+Run `python3 roadwarrior.py` in a terminal. `wizard` and `setup` open the same menu. To preselect a RAM tier, run `python3 roadwarrior.py wizard --profile 64`. Type a menu number and press **Enter**.
+
+| Choice | Action |
+|---|---|
+| `1` | Guided install. Review the suggested RAM tier, model, disk space and plan before confirming. |
+| `2` | Choose components by number or name, separated by commas. Pick variants when offered. |
+| `3` / `4` | Repair the recorded installation / run read-only diagnostics. |
+| `5` / `6` / `7` | Open the hardware advisor / remove components / exit. |
+| `8` | Choose GLM Sushi's SSD streaming or fully resident mode. |
+| `9` | Open the model service picker. |
+| `10` | Start, open, check or stop the web dashboard. |
+| `11` / `12` | Register model routes in OMP / inspect the local inventory. |
+| `13` | Preview recovery after a crash or reboot. Repairs require confirmation. |
+| `14` | Add [OMP presets](#omp-presets) and optional settings. |
+
+### Model service picker
+
+After installing, choose **9** or run `python3 ~/models/modelctl.py` directly for the default library. For example, type `/qwen4`, press **Enter**, then type a visible model's number or key. If another model is active, the picker asks before switching, even when the filter hides it.
+
+| Input | Action |
+|---|---|
+| `/text` / `/` | Filter by name, key, backend or state / clear the filter. |
+| Number or key | Load that model and follow its log. **Enter** alone accepts the displayed default, if any. |
+| `s` | Check the visible services' health. |
+| `m` | Watch all services in the terminal, refreshed every two seconds. |
+| `l` | Follow the log for an active or selected model. |
+| `Ctrl-C` | Leave the log or live monitor without stopping inference. |
+| `x` | Choose a running model to stop and confirm. |
+| `h` / `q` | Show manager help / return to the wizard, or exit if launched directly. |
+
+## Web dashboard
 
 ```sh
 python3 roadwarrior.py monitor open
 ```
 
-Open [127.0.0.1:18799](http://127.0.0.1:18799/), select **Ready**, then **Load**. Selecting a row lets you compare settings without unloading anything. **Switch** stops the current model first. Closing the page leaves the server running.
+Open [127.0.0.1:18799](http://127.0.0.1:18799/), select **Ready**, then **Load**. Selecting a row lets you compare settings without unloading anything. **Switch** stops the current model first. Closing the page leaves the server running. `monitor stop` stops only the dashboard.
 
 ![Comparing three ready profiles while Qwen4 Cyber continues serving requests](docs/media/compare-models.gif)
-
-The same controls are available in the terminal. Use `qwen36` instead of `qwen4-cyber` if you installed the smaller starter.
-
-```sh
-python3 roadwarrior.py models
-python3 roadwarrior.py start qwen4-cyber
-python3 roadwarrior.py current
-python3 roadwarrior.py logs qwen4-cyber --follow
-```
-
-`Ctrl-C` stops following the log. Use `python3 roadwarrior.py stop qwen4-cyber` to unload the model, or `python3 roadwarrior.py monitor stop` to stop only the dashboard.
 
 ## Connect a client
 
@@ -122,3 +181,91 @@ python3 roadwarrior.py start qwen4-omlx
 | Run a local benchmark with the server stopped | `benchmark --models qwen4-cyber --samples 3` |
 
 To update, download the new script, stop the monitor, run `python3 roadwarrior.py install --components core`, then reopen the monitor. Rewire the affected models if their client settings changed. Use `--help` on any command for the full options. Model weights and runtimes have their own upstream licenses.
+
+## Command reference
+
+Use `--help` before a command for the full list, or after it for that command's arguments and flags:
+
+```sh
+python3 roadwarrior.py --version
+python3 roadwarrior.py --help
+python3 roadwarrior.py install --help
+python3 roadwarrior.py wire --help
+python3 roadwarrior.py monitor --help
+python3 roadwarrior.py omp-presets --help
+```
+
+<details>
+<summary>Full output of <code>python3 roadwarrior.py --help</code></summary>
+
+```text
+usage: roadwarrior.py [-h] [--version] [--root ROOT] COMMAND ...
+
+Install, audit, repair, reconfigure, or remove a pinned local-AI setup on
+Apple Silicon.
+
+positional arguments:
+  COMMAND
+    bench-compare     compare interleaved runtime measurements offline
+    omp-presets       list or add optional OMP model presets and local
+                      settings
+    wire              restore agent commands and merge selected local model
+                      routes without changing defaults
+    benchmark         run serial local inference screens; no downloads or
+                      default changes
+    prefetch-qwen4-mtp
+                      verify/download the GGUF MTP sidecar without changing
+                      the selected mode
+    start             control model services: start
+    switch            control model services: switch
+    restart           control model services: restart
+    stop              control model services: stop
+    logs              control model services: logs
+    current           control model services: current
+    models            control model services: models
+    recover           preview crash cleanup and local receipt repairs; never
+                      download or start a model
+    offload           weight-only offload; preserve configuration/defaults
+    restore           weight-only restore; preserve configuration/defaults
+    wizard (setup)    run interactive setup, model-service TUI, or Web
+                      dashboard controls
+    advisor           detect RAM and show conservative model recommendations
+    status            show recorded components and currently loaded model
+    inventory         list local models, agents, GUI apps and runtimes offline
+    video             inspect or explicitly run the experimental local T2V/I2V
+                      video job
+    gui-router        control optional local GUI catalog/router; never starts
+                      a model
+    paddock-studio    run the Paddock Studio web UI on loopback in the
+                      foreground
+    monitor           control the optional local stats dashboard
+    doctor            report read-only component and configuration health
+    verify            verify recorded components without changing them
+    pii-audit         scan the installer and decoded bundle for
+                      identity/secrets
+    bundle-info       verify and inventory the embedded payload without
+                      installing it
+    bundle-extract    verify and extract embedded assets to a missing or empty
+                      directory
+    plan              print an installation plan without changing the machine
+    install           install or reconcile selected components
+    repair            repair all recorded components
+    reconfigure       regenerate recorded configuration while skipping model
+                      downloads/builds
+    agent             activate, revert, or audit normal managed CLI commands
+    remove            remove selected configuration/components
+
+options:
+  -h, --help          show this help message and exit
+  --version           show program's version number and exit
+  --root ROOT         model root (default: installed library beside this
+                      runner, otherwise ~/models)
+
+Run without a command for the interactive wizard. Its model-service TUI
+explicitly starts or stops models; its Web dashboard menu controls the
+optional panel. Installation commands never autostart models or agents.
+Inspect the one-file payload with bundle-info or bundle-extract before
+installation.
+```
+
+</details>
