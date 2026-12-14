@@ -57,6 +57,28 @@ Qwen4 accepts **off, low, high and xhigh**. Cycle with **Shift+Tab**. If the pic
 
 `wire --agents` also supports OpenCode, Prime, Hermes, Codex and Claude Code, depending on the route. For other clients, use the local API address and model ID shown by `current` and the dashboard. Qwen4 Cyber serves an OpenAI-compatible API at `http://127.0.0.1:18428/v1` with the local key `local`. Keep the services on loopback.
 
+## OMP presets
+
+Choose **14** in the wizard, or select presets and settings independently:
+
+```sh
+python3 roadwarrior.py omp-presets
+python3 roadwarrior.py omp-presets --presets all --settings context,display --dry-run
+python3 roadwarrior.py omp-presets --presets all --settings context,display
+omp --preset Hybrid
+```
+
+| Preset | Where requests go |
+|---|---|
+| `Qwen4-Cyber-Local` | Local chat, vision, tasks and judge. Add `--offline` to restrict auxiliary models. |
+| `Generic-OpenAI` | Codex Astra for main work and planning, Luna for smaller tasks. |
+| `Hybrid` | Local chat, vision and planning; cloud slow role and judge. |
+| `Hybrid-Low-Refusal` | Codex first. A small OMP extension adds Qwen4 Cyber as a fallback for provider errors, including eligible refusals. Completed answers aren't replayed. |
+
+Setup adds presets without selecting one. It can install OMP 19.6.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for local work and sign in to Codex for cloud work. Restart OMP after setup. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
+
+`--settings` fills in missing global preferences. Choose `context` for extended context and idle compaction (120K tokens, four minutes), `agents` for prewalk, worker and advisor settings, or `display` for timing, cache and token indicators. Adjust them in `/settings`. Web searches can leave the Mac; `--offline` isn't a network firewall.
+
 ## What the dashboard measures
 
 **Live sessions** counts requests in flight. These two requests overlap, then finish at different times. Queued work and cached prefixes are separate. Client labels, token reuse, context and rates depend on what the runtime reports.
@@ -65,7 +87,9 @@ Qwen4 accepts **off, low, high and xhigh**. Cycle with **Shift+Tab**. If the pic
 
 **Performance** keeps up to an hour in memory. Expand a graph for individual readings. **Recent requests** lists completed work separately. A gap means no reading. GPU and system RAM overlap on Apple Silicon; don't add them together.
 
-![Concurrency, prompt and output rates, token counts, GPU, RAM and CPU on an M5 Max](docs/media/performance.png)
+![An OMP request using 73,124 tokens of context, with live cache, performance graphs and recent requests](docs/media/performance.png)
+
+On MLX-Serve, **Request time** needs a completion after monitoring starts. If several finish between samples, the graph labels their mean. **CPU & GPU temperature** plots the hottest sensor in each group on one scale, with fan RPM where available. No `sudo` is needed.
 
 **Loaded** shows the exact profile, architecture, cache limits, parallelism and decoding settings. **Share stats** previews a copyable snapshot without prompts, replies, credentials, paths or client identifiers.
 
