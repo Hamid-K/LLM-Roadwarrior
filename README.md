@@ -1,5 +1,7 @@
 # RoadWarrior
 
+Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
+
 Run local models on an Apple Silicon Mac. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py) for the installer, model manager and web dashboard. That's the only file you need. The installer downloads the weights and runtime you choose.
 
 [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
