@@ -2,15 +2,21 @@
 
 Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
 
-Run local models on an Apple Silicon Mac. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py) for the installer, model manager and web dashboard. That's the only file you need. The installer downloads the weights and runtime you choose.
+Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py). This single Python script downloads the weights and runtime you choose, manages model servers and runs the web dashboard. No separate app is required.
 
 [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
-[M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
+[DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
 ## Start here
 
-Use Python 3.9 or newer. The starter MLX profiles require macOS 15 or newer. Run these commands in the directory where you saved the script:
+| Model | When to choose it | What to run |
+|---|---|---|
+| **DeepSeek V4.1 Flash 1214** | Long-context reasoning, terminal tasks and security analysis on a 128 GiB Mac with a fast SSD. | [Sushi with DSpark or DS4 with Q2 weights](#deepseek-1214-on-ds4-or-sushi) |
+| **Qwen4 Cyber** | Fast coding and vision with a 1M window. The full Cyber checkpoint is the guided default at 128 GiB and above. | `python3 roadwarrior.py install --profile 128` |
+| **Qwen3.6 35B** | Fast short replies and a smaller memory footprint. Stock 4-bit weights. | `python3 roadwarrior.py install --profile 64` for a 64 GiB Mac |
+
+Use Python 3.9 or newer. The starter MLX profiles require macOS 15 or newer. To preview your options before downloading weights, run these commands in the directory where you saved the script:
 
 ```sh
 python3 roadwarrior.py advisor     # Check RAM, disk space and the suggested model
@@ -19,6 +25,10 @@ python3 roadwarrior.py             # Choose 1 for guided setup, 2 to pick a mode
 ```
 
 The wizard shows the plan before installing. A new library defaults to `~/models`. RoadWarrior also recognizes an existing library beside the script or in its `models/` subdirectory. To choose another directory under your home folder, put `--root "$HOME/LocalAI/models"` **before** the command and use it consistently. Installation doesn't start a server or change your selected OMP model.
+
+### Guided setup defaults
+
+The RAM presets favor smaller downloads. DeepSeek is an explicit choice, independent of the preset.
 
 | Unified memory | Suggested model | Agent context / output tokens |
 |---|---|---:|
@@ -29,9 +39,33 @@ The wizard shows the plan before installing. A new library defaults to `~/models
 
 **Qwen4 Cyber** is a refusal-reduced checkpoint, not the GGUF adapter. Allow 32.82 GiB for its files, plus the runtime and at least 10 GiB of free space. Prefer stock weights? Use `python3 roadwarrior.py install --components omp,qwen36` or see the [stock Qwen4 example](#other-models) below. Run one large model at a time.
 
+## DeepSeek 1214 on DS4 or Sushi
+
+Both profiles stream model weights from a fast local SSD instead of keeping the entire checkpoint in unified memory. Both support text and images on a 128 GiB Mac. **Choose one**: they download different weights.
+
+| Profile | Model files | How it runs |
+|---|---:|---|
+| **Sushi 1.10.0** · `deepseek1214-sushi` | 309.31 GiB | STQ 1.75 with DSpark speculative decoding. The 72 GiB total budget requires 80 GiB free or reclaimable at launch. Expert cache bias 0.2 favors cached experts and can change answers. |
+| **DS4 Metal** · `deepseek1214` | 341.50 GiB | Q2 GGUF with the matching vision encoder. The 32 GiB limit applies to the expert cache, not total memory. No DSpark on this profile. |
+
+**Sushi** was faster on the M5 Max. **DS4** is the alternative for the GGUF checkpoint. Set `model` to the one you want, then run the same commands for either:
+
+```sh
+model=deepseek1214-sushi   # For DS4, use model=deepseek1214
+python3 roadwarrior.py plan --components "omp,$model"
+python3 roadwarrior.py install --components "omp,$model"
+python3 roadwarrior.py start "$model"
+```
+
+If another managed model is running, use `switch "$model"` instead of `start "$model"`. In OMP, open `/model` and select **DeepSeek 4.1 Flash 1214** with **Sushi STQ 1.75** or **Q2 SSD Vision** to match the server. Your existing OMP selection stays unchanged until you choose a model.
+
+**1M context:** Both profiles reserve 8,192 of 1,048,576 tokens for output. On a 128 GB M5 Max, Sushi processed 1,040,384 input tokens in 13m 25s and decoded at 45 tokens/s. DS4 has the same configured window, but its full-window performance hasn't been measured here.
+
+See the [DeepSeek 1214 recipes](recipes/README.md#deepseek-1214) for checkpoint revisions, API endpoints and optional disk caching, or [earlier DS4 profiles](recipes/README.md#deepseek-flash) for V4 Flash and Vision.
+
 ## M5 Max benchmarks
 
-Nine local configurations on a MacBook Pro with 128 GB of unified memory. The chart includes experimental profiles beyond the [published catalog](catalog/README.md).
+Nine local configurations on a MacBook Pro with 128 GB of unified memory. Select the chart to open the full-size image.
 
 [![M5 Max local LLM benchmarks: Qwen3.6 leads short-prompt decode at 277 tokens/s. DeepSeek 1214 on Sushi decodes at 45 tokens/s with a million-token prompt.](docs/media/m5-max-benchmarks.png)](docs/media/m5-max-benchmarks.png)
 
@@ -146,7 +180,7 @@ omp --preset Hybrid
 | `Hybrid` | Local chat, vision and planning; cloud slow role and judge. |
 | `Hybrid-Low-Refusal` | Codex first. A small OMP extension adds Qwen4 Cyber as a fallback for provider errors, including eligible refusals. Completed answers aren't replayed. |
 
-Setup adds presets without selecting one. It can install OMP 19.6.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for local work and sign in to Codex for cloud work. Restart OMP after setup. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
+Setup adds presets without selecting one. It can install OMP 19.7.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for the Qwen4 preset and sign in to Codex for cloud work. Restart OMP after setup. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
 
 `--settings` fills in missing global preferences. Choose `context` for extended context and idle compaction (120K tokens, four minutes), `agents` for prewalk, worker and advisor settings, or `display` for timing, cache and token indicators. Adjust them in `/settings`. Web searches can leave the Mac; `--offline` isn't a network firewall.
 
@@ -170,7 +204,7 @@ The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token p
 
 ## Other models
 
-The [support catalog](catalog/README.md) compares 26 chat model keys and 42 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
+The [support catalog](catalog/README.md) compares 29 chat model keys and 45 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
 
 Use the [recipe guide](recipes/README.md) for exact versions, weight sources, memory and cache settings, and commands for each variant. Run `advisor --all` for memory estimates or `inventory --all --details` to see which files are already installed.
 

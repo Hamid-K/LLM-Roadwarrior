@@ -4,10 +4,11 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.11** lists **26 chat model keys, 42 variants and 6 coding agents**. A listing means the installer has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
+RoadWarrior **1.0.0-rc.13** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
 
 ## Where to start
 
+- **DeepSeek · 128 GiB or more:** [V4.1 Flash 1214](../recipes/README.md#deepseek-1214) with `deepseek1214-sushi` for DSpark or `deepseek1214` for DS4 Metal. Both support vision and a 1M window. Allow 309.31 GiB for Sushi weights or 341.50 GiB for DS4 weights on a fast SSD, plus runtime and working space.
 - **Recommended · 32–96 GiB:** `qwen36` with `mlx4`. Stock Qwen3.6 with image input. On a 32 GiB Mac, close other memory-heavy apps and start with short prompts.
 - **Recommended · 128 GiB or more:** `qwen4-cyber`. Full refusal-reduced weights on MLX-Serve, with native multi-token prediction (MTP). This is the guided setup default, not the GGUF adapter.
 - **Stock alternative · 128 GiB or more:** `qwen4-omlx` with `oq4e-mlxserve-26.12.4`. Choose this variant explicitly for the stock 1M window. The same key defaults to a shorter oMLX profile.
@@ -44,6 +45,14 @@ RAM is the installer's estimated minimum unified memory in GiB, not download siz
 
 The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. The stock run checked retrieval; the Cyber run checked that a single request fit. Neither proves that two full windows fit at once. The Cyber GGUF profiles were tested at 32K, not at their configured ceiling.
 
+### SelfForge 35B
+
+[SelfForge recipe](../recipes/README.md#selfforge-35b)
+
+| Model key · port | Variant | RAM | Window | Runtime and use |
+|---|---|---:|---:|---|
+| `selfforge` · 18430 | **`q4km`** | 48 | 32,768 | **Coding post-train · Experimental** — SelfForge gen3.2 on llama.cpp b13358. Text only, Q4_K_M weights. |
+
 ### Qwen3.6 and Qwen3.8 Flash Next
 
 [Qwen3.6 recipes](../recipes/README.md#qwen36) · [Qwen3.8 recipes](../recipes/README.md#qwen38-flash-next)
@@ -65,10 +74,12 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 
 ### DeepSeek V4 Flash and V4.1 Flash
 
-[DS4 and llama.cpp recipes](../recipes/README.md#deepseek-flash) · [Sushi recipes](../recipes/README.md#deepseek-1017)
+[1214 on DS4 or Sushi](../recipes/README.md#deepseek-1214) · [Earlier DS4 and llama.cpp recipes](../recipes/README.md#deepseek-flash) · [1017 on Sushi](../recipes/README.md#deepseek-1017)
 
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
+| `deepseek1214-sushi` · 18431 | **`stq175-dspark-72`** | 128 | 1,048,576 | **Stock · Experimental** — Sushi 1.10.0, STQ 1.75, DSpark and vision. 72 GiB total budget. Cache bias 0.2 changes expert selection. |
+| `deepseek1214` · 18429 | **`q2-ssd-vision`** | 128 | 1,048,576 | **Stock · Experimental** — DS4 Metal, Q2 GGUF and vision. 32 GiB expert cache, no drafting. |
 | `deepseek` · 8001 | **`quality128`** | 127 | 300,000 | **Abliterated** — DS4 Metal. V4 Flash 0731 text model with a DSpark draft model. |
 | `deepseek` · 8001 | `headroom128` | 96 | 65,536 | **Abliterated** — DS4 Metal. Smaller 0731 weights without DSpark, trading context for memory headroom. |
 | `deepseek-stock` · 8005 | **`quality128`** | 127 | 300,000 | **Stock** — DS4 Metal. Unmodified 0731 behavior with DSpark on a separate endpoint. |
@@ -122,16 +133,16 @@ python3 roadwarrior.py wire --models qwen4-cyber --agents omp,opencode,prime --d
 
 | Client key | Version | Integration |
 |---|---|---|
-| `omp` | 19.6.0 fallback | **Recommended · Primary** — Oh My Pi. All 26 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
-| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 26 keys. Use the standalone client to avoid a stale server catalog. |
-| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 26 keys. |
-| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 15 model keys. |
+| `omp` | 19.7.0 fallback | **Recommended · Primary** — Oh My Pi. All 29 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
+| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 29 keys. Use the standalone client to avoid a stale server catalog. |
+| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 29 keys. |
+| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 17 model keys. |
 | `codex` | 0.166.0 | **Optional · Selected routes** — Codex CLI. `codex-local` uses separate Responses API profiles without replacing account settings. |
 | `claude` | 2.1.316 | **Optional · Selected routes** — Claude Code. `claude-local` uses the selected local Messages API route. |
 
-**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated` and `qwen4-omlx` with `oq4e-mlxserve-26.12.4` only. Neither Cyber Qwen4 route is in this list.
+**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated`, `deepseek1214`, `selfforge` and `qwen4-omlx` with `oq4e-mlxserve-26.12.4` only. For 1214 these selectors use DS4, not Sushi. Neither Cyber Qwen4 route is in this list.
 
-**Hermes** covers those six keys plus `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36` and `glm`. The MLX-Serve-only restriction above applies to Codex and Claude, not Hermes.
+**Hermes** covers those eight keys plus `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36` and `glm`. The MLX-Serve-only restriction above applies to Codex and Claude, not Hermes.
 
 See the [OMP preset table](../README.md#omp-presets) for local, cloud and hybrid role assignments.
 

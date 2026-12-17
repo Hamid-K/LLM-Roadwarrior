@@ -2,10 +2,12 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.11**, catalog `2026-12-14.5`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.13**, catalog `2026-12-17.1`.
 
 | I want to… | Go to |
 |---|---|
+| Stream DeepSeek V4.1 Flash 1214 from SSD | [DS4 or Sushi with DSpark](#deepseek-1214) |
+| Run a text-only coding post-train | [SelfForge 35B](#selfforge-35b) |
 | Run the 1M Cyber or stock checkpoint | [Qwen4 on MLX](#qwen4-on-mlx) |
 | Compare stock GGUF, a LoRA and a draft model | [Qwen4 on llama.cpp](#qwen4-on-llamacpp) |
 | Start on a smaller Mac | [Qwen3.6](#qwen36) · [Inkling 2 Mini](#inkling-2-mini) · [Nemotron Bolt](#nemotron-bolt) |
@@ -27,6 +29,59 @@ python3 roadwarrior.py monitor open
 **Files** is the catalog weight estimate, not peak memory or the space needed for a fresh install. Shared weights are counted in each row. **OMP window / output** gives the normal route limits before RAM-tier caps. Output is part of the window. Client compaction can begin earlier. Unless specified, the model or client supplies sampling defaults.
 
 **Prefill** reads input. **Decode** writes output. **MTP** drafts several tokens for the main model to check. A **prefix cache** saves work when the beginning of a prompt repeats. The **KV cache** holds attention state. Neither cache increases the context limit.
+
+## DeepSeek 1214
+
+For a 128 GiB Mac with a fast SSD. These are separate text-and-image checkpoints, not two switches for the same files. Each serves one request at a time. Both reserve 8,192 output tokens, leaving 1,040,384 tokens for input, instructions and tools.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `deepseek1214-sushi=stq175-dspark-72` | 309.31 GiB | 1,048,576 / 8,192 | **Stock** · Sushi 1.10.0 with DSpark. Total budget 72 GiB, SSD prefetch 65%, prefill chunks of 512–2,048 tokens. Expert cache bias 0.2 can change answers. |
+| `deepseek1214=q2-ssd-vision` | 341.50 GiB | 1,048,576 / 8,192 | **Stock** · DS4 Metal with mixed IQ2_XXS/Q2_K GGUF and matching vision encoder. The 32 GiB expert cache excludes other weights and working memory. No draft model. |
+
+<details>
+<summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**deepseek1214-sushi** · `stq175-dspark-72`  
+[beamster/DeepSeek-V4.1-Flash-1214-Sushi-STQ-1.75bpw @ 0e35e245](https://huggingface.co/beamster/DeepSeek-V4.1-Flash-1214-Sushi-STQ-1.75bpw/tree/0e35e2459adee68b70fde348e7fc5a6101ddb4ee)  
+API: `127.0.0.1:18431/v1` · `DeepSeek-V4.1-Flash-1214-Sushi-STQ-1.75bpw` · key `local`
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek1214-sushi --variants deepseek1214-sushi=stq175-dspark-72
+```
+
+**deepseek1214** · `q2-ssd-vision`  
+[antirez/deepseek-v4.1-flash-gguf @ e16f882c](https://huggingface.co/antirez/deepseek-v4.1-flash-gguf/tree/e16f882c5014e9e85d1187180c93ea44f651b741)  
+API: `127.0.0.1:18429/v1` · `deepseek-v4.1-flash` · no API-key enforcement. The earlier `ds41` uses the same ID on port 18411.
+
+```sh
+python3 roadwarrior.py plan --components omp,deepseek1214 --variants deepseek1214=q2-ssd-vision
+```
+
+</details>
+
+Use the [setup commands](../README.md#deepseek-1214-on-ds4-or-sushi) for either profile. Sushi requires 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
+
+Disk prefix reuse is off by default. To enable it, run `python3 roadwarrior.py restart deepseek1214-sushi --prefix-cache disk` or substitute `deepseek1214` for DS4. This stores **prompt text and model state** on disk across restarts. Restart with `--prefix-cache off` to stop using the cache without deleting existing snapshots.
+
+## SelfForge 35B
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `selfforge=q4km` | 33.60 GiB | 32,768 / 8,192 | **Coding post-train** · SelfForge gen3.2 Q4_K_M on llama.cpp b13358. One text-only slot, no vision or drafting. |
+
+<details>
+<summary>Preview this recipe · commands, checkpoint revisions and API IDs</summary>
+
+**selfforge** · `q4km`  
+[joshuaswarren/SelfForge-35B @ 87504409](https://huggingface.co/joshuaswarren/SelfForge-35B/tree/8750440995eb135f75e7185921cbee1c2cab52e4)  
+API: `127.0.0.1:18430/v1` · `SelfForge-35B-gen3.2-Q4_K_M` · key `local`
+
+```sh
+python3 roadwarrior.py plan --components omp,selfforge --variants selfforge=q4km
+```
+
+</details>
 
 ## Qwen4 on MLX
 
@@ -647,9 +702,9 @@ Model and engine versions are pinned independently. These identifiers are useful
 | MLX-Serve | arm64 release archives. 26.12.4 (`83e69b6f`), 26.11.3 (`90047978`), 26.10.3 (`046b6476`) and 26.10.1 (`02bee553`). Stock and Cyber Qwen4 share the 26.12.4 binary, not the model files. |
 | oMLX | Versioned Python environments. 0.7.2 uses MLX 0.32.4. Inkling 0.8.2–0.8.4 and stock Qwen4 0.8.5 use their own package manifests. |
 | MLX-LM | Inkling stock uses the PR 2086 build `0.32.2+inkling.0c4c991` with Transformers 5.24.0, not the oMLX stack. |
-| llama.cpp | Qwen4 uses b13077, Inkling uses b12600 or b13171. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
-| DS4 | Separate Metal builds: Flash 0731 `8db89fe0`, Vision `e5b19e28`, GLM `767e5176`. V4.1 uses ArgoDrive `4f7b1400` with a typed-example patch. Apex uses `4bd088c2` with a schema patch. |
-| Sushi | Qwen 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
+| llama.cpp | SelfForge uses b13358, Qwen4 uses b13077 and Inkling uses b12600 or b13171. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
+| DS4 | Separate Metal builds: Flash 1214 `812770d8`, Flash 0731 `8db89fe0`, Vision `e5b19e28`, GLM `767e5176`. The earlier `ds41` uses ArgoDrive `4f7b1400` with a typed-example patch. Apex uses `4bd088c2` with a schema patch. |
+| Sushi | DeepSeek 1214 uses 1.10.0 (`462ee6e1`). Qwen uses 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
 | Paddock | Runner at `2d25d44e` with RoadWarrior's Qwen3.6 Metal patch, built using Cargo's locked dependency set. Studio 0.1.21 is separate. Start the model, then run `python3 roadwarrior.py paddock-studio`. |
 
 ## Verify a recipe
