@@ -6,7 +6,7 @@ Run local models on an Apple Silicon Mac. [**Download `roadwarrior.py`**](https:
 
 [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
-[Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
+[M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
 ## Start here
 
@@ -28,6 +28,14 @@ The wizard shows the plan before installing. A new library defaults to `~/models
 | 128, 256 or 512 GiB | Qwen4 Cyber, full MLX-Serve weights | 1,048,576 / 8,192 |
 
 **Qwen4 Cyber** is a refusal-reduced checkpoint, not the GGUF adapter. Allow 32.82 GiB for its files, plus the runtime and at least 10 GiB of free space. Prefer stock weights? Use `python3 roadwarrior.py install --components omp,qwen36` or see the [stock Qwen4 example](#other-models) below. Run one large model at a time.
+
+## M5 Max benchmarks
+
+Nine local configurations on a MacBook Pro with 128 GB of unified memory. The chart includes experimental profiles beyond the [published catalog](catalog/README.md).
+
+[![M5 Max local LLM benchmarks: Qwen3.6 leads short-prompt decode at 277 tokens/s. DeepSeek 1214 on Sushi decodes at 45 tokens/s with a million-token prompt.](docs/media/m5-max-benchmarks.png)](docs/media/m5-max-benchmarks.png)
+
+The first two sections show local measurements. The last compares published [Terminal-Bench](https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/6/leaderboard), [Blackbox Arena](https://blackboxarena.ai/) and [Qwen4 Cyber](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber) results, not scores measured on these Mac configurations.
 
 ## Command line (CLI)
 
