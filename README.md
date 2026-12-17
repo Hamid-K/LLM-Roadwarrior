@@ -147,6 +147,8 @@ python3 roadwarrior.py monitor open
 
 Open [127.0.0.1:18799](http://127.0.0.1:18799/), select **Ready**, then **Load**. Selecting a row lets you compare settings without unloading anything. **Switch** stops the current model first. Closing the page leaves the server running. `monitor stop` stops only the dashboard.
 
+Choose **★ Starred** for one recommended recipe per model family. A star is not a readiness check: a model can need more free memory before it can load. Search cards show the context window, any different OMP limit and available benchmark results. Select a card to compare M5 Max timings with published model scores. **This Mac** shows the latest matching 96-token timing from the default `benchmark` report directory.
+
 ![Comparing three ready profiles while Qwen4 Cyber continues serving requests](docs/media/compare-models.gif)
 
 ## Connect a client
@@ -190,7 +192,9 @@ Setup adds presets without selecting one. It can install OMP 19.7.0 if missing. 
 
 ![Two active requests with separate token counts, speeds and context usage](docs/media/live-sessions.gif)
 
-**Performance** keeps up to an hour in memory. Token rates, generated tokens and request times use lines to show trends across successive readings, not continuous activity between requests. Expand a graph for individual readings. **Recent requests** lists completed work separately. GPU and system RAM overlap on Apple Silicon; don't add them together.
+**Performance** follows the loaded model unless you select another model to inspect. When idle, it shows **No loaded model** by default. Graphs keep up to an hour of readings in memory. Expand a graph to see individual samples. GPU and system RAM overlap on Apple Silicon; don't add them together.
+
+For a single Sushi or MLX-Serve request, the graphs show live prefill and generation rates. Decode speed needs two samples from the same request. For concurrent requests, see **Live sessions**. **Recent requests** shows completed work separately. The loaded model card reports native log timings, which can refer to an earlier request.
 
 ![An OMP request using 73,124 tokens of context, with live cache, performance graphs and recent requests](docs/media/performance.png)
 

@@ -2,7 +2,7 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.13**, catalog `2026-12-17.1`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.14**, catalog `2026-12-17.1`.
 
 | I want to… | Go to |
 |---|---|

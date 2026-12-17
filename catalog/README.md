@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.13** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
+RoadWarrior **1.0.0-rc.14** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
 
 ## Where to start
 
@@ -24,7 +24,7 @@ Replace `plan` with `install` to apply the choice. Stop the running model before
 
 ## Chat models
 
-**Bold variant names** are the first-install defaults for their keys. **Recommended** marks the hardware advisor's starters. **Experimental** means the installer flags that variant for limited testing, even when it's a starter. A dashboard **Top pick** also depends on which models are ready and fit the selected RAM profile.
+**Bold variant names** are the first-install defaults for their keys. **Recommended** marks the hardware advisor's starters. **Experimental** means the installer flags that variant for limited testing, even when it's a starter. The dashboard stars one configured recipe per family based on RAM fit, readiness and recipe preferences. Temporary memory pressure can prevent loading without changing the star.
 
 **Stock** means no refusal-reduction edit is advertised, not that the weights are unquantized. **Low-refusal** marks a checkpoint or adapter specifically described as refusal-reduced. **Abliterated** and **Uncensored** retain the distinct labels used by the catalog. These labels describe the weights, not a guarantee of how a model will respond. **Cyber post-train** alone doesn't imply ablation.
 
