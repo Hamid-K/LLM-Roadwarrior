@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.14** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
+RoadWarrior **1.0.0-rc.15** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
 
 ## Where to start
 
@@ -162,7 +162,27 @@ Choose the model variant rather than installing an arbitrary engine version. Roa
 
 ## Image and video
 
-These are separate from chat. Stop large inference services before generating media. See the [media recipes](../recipes/README.md#image-and-video) for settings and examples.
+**Media Studio** has its own model picker. `media list` reports local readiness. Stars mark the top picks for photos and video; each workflow also selects its own default. The memory column is the free memory Studio requires before starting, not the size of the download. See the [media recipes](../recipes/README.md#image-and-video) for hardware and access requirements.
+
+### Images
+
+| Studio key | Model | Best for | Free memory |
+|---|---|---|---:|
+| `z-turbo` | ★ Z-Image Turbo | Fast photorealistic images from text | 16 GiB |
+| `klein9` | FLUX.2 Klein 9B Q8 | Quick photo edits and variations | 24 GiB |
+| `qwen-image` | Qwen Image 2.1 Turbo BF16 | Keeping a person's likeness in a new scene | 56 GiB |
+| `flux3` | FLUX.3 Klein | Combining up to ten references | 32 GiB |
+| `seedvr2` | SeedVR2 7B | Restoring detail and doubling both dimensions | 72 GiB |
+| `klein-alt` | FLUX.2 Klein 9B, modified text encoder | Comparing prompt interpretation with an existing local encoder | 40 GiB |
+
+### Videos
+
+| Studio key | Model | Best for | Free memory |
+|---|---|---|---:|
+| `ltx25` | ★ LTX-2.5 Q8 | Short videos with sound from a description or starting photo | 64 GiB |
+| `ltx23` | LTX-2.3 Q4 | Shorter, lower-memory clips at 640 × 384 | 32 GiB |
+
+### Image API, standalone video and ComfyUI
 
 | Key or preset | Runtime and use |
 |---|---|

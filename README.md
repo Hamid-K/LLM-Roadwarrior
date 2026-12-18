@@ -206,6 +206,20 @@ On MLX-Serve, **Request time** needs a completion after monitoring starts. If se
 
 The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token prediction, two request slots, four hot prefixes, a 28 GiB prefix cache and an 84 GiB GPU ceiling. On an M5 Max with 128 GiB, a single cold request with 1,040,384 input tokens and 8,192 reserved for output returned `OK` after about 280 seconds. That tests capacity, not answer quality or two simultaneous million-token requests. A client may compact earlier.
 
+## Media Studio
+
+Open **Media Studio** from the dashboard to generate photos, edit an image, put someone in a new setting, combine references, upscale a photo, or make a video from text or an image. The **Images** and **Videos** sections are separate from the chat picker. Each card explains when to use the model. The two stars mark **Z-Image Turbo** for fast photos and **LTX-2.5 Q8** for video with sound.
+
+```sh
+python3 roadwarrior.py media list
+python3 roadwarrior.py media install --models z-turbo,qwen-image
+python3 roadwarrior.py monitor open
+```
+
+The example installs two optional packs. Check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. If upgrading a running dashboard, stop it with `monitor stop` before installing. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
+
+Use the comparison slider to check an edit, then **Animate** or **Upscale** the result. The local gallery keeps prompts, settings, references and outputs. You can restore a recipe or download the original PNG or MP4.
+
 ## Other models
 
 The [support catalog](catalog/README.md) compares 29 chat model keys and 45 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
@@ -284,6 +298,7 @@ positional arguments:
     advisor           detect RAM and show conservative model recommendations
     status            show recorded components and currently loaded model
     inventory         list local models, agents, GUI apps and runtimes offline
+    media             list or prepare optional Media Studio models
     video             inspect or explicitly run the experimental local T2V/I2V
                       video job
     gui-router        control optional local GUI catalog/router; never starts
