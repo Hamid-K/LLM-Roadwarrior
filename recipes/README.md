@@ -2,7 +2,7 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.15**, catalog `2026-12-18.1`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.16**, catalog `2026-12-18.2`.
 
 | I want to… | Go to |
 |---|---|
@@ -673,8 +673,8 @@ Run `python3 roadwarrior.py media list` to see which packs are ready. Install `u
 | [`klein9`](https://huggingface.co/black-forest-labs/FLUX.2-klein-9B) | FLUX.2 Klein 9B, local Q8 conversion for h3metal, 4 steps | 16 GiB plus 33 GiB temporary source | 9.5 s edit |
 | [`qwen-image`](https://huggingface.co/Qwen/Qwen-Image-2.1-Turbo) | Qwen Image 2.1 Turbo BF16, MFLUX 0.24.0, 8 steps | 30 GiB | 27.9 s edit |
 | [`flux3`](https://huggingface.co/black-forest-labs/flux-3-image-klein) | FLUX.3 Klein, MFLUX, 8 or 16 steps | 19 GiB | 26.5 or 46.7 s edit |
-| [`seedvr2`](https://huggingface.co/numz/SeedVR2_comfyUI) | SeedVR2 7B, MFLUX, 2×, input up to 1,048,576 pixels and 1,536 per side | 16 GiB | 17.8 s from 512 × 512 |
-| [`ltx25`](https://huggingface.co/dgrauet/ltx-2.5-mlx-q8) | LTX-2.5 Q8 distilled, LTX-2-MLX, 49/97/121 frames at 24 fps with sound | 42 GiB | 84 s for 121 frames at 1024 × 576 |
+| [`seedvr2`](https://huggingface.co/numz/SeedVR2_comfyUI) | SeedVR2 7B, MFLUX, 2× after fitting the input to 1,048,576 pixels and 1,536 per side | 16 GiB | 17.8 s from 512 × 512 |
+| [`ltx25`](https://huggingface.co/dgrauet/ltx-2.5-mlx-q8) | LTX-2.5 Q8 distilled, LTX-2-MLX, 24 fps with sound. Short previews and 5–60 seconds in 5-second steps. | 42 GiB | 84 s for 121 frames at 1024 × 576 |
 
 Review the model licenses. For new `klein9`, `flux3` or `ltx25` downloads, obtain access on the linked model page and set `HF_TOKEN_PATH` to an owned private token file (mode `600`). Don't put the token itself on the command line. The installer checks pinned hashes and reuses matching local files. Packs are optional; choose only those you want.
 
@@ -683,7 +683,13 @@ python3 roadwarrior.py media install --models z-turbo,qwen-image
 python3 roadwarrior.py monitor open
 ```
 
-Open **Media Studio** from the dashboard. Use an aspect ratio close to your reference when animating to avoid cropping. Only LTX-2.5 offers a negative prompt. **Restore settings** brings back the prompt, references, seed and model. The gallery under `.roadwarrior/media-gallery/` inside the model library retains these along with the outputs. Keep the dashboard on loopback. Approving a chat unload can interrupt active requests; restart the model yourself afterward.
+Open [**Media Studio**](../README.md#media-studio) from the dashboard. Generation runs locally, one job at a time. Each queued job keeps its own inputs and settings. The queue survives closing your browser tab, but not a forced dashboard shutdown. Wait for it to drain before upgrading.
+
+**Photos.** Large uploads are reduced locally without cropping. Output resolution is independent of the upload limit. Choose up to 3840 × 2160 or 2160 × 3840 for 4K UHD, or 2880 × 2880 for square output. A 3840 × 2160 Klein edit took 82.4 seconds on the same Mac. Lower Qwen’s **Edit strength** to keep more of the first reference. If a long Z-Image or Klein prompt loses details, check the runtime log: h3metal only encodes the first 512 tokens, including the template.
+
+**Video.** **Match photo** keeps the full photo in frame. **Starting photo strength** controls how closely the first frame follows it. LTX-2.5 has 2- and 4-second previews. Beyond 5 seconds it continues from the last 25 frames and their audio. A negative prompt and its strength apply only to the initial segment. Motion, voices and identity can drift across segments.
+
+**Privacy.** The gallery under `.roadwarrior/media-gallery/` in your model library stores prompts, settings, references and results. **Restore settings** reuses them. Deleting a gallery item does not remove original source files or downloaded copies. Keep the dashboard on loopback. Approving a chat unload can interrupt active requests; restart the model yourself afterward.
 
 Two alternatives reuse existing installations. `media install --models klein-alt` verifies an existing [modified FLUX.2 Klein text encoder](https://huggingface.co/ponpoke/flux2-klein-9b-uncensored-text-encoder) with the stock model. It doesn't download the encoder or guarantee unrestricted output. For `ltx23`, use `install --components ltx-video` below.
 

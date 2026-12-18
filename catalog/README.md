@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.15** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
+RoadWarrior **1.0.0-rc.16** lists **29 chat model keys, 45 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
 
 ## Where to start
 
@@ -162,7 +162,7 @@ Choose the model variant rather than installing an arbitrary engine version. Roa
 
 ## Image and video
 
-**Media Studio** has its own model picker. `media list` reports local readiness. Stars mark the top picks for photos and video; each workflow also selects its own default. The memory column is the free memory Studio requires before starting, not the size of the download. See the [media recipes](../recipes/README.md#image-and-video) for hardware and access requirements.
+[**Media Studio**](../README.md#media-studio) has its own model picker. `media list` reports local readiness. Stars mark the top picks for photos and video; each workflow also selects its own default. The memory column shows the minimum free memory at default settings, not the size of the download. Selecting a larger photo resolution raises the requirement shown in Studio. See the [media recipes](../recipes/README.md#image-and-video) for hardware and access requirements.
 
 ### Images
 
@@ -179,7 +179,7 @@ Choose the model variant rather than installing an arbitrary engine version. Roa
 
 | Studio key | Model | Best for | Free memory |
 |---|---|---|---:|
-| `ltx25` | ★ LTX-2.5 Q8 | Short videos with sound from a description or starting photo | 64 GiB |
+| `ltx25` | ★ LTX-2.5 Q8 | Video with sound from text or a photo, with experimental continuation to 60 seconds | 64 GiB |
 | `ltx23` | LTX-2.3 Q4 | Shorter, lower-memory clips at 640 × 384 | 32 GiB |
 
 ### Image API, standalone video and ComfyUI

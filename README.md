@@ -6,7 +6,7 @@ Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwar
 
 [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
-[DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
+[DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [Media Studio](#media-studio) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
 ## Start here
 
@@ -208,7 +208,9 @@ The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token p
 
 ## Media Studio
 
-Open **Media Studio** from the dashboard to generate photos, edit an image, put someone in a new setting, combine references, upscale a photo, or make a video from text or an image. The **Images** and **Videos** sections are separate from the chat picker. Each card explains when to use the model. The two stars mark **Z-Image Turbo** for fast photos and **LTX-2.5 Q8** for video with sound.
+Open **Media Studio** from the dashboard to create or edit photos up to 4K UHD, combine references, restore an image or animate a photo. The **Images** and **Videos** sections are separate from the chat picker. Each workflow selects a model for you. The stars mark **Z-Image Turbo** for fast photos and **LTX-2.5 Q8** for video with sound.
+
+[![Media Studio comparing a blue FLUX.2 Klein edit with the original red paper sailboat. The reference photo, prompt and generation settings are visible alongside the preview.](docs/media/media-studio.png)](docs/media/media-studio.png)
 
 ```sh
 python3 roadwarrior.py media list
@@ -218,7 +220,10 @@ python3 roadwarrior.py monitor open
 
 The example installs two optional packs. Check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. If upgrading a running dashboard, stop it with `monitor stop` before installing. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
 
-Use the comparison slider to check an edit, then **Animate** or **Upscale** the result. The local gallery keeps prompts, settings, references and outputs. You can restore a recipe or download the original PNG or MP4.
+- **Compare an edit.** Drag the slider left to reveal the original. Zoom and pan both images together, then choose **Animate** or **Upscale**.
+- **Make a video.** **Match photo** preserves the original framing. LTX-2.5 offers short previews and experimental continuation up to 60 seconds. Use **Boost quiet audio** to raise playback volume without changing the MP4.
+- **Keep working.** Submit up to eight waiting jobs. Open **Queue** to change their order or remove one. The runtime log highlights reported refusals, safety events and truncated prompts.
+- **Revisit a result.** Expand a gallery card’s prompt, restore its settings, or download the original PNG or MP4. Delete selected items or clear the whole gallery after confirmation.
 
 ## Other models
 
