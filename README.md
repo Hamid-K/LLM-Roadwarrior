@@ -15,6 +15,8 @@ Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwar
 | **DeepSeek V4.1 Flash 1214** | Long-context reasoning, terminal tasks and security analysis on a 128 GiB Mac with a fast SSD. | [Sushi with DSpark or DS4 with Q2 weights](#deepseek-1214-on-ds4-or-sushi) |
 | **Qwen4 Cyber** | Fast coding and vision with a 1M window. The full Cyber checkpoint is the guided default at 128 GiB and above. | `python3 roadwarrior.py install --profile 128` |
 | **Qwen3.6 35B** | Fast short replies and a smaller memory footprint. Stock 4-bit weights. | `python3 roadwarrior.py install --profile 64` for a 64 GiB Mac |
+| **Mistral 5 Nano Preview** | Text and images with a 95B mixture-of-experts model and native MTP. | [NemoChonk on Sushi](recipes/README.md#mistral-5-nano-and-muse-glimmer) |
+| **Meta Muse Glimmer 1.5** | Text and images with a smaller, 16.72 GiB download. | [Metal INT4 with DFlash-2](recipes/README.md#mistral-5-nano-and-muse-glimmer) |
 
 Use Python 3.9 or newer. The starter MLX profiles require macOS 15 or newer. To preview your options before downloading weights, run these commands in the directory where you saved the script:
 
@@ -65,11 +67,23 @@ See the [DeepSeek 1214 recipes](recipes/README.md#deepseek-1214) for checkpoint 
 
 ## M5 Max benchmarks
 
-Nine local configurations on a MacBook Pro with 128 GB of unified memory. Select the chart to open the full-size image.
+Eleven configurations on a MacBook Pro with 128 GB of unified memory. **Server CTX** is the window RoadWarrior configures, including output. **OMP CTX** is the normal client budget. Select either poster to open the full-resolution 4:5 PNG.
 
-[![M5 Max local LLM benchmarks: Qwen3.6 leads short-prompt decode at 277 tokens/s. DeepSeek 1214 on Sushi decodes at 45 tokens/s with a million-token prompt.](docs/media/m5-max-benchmarks.png)](docs/media/m5-max-benchmarks.png)
+[![M5 Max: short-prompt decode, million-token prefill and published Terminal-Bench and Blackbox Arena scores. Mistral 5 Nano and Muse Glimmer 1.5 are highlighted.](docs/media/m5-max-benchmarks.png)](docs/media/m5-max-benchmarks.png)
 
-The first two sections show local measurements. The last compares published [Terminal-Bench](https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/6/leaderboard), [Blackbox Arena](https://blackboxarena.ai/) and [Qwen4 Cyber](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber) results, not scores measured on these Mac configurations.
+The first two sections show local measurements. A tilde marks a stream estimate. The last section uses [Terminal-Bench](https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/6/leaderboard), [Blackbox Arena v2.0](https://blackboxarena.ai/) and publisher results, not scores measured on these Mac configurations. Reasoning settings and agent harnesses differ.
+
+- [Meta](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B#benchmarks) reports **34.9%** on Terminal-Bench 4.1 at xhigh. Glimmer is not Muse Spark and has no ranked Blackbox Arena entry in the December 18 snapshot.
+- [Mistral](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview#benchmarks) reports **32.8% on Terminal-Bench 4.1** at max in the Artificial Analysis Intelligence Index, not the separate 25.8% Mistral Vibe run. [Nano ranked seventh on Blackbox Arena](https://blackboxarena.ai/models/mistral-5-nano-max/). Both publishers report **18.1%** on Terminal-Bench Science 0.1.
+- [Qwen4 Cyber](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber) published scores use Q4_K_M rather than the local oQ4e checkpoint. Both DeepSeek 1214 configurations refer to the same underlying release.
+
+### How speed changes with context
+
+[![Time to first token, input processing rate and decode speed from 16,384 to 1,040,384 input tokens on stock Qwen4, Mistral 5 Nano, DeepSeek 1214 Sushi and Muse Glimmer 1.5.](docs/media/m5-max-context.png)](docs/media/m5-max-context.png)
+
+Each point uses a synthetic ledger at low effort. The 16K–262K sweep used one fresh request per model and length, with at most 149 template tokens reused. The 1M column uses separate near-cold runs. Output lengths and reasoning differ, so these decode rates need not match the first poster's short-prompt rates.
+
+The 1M test leaves 8,192 tokens for output. Stock Qwen4 reached the first token in 5m 40s, DeepSeek in 13m 25s and Nano in 17m 23s. Glimmer's cold request timed out at 60 minutes. A separate [staged run](recipes/README.md#mistral-5-nano-and-muse-glimmer) reached 1M by reusing the beginning of the prompt. Its final step is not a cold timing.
 
 ## Command line (CLI)
 
@@ -227,7 +241,7 @@ The example installs two optional packs. Check [hardware, disk and model access]
 
 ## Other models
 
-The [support catalog](catalog/README.md) compares 29 chat model keys and 45 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
+The [support catalog](catalog/README.md) compares 31 chat model keys and 47 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
 
 Use the [recipe guide](recipes/README.md) for exact versions, weight sources, memory and cache settings, and commands for each variant. Run `advisor --all` for memory estimates or `inventory --all --details` to see which files are already installed.
 

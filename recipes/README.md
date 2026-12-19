@@ -2,11 +2,12 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.16**, catalog `2026-12-18.2`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.17**, catalog `2026-12-19.1`.
 
 | I want to… | Go to |
 |---|---|
 | Stream DeepSeek V4.1 Flash 1214 from SSD | [DS4 or Sushi with DSpark](#deepseek-1214) |
+| Run a local vision model with native speculation | [Mistral 5 Nano and Muse Glimmer](#mistral-5-nano-and-muse-glimmer) |
 | Run a text-only coding post-train | [SelfForge 35B](#selfforge-35b) |
 | Run the 1M Cyber or stock checkpoint | [Qwen4 on MLX](#qwen4-on-mlx) |
 | Compare stock GGUF, a LoRA and a draft model | [Qwen4 on llama.cpp](#qwen4-on-llamacpp) |
@@ -63,6 +64,38 @@ python3 roadwarrior.py plan --components omp,deepseek1214 --variants deepseek121
 Use the [setup commands](../README.md#deepseek-1214-on-ds4-or-sushi) for either profile. Sushi requires 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
 
 Disk prefix reuse is off by default. To enable it, run `python3 roadwarrior.py restart deepseek1214-sushi --prefix-cache disk` or substitute `deepseek1214` for DS4. This stores **prompt text and model state** on disk across restarts. Restart with `--prefix-cache off` to stop using the cache without deleting existing snapshots.
+
+## Mistral 5 Nano and Muse Glimmer
+
+Both serve text and images, one request at a time, on Apple Silicon with macOS 26.2 or newer. The 1M windows include 8,192 output tokens. A large window is not a promise of fast cold starts.
+
+| Model and variant | Files | OMP window / output | What changes |
+|---|---:|---:|---|
+| `mistral5-nano=mxfp4-mtp` | 49.05 GiB | 1,048,576 / 8,192 | **Stock** · NemoChonk 95B-A7B Preview, Sushi 1.11.0, MTP, KV8, both prefix caches off. Low, high or max effort. Use a 96 GiB or larger Mac with 80 GiB free or reclaimable. |
+| `muse-glimmer=int4-dflash2` | 16.72 GiB | 1,048,576 / 8,192 | **Stock** · Glimmer 1.5 30B, Metal INT4, DFlash-2, Q4 global KV, one in-memory prefix. Low, medium, high or xhigh effort. Use `uv` and a 64 GiB or larger Mac with 48 GiB free or reclaimable. |
+
+<details>
+<summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
+
+**mistral5-nano** · `mxfp4-mtp`  
+[beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi @ 8e070dc3](https://huggingface.co/beamster/NemoChonk-Nano-95B-A7B-Preview-Sushi/tree/8e070dc3d113221e8ad0367f8baff83436fc21a0) · [Mistral base model terms](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview/blob/main/LICENSE.md)  
+API: `127.0.0.1:18433/v1` · `NemoChonk-Nano-95B-A7B-Preview-Sushi` · key `local`
+
+```sh
+python3 roadwarrior.py plan --components omp,mistral5-nano --variants mistral5-nano=mxfp4-mtp
+```
+
+**muse-glimmer** · `int4-dflash2`  
+[meta-models/Muse-Glimmer-1.5-30B-ExecuTorch @ e290bb15](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch/tree/e290bb1556dce9ffc4d90b19ee819ea3b5ad89f9)  
+API: `127.0.0.1:18432/v1` · `glimmer_1_5` · loopback only. The server does not enforce the client's `local` value.
+
+```sh
+python3 roadwarrior.py plan --components omp,muse-glimmer --variants muse-glimmer=int4-dflash2
+```
+
+</details>
+
+On an M5 Max with 128 GB, Nano processed a cold 1,040,384-token input in 17m 23s. Glimmer's cold run timed out at 60 minutes. With a growing prompt, Glimmer reached the same length and returned all seven requested codes in order. The last request reused 917,177 tokens, so its 14m 28s to first token covers only 123,207 new tokens. Preserve a stable prefix for long Glimmer sessions. Neither test establishes general long-context accuracy.
 
 ## SelfForge 35B
 
@@ -736,7 +769,8 @@ Model and engine versions are pinned independently. These identifiers are useful
 | MLX-LM | Inkling stock uses the PR 2086 build `0.32.2+inkling.0c4c991` with Transformers 5.24.0, not the oMLX stack. |
 | llama.cpp | SelfForge uses b13358, Qwen4 uses b13077 and Inkling uses b12600 or b13171. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
 | DS4 | Separate Metal builds: Flash 1214 `812770d8`, Flash 0731 `8db89fe0`, Vision `e5b19e28`, GLM `767e5176`. The earlier `ds41` uses ArgoDrive `4f7b1400` with a typed-example patch. Apex uses `4bd088c2` with a schema patch. |
-| Sushi | DeepSeek 1214 uses 1.10.0 (`462ee6e1`). Qwen uses 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
+| Sushi | Mistral 5 Nano uses [1.11.0](https://github.com/beamivalice/sushi/releases/tag/v1.11.0) (`850b8876`). DeepSeek 1214 uses 1.10.0 (`462ee6e1`). Qwen uses 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
+| Muse Inference | [0.1.0rc6](https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc6) (`1184f0fe`). The arm64 Metal worker and tokenizer run in an isolated Python 3.12.11 environment installed with `uv`. |
 | Paddock | Runner at `2d25d44e` with RoadWarrior's Qwen3.6 Metal patch, built using Cargo's locked dependency set. Studio 0.1.21 is separate. Start the model, then run `python3 roadwarrior.py paddock-studio`. |
 
 ## Verify a recipe
