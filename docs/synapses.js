@@ -13,29 +13,29 @@
   let enabled = !reduced.matches;
   const ink = '#236d5c', signal = '#da4b23';
   const core = document.querySelector('.neural-core');
-  // Normalized camera projections of the four contacts on the rendered model.
+  // Camera projections of exposed pins around the CPU, in image coordinates.
   const contacts = [
-    { u: .16755, v: .09654, color: signal, angle: -2.18 },
-    { u: .86665, v: .13691, color: signal, angle: -.88 },
-    { u: .09921, v: .41918, color: ink, angle: Math.PI },
-    { u: .90077, v: .45394, color: ink, angle: 0 }
-  ];
-  const branches = [];
+    [.13584, .59815, signal], [.21398, .50563, signal],
+    [.21850, .80667, ink], [.37211, .91174, ink], [.41399, .90652, signal],
+    [.70477, .87206, ink], [.77044, .84360, ink], [.84187, .71477, signal],
+    [.79788, .50645, ink]
+  ].map(([u, v, color]) => ({ u, v, color, angle: Math.atan2(v - .66, u - .5) }));
+  const branches = [], bridge = [];
   const started = performance.now();
 
   function connect() {
     const rect = core.getBoundingClientRect();
-    branches.length = 0;
+    branches.length = bridge.length = 0;
     for (const pin of contacts) {
       pin.x = rect.left + rect.width * pin.u;
       pin.y = rect.top + rect.height * pin.v;
       if (pin.y < -radius || pin.y > height + radius) continue;
       // Reach into two different parts of the existing lattice. Choose by
       // resting position so moving the pointer never breaks a connection.
-      const reach = Math.min(rect.width * .19, radius * .44);
+      const reach = Math.min(rect.width * .155, radius * .36);
       let previous;
       for (const side of [-1, 1]) {
-        const angle = pin.angle + side * .56;
+        const angle = pin.angle + side * .46;
         const x = pin.x + reach * Math.cos(angle);
         const y = pin.y + reach * Math.sin(angle);
         let nearest, best = reach * reach;
@@ -47,6 +47,68 @@
         }
         if (nearest) branches.push({ pin, node: nearest, side });
         previous = nearest;
+      }
+    }
+  }
+
+  // Find one chain per dwell, not per frame. Choose a real neuron in each
+  // successive strip; its live position keeps the ends moving with the field.
+  function trace() {
+    const distance = pin => Math.hypot(pin.x - pointer.x, pin.y - pointer.y);
+    const pin = contacts.reduce((a, b) => distance(a) < distance(b) ? a : b);
+    // When the chip has scrolled out of view, only draw the visible leg.
+    const from = { x: pin.x, y: Math.max(-18, Math.min(height + 18, pin.y)) };
+    const dx = pointer.x - from.x, dy = pointer.y - from.y;
+    const length = Math.hypot(dx, dy);
+    const count = Math.ceil(length / (radius * .285));
+    const bend = Math.min(length * .14, radius * .35) * (pin.u < .5 ? -1 : 1);
+    bridge.push(from);
+    for (let i = 1; i < count; i++) {
+      const t = i / count, arc = Math.sin(Math.PI * t) * bend / length;
+      const x = from.x + t * dx - arc * dy, y = from.y + t * dy + arc * dx;
+      let next, best = (radius * .32) ** 2;
+      for (const n of nodes) {
+        if (n.homeX < 0 || n.homeX > width || n.homeY < 0 || n.homeY > height) continue;
+        const along = ((n.homeX - from.x) * dx + (n.homeY - from.y) * dy) / (length * length);
+        if (Math.round(along * count) !== i) continue;
+        const d = (x - n.homeX) ** 2 + (y - n.homeY) ** 2;
+        if (d < best) { next = n; best = d; }
+      }
+      if (next) bridge.push(next);
+    }
+    bridge.push(pointer);
+  }
+
+  function transmit(now) {
+    const age = now - pointer.last - 530;
+    if (!enabled || !pointer.active || age <= 0) return;
+    if (!bridge.length) trace();
+    const hops = bridge.length - 1;
+    const duration = Math.min(2050, 620 + hops * 105);
+    const growth = Math.min(1, age / duration);
+    const wave = ((age - duration) / 1400 % 1) * hops;
+    for (let i = 0; i < hops; i++) {
+      // Both tips grow toward the middle and meet at the same instant.
+      const flip = i >= hops / 2;
+      const reach = growth * Math.ceil(hops / 2) - Math.min(i, hops - 1 - i);
+      if (reach <= 0) continue;
+      const a = bridge[flip ? i + 1 : i], b = bridge[flip ? i : i + 1];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const turn = (i % 2 ? .11 : -.11) * (flip ? -1 : 1);
+      const t = Math.min(1, reach), curve = 2 * t * (1 - t) * turn;
+      const x = a.x + dx * t - dy * curve, y = a.y + dy * t + dx * curve;
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.quadraticCurveTo(a.x + t * (dx / 2 - dy * turn), a.y + t * (dy / 2 + dx * turn), x, y);
+      ctx.strokeStyle = signal;
+      ctx.globalAlpha = .78;
+      ctx.lineWidth = 1.65;
+      ctx.stroke();
+      dot(x, y, t < 1 ? 4 : 3.1, signal, .95);
+      dot(x, y, t < 1 ? 9 : 6, signal, .14);
+      if (age >= duration && wave >= i && wave < i + 1) {
+        const p = flip ? 1 - (wave - i) : wave - i, q = 2 * p * (1 - p) * turn;
+        dot(a.x + dx * p - dy * q, a.y + dy * p + dx * q, 4, '#fa8526', 1);
       }
     }
   }
@@ -67,16 +129,21 @@
       ctx.globalAlpha = .39 + .55 * power;
       ctx.strokeStyle = pin.color;
       ctx.stroke();
-      dot(pin.x, pin.y, 3.3, pin.color, .8);
       if (!enabled) continue;
       const t = grow * ((now * .00053 + node.phase / tau) % 1);
       dot(pin.x + t * (2 * (1 - t) * cx + t * dx),
           pin.y + t * (2 * (1 - t) * cy + t * dy), 2.45 + power, pin.color, .85);
+    }
+    for (const pin of contacts) {
+      if (pin.y < -40 || pin.y > height + 40) continue;
+      dot(pin.x, pin.y, 3.3, pin.color, .8);
+      if (!enabled) continue;
+      ctx.strokeStyle = pin.color;
       const ripple = (now * .0006 + pin.u) % 1;
       ctx.beginPath();
       ctx.arc(pin.x, pin.y, 4 + ripple * (14 + 21 * rest), 0, tau);
       ctx.lineWidth = .85;
-      ctx.globalAlpha = (.21 + power * .35) * (1 - ripple);
+      ctx.globalAlpha = (.26 + rest * .23) * (1 - ripple);
       ctx.stroke();
     }
   }
@@ -175,6 +242,7 @@
       dot(n.x, n.y, n.size + s * 1.85, v > .34 ? signal : ink, .17 + s * .72);
     }
     fire(now, rest);
+    transmit(now);
     if (rest) {
       dot(pointer.x, pointer.y, rest * (11 + Math.sin(now * .005) * 3), signal, .14);
       dot(pointer.x, pointer.y, 3.25, signal, rest);
@@ -199,8 +267,9 @@
     if (!enabled) return;
     pointer.x = event.clientX; pointer.y = event.clientY;
     pointer.last = performance.now(); pointer.active = true;
+    bridge.length = 0;
     clearTimeout(release);
-    if (event.pointerType === 'touch') release = setTimeout(leave, 1800);
+    if (event.pointerType === 'touch') release = setTimeout(leave, 3800);
     schedule();
   }
   function motion(on) {
@@ -217,7 +286,7 @@
   window.addEventListener('scroll', () => {
     const visible = branches.length;
     connect();
-    if (visible || branches.length) paint(performance.now());
+    if (visible || branches.length || pointer.active) paint(performance.now());
   }, { passive: true });
   window.addEventListener('pointermove', move, { passive: true });
   window.addEventListener('pointerdown', move, { passive: true });
