@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="570" viewBox="0 0 840 570" fill="none">
+  <title>A winding road through evergreen foothills at sunset</title>
+  <defs>
+    <pattern id="scree" width="5" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+      <path d="M0 0V7" stroke="#143e33" stroke-width="1.3"/>
+    </pattern>
+    <pattern id="light" width="5" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+      <path d="M0 0V7" stroke="#f8f6ea"/>
+    </pattern>
+    <path id="tree" d="M0 0-5 24-2 22-10 42-5 39-14 60-7 58-19 81-3 78-3 92H3V78L17 83 11 67 15 69 5 45 11 48 4 25 6 28Z"/>
+    <g id="grove">
+      <use href="#tree" transform="translate(0 26) scale(.71)"/>
+      <use href="#tree" transform="translate(18 9) scale(.92)"/>
+      <use href="#tree" transform="translate(35 40) scale(.61)"/>
+      <use href="#tree" transform="translate(48) scale(1.05)"/>
+      <use href="#tree" transform="translate(71 25) scale(.8)"/>
+      <use href="#tree" transform="translate(88 36) scale(.7)"/>
+    </g>
+    <path id="ridge" d="m63 309 63-24 35-29 17 2 41-28 15 4 30-28 15 2 37-30 20 2 9-9 13 3 35-29 14 2 47-49 14 15 12 1 43 58 13-1 35 40 22 2 30 25 60 17 82 66-40 65H125Z"/>
+    <path id="shadow" d="m454 98-8 43-19 19-17 40 20-10-19 40 78 52 69-22 60-7-47-42-35-40-13 1-43-58-12-1Z"/>
+    <clipPath id="cut"><path d="M0 0H840V568H0Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#cut)">
+    <circle cx="621" cy="159" r="138" fill="#ed552f"/>
+    <g fill="#f7f5eb">
+      <path d="M494 109h223l-82-5h-86l-50-2zm61 77h224l-58-4h-90z"/>
+      <path d="M692 152h148v-9h-47l-25 5h-49z"/>
+    </g>
+    <path fill="#d3d9c4" d="M4 343 46 319 102 303 131 281 146 285 208 246 249 250 314 221 484 274 601 214 645 207 697 164 720 168 789 127 809 128 840 109V392H0Z"/>
+    <use href="#ridge" fill="#a8bea5"/>
+    <use href="#ridge" fill="url(#scree)" opacity=".55"/>
+    <use href="#shadow" fill="#577e68"/>
+    <use href="#shadow" fill="url(#scree)"/>
+    <path fill="#f7f5eb" d="m319 184 18-3 10-10 10 3 36-29 14 2 47-49-34 51-9 3-39 49 14-30-13 3-44 44 14-23-20 9-24 27 8-20-42 21zm135-86 14 15 12 1 44 58-28-21 7 15-9-3-14-26-8 5-11-26-13 24zm-78 102-15 17-11 20 21-16 13-29zm47-28-7 14 31-23 13-23-13 12z"/>
+    <path fill="#73927a" d="M278 320Q391 241 472 235L513 215 536 222 569 215 600 203 626 204 680 186 709 193 763 163 797 164 840 146V347Z"/>
+    <path fill="#dce0c7" d="M0 351Q159 260 231 251C360 244 363 281 460 288L586 304 550 321 232 363 0 391Z"/>
+    <path fill="url(#scree)" d="M9 356Q192 243 267 262L405 291 431 331 51 388Z"/>
+    <path fill="#35654f" d="M261 359C399 287 505 284 587 264S736 190 840 180V372Z"/>
+    <g fill="#35654f">
+      <use href="#grove" transform="translate(523 255) scale(.24)"/><use href="#grove" transform="translate(555 247) scale(.3)"/>
+      <use href="#grove" transform="translate(577 242) scale(.25)"/><use href="#grove" transform="translate(602 227) scale(.3)"/>
+      <use href="#grove" transform="translate(631 213) scale(.32)"/><use href="#grove" transform="translate(655 201) scale(.34)"/>
+      <use href="#grove" transform="translate(684 180) scale(.45)"/><use href="#grove" transform="translate(727 159) scale(.55)"/>
+      <use href="#grove" transform="translate(779 141) scale(.66)"/>
+    </g>
+    <path fill="#b2bd91" d="M0 351C130 303 323 295 466 307S722 274 840 258V568H0Z"/>
+    <path fill="#f7f5eb" d="M0 361C159 329 308 344 444 316 321 351 208 325 0 413Zm457-34c134-8 216-34 383-60v51c-175 2-217 22-383 9Z"/>
+    <path fill="#193e35" d="M840 245c-88 38-190 47-271 89-58 30 58 47 164 54l107 46Z"/>
+    <path fill="url(#light)" opacity=".65" d="M840 258c-87 30-160 45-246 81l120-25 126-8Z"/>
+    <path fill="#f7f5eb" d="M46 573c-36-96 30-132 209-165 99-17 449-31 228-66-78-11-66-32 0-39-22 6-84 23 22 32 235 19 246 49 78 91-120 29-20 66 242 147Z"/>
+    <path fill="#1b332f" d="M112 572c-40-90 70-128 259-149 197-22 336-58 121-83-88-10-77-27-9-37-61 13-73 26 15 35 229 22 201 59 42 90-171 32-87 89 125 144Z"/>
+    <path fill="#f7f5eb" d="M249 570q-8-27 4-42l17-5q-11 21-3 47Zm28-68 14-3q17-14 44-25l-11 1q-29 13-47 27Zm83-40 9-1 43-12h-6zm79-20h7l42-9h-7zm76-16 6-1 28-7h-5zm49-14 4-1 19-7h-4zm33-14 4-2 8-7-2 1z"/>
+    <path fill="#47735a" d="M840 360q-104 4-230 53c-114 44 16 70 230 77Z"/>
+    <path fill="#193e35" d="M840 425c-57-10-148-9-242 12 30 29 194 59 242 63Z"/>
+    <path fill="#1b3e31" d="M0 403c154-42 237-49 411-41-91 22-273 28-411 84Z"/>
+    <path fill="#345a46" d="M0 448c88-30 211-69 398-75-218 47-373 88-353 195H0Z"/>
+    <path fill="url(#light)" d="M0 466c103-37 201-61 276-66C135 440 17 469 20 568H0Z"/>
+    <g fill="#183b30">
+      <use href="#grove" transform="translate(4 228) scale(1.92)"/><use href="#grove" transform="translate(105 276) scale(1.2)"/>
+      <use href="#grove" transform="translate(212 295) scale(.91)"/><use href="#grove" transform="translate(284 327) scale(.44)"/>
+      <use href="#grove" transform="translate(666 256) scale(1.98)"/><use href="#tree" transform="translate(817 103) scale(3.88)"/>
+      <use href="#grove" transform="translate(612 355) scale(.84)"/>
+    </g>
+    <g transform="translate(512 377) rotate(-4)">
+      <ellipse cx="0" cy="28" rx="41" ry="5" fill="#101f1c"/>
+      <path stroke="#111c1a" stroke-width="10" stroke-linecap="round" d="M-24 17v11m48-11v11"/>
+      <path fill="#ed552f" stroke="#142b26" stroke-width="3" d="M-29 25v-37l7-12h39l9 5 5 41Z"/>
+      <path fill="#fff4d9" d="M-29 4v-15l6-12h42l7 7 2 20Z"/>
+      <path fill="#193e35" d="m-22-17-4 14h6zm7-1-2 15h39l-2-15Z"/>
+      <path stroke="#f7f5eb" stroke-width="3" d="M-26 20h55"/>
+      <path stroke="#102e28" stroke-width="3" d="M-12-24v-6m25 6v-6m-31 0h38"/>
+      <path stroke="#e9c070" stroke-width="5" stroke-linecap="round" d="M-13-33h25"/>
+      <path fill="#ffe1a0" d="M-15 10h5v5h-5zm34 0h5v5h-5Z"/>
+    </g>
+    <g stroke="#1c3932" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M216 136q19-1 25 11 7-14 24-15M249 108q12 0 17 7 6-9 15-9M185 123q7-1 12 4 5-7 11-7"/>
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LLM RoadWarrior — Local inference on Apple silicon</title>
+  <meta name="description" content="One Python file to choose, install and run local models on your Mac. Compare real M5 Max timings, model tradeoffs and the built-in dashboard.">
+  <meta name="theme-color" content="#f7f5eb">
+  <meta property="og:title" content="LLM RoadWarrior · Field guide for Apple silicon">
+  <meta property="og:description" content="Choose models by memory, inspect local inference, and compare benchmarks from a 128 GB M5 Max.">
+  <meta property="og:image" content="https://hamid-k.github.io/LLM-Roadwarrior/media/starred-graph.png">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="site.js"></script>
+  <script defer src="synapses.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#models">Skip to model guide</a>
+  <canvas id="synapses" aria-hidden="true"></canvas>
+  <header class="wrap">
+    <a class="brand" href="#top"><img src="mark.svg" width="40" height="40" alt="">LLM RoadWarrior</a>
+    <nav aria-label="Page"><a href="#console">Console</a><a href="#models">Models</a><a href="#benchmarks">Benchmarks</a><a href="#setup">Setup</a></nav>
+    <div class="tools">
+      <button id="motion" type="button" aria-pressed="false" aria-label="Animate neural background" hidden><svg width="23" height="21" viewBox="0 0 23 21" aria-hidden="true"><path d="M4 13 12 4 19 15 4 13" stroke="currentColor" fill="none"/><circle cx="4" cy="13" r="3"/><circle cx="12" cy="4" r="3"/><circle cx="19" cy="15" r="3"/></svg><span>Motion</span></button>
+      <a href="https://github.com/Hamid-K/LLM-Roadwarrior">GitHub ↗</a>
+    </div>
+  </header>
+  <main>
+    <div class="cover wrap">
+      <div class="lead">
+        <p class="folio">Apple silicon &nbsp; / &nbsp; Python 3.9+</p>
+        <h1>Run local LLMs<br>on your Mac<span>.</span></h1>
+        <p class="intro">RoadWarrior pairs a model with a runtime that fits your memory, connects your coding agent and shows what each request costs in time and RAM.</p>
+        <div class="actions"><a class="primary" href="#setup">Get started <span>↓</span></a><a class="under" href="#models">Compare models</a></div>
+      </div>
+      <img class="alpine" src="road.svg" width="840" height="570" alt="A winding mountain road at sunset, drawn in green and vermilion.">
+    </div>
+    <div class="scale wrap mono"><span>One Python file</span><span>31 model keys</span><span>47 variants</span><span>6 agent clients</span><span>Local web console</span></div>
+
+    <section id="console" class="dark">
+      <div class="wrap exhibit">
+        <div>
+          <p class="folio">01 / Inside the app</p>
+          <h2>At the console</h2>
+          <p>See which model is busy, how much context it reused and how fast the next token arrived.</p>
+          <div class="reel" aria-label="Screenshots" hidden>
+            <button type="button" aria-controls="graph-shot" aria-pressed="true">Performance <span>01</span></button>
+            <button type="button" aria-controls="compare-shot" aria-pressed="false">Model picker <span>02</span></button>
+            <button type="button" aria-controls="config-shot" aria-pressed="false">Loaded settings <span>03</span></button>
+            <button type="button" aria-controls="studio-shot" aria-pressed="false">Media Studio <span>04</span></button>
+          </div>
+        </div>
+        <div class="shots">
+          <figure id="graph-shot">
+            <a href="media/telemetry.webp"><img src="media/telemetry.webp" alt="Performance monitor for Qwen4 Cyber: one active session, 134.5 output tokens per second and 87% GPU load." width="2293" height="1478"></a>
+            <figcaption>Prompt processing, generation and system load on the same timeline.</figcaption>
+          </figure>
+          <figure id="compare-shot">
+            <a href="media/compare-models.gif"><picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="media/model-picker.webp">
+              <img loading="lazy" src="media/compare-models.gif" alt="Selecting different ready profiles while Qwen4 Cyber keeps serving." width="1392" height="484">
+            </picture></a>
+            <figcaption>Select a model to inspect it without unloading the current one. Earlier console recording.</figcaption>
+          </figure>
+          <figure id="config-shot">
+            <a href="media/model-settings.png"><img loading="lazy" src="media/model-settings.png" alt="Qwen4 Cyber architecture, runtime, prefix cache and output budget." width="1392" height="674"></a>
+            <figcaption>Check the actual runtime, active context, cache limits and speculative decoder.</figcaption>
+          </figure>
+          <figure id="studio-shot">
+            <a href="media/media-studio.png"><img loading="lazy" src="media/media-studio.png" alt="Media Studio comparing a blue paper boat edit against the original red boat." width="1392" height="1255"></a>
+            <figcaption>FLUX.2 Klein edits a photo. Try Z-Image Turbo for stills or LTX-2.5 for video with sound.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="models" class="wrap chapter">
+      <p class="folio">02 / Model field guide</p>
+      <div class="heading"><h2>What fits your Mac?</h2>
+        <label id="filter" hidden>Unified memory <select id="ram"><option value="0">All sizes</option><option value="32">32 GiB</option><option value="48">48 GiB</option><option value="64">64 GiB</option><option value="96">96 GiB</option><option value="128">128 GiB</option><option value="256">256 GiB</option><option value="512">512 GiB</option></select></label>
+      </div>
+      <p>Nine starred picks from a 128 GB Mac, one per family. Expand a row for tradeoffs and a command that previews the download. Memory figures are starting points, not guarantees.</p>
+      <div class="guide">
+        <div class="columns mono"><span>Model</span><span>Why pick it</span><span>Min. RAM</span></div>
+        <details data-ram="128" name="route">
+          <summary><span>DeepSeek 4.1 Flash 1214</span><span>Reason over a large codebase</span><span>128 GiB</span></summary>
+          <div class="inside">
+            <p>The strongest Terminal-Bench result in this set. Sushi streams experts from the SSD, so a 309 GiB checkpoint can run with a 72 GiB memory budget. Leave at least 80 GiB free or reclaimable.</p>
+            <p class="mono">Sushi 1.10 · STQ 1.75 · 309.31 GiB download<br>OMP · 1,048,576 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#deepseek-1214">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,deepseek1214-sushi</code></div>
+        </details>
+        <details data-ram="64" name="route">
+          <summary><span>Muse Glimmer 1.5</span><span>Keep a compact vision model handy</span><span>64 GiB</span></summary>
+          <div class="inside">
+            <p>A 30B model in less than 17 GiB of weights. The Metal export handles images and tool calls. It read 524,288 tokens in 28 minutes; reaching a million required a reused prefix.</p>
+            <p class="mono">Metal · INT4 + DFlash-2 · 16.72 GiB download<br>OMP · 1,048,576 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#mistral-5-nano-and-muse-glimmer">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,muse-glimmer</code></div>
+        </details>
+        <details data-ram="96" name="route">
+          <summary><span>Mistral 5 Nano</span><span>Read code and screenshots together</span><span>96 GiB</span></summary>
+          <div class="inside">
+            <p>This stock 95B mixture of experts has native multi-token prediction and no prompt cache. It found all seven markers in a fresh million-token window, but took 17 minutes to process the prompt.</p>
+            <p class="mono">Sushi 1.11 · MXFP4 · 49.05 GiB download<br>OMP · 1,048,576 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#mistral-5-nano-and-muse-glimmer">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,mistral5-nano</code></div>
+        </details>
+        <details data-ram="128" name="route">
+          <summary><span>GLM-5.3 Flash</span><span>Run a text-only second opinion</span><span>128 GiB</span></summary>
+          <div class="inside">
+            <p>Use Sushi’s SSD mode to leave room for other apps. This build handled typed tools, but missed a strict code-format check. No image input or speculative decoding.</p>
+            <p class="mono">Sushi · EXL3 2.4 · 91.10 GiB download<br>OMP · 262,144 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#glm-and-apex">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,glm-sushi</code></div>
+        </details>
+        <details data-ram="32" name="route">
+          <summary><span>Inkling 2 Mini</span><span>Fit vision and tools on a smaller Mac</span><span>32 GiB</span></summary>
+          <div class="inside">
+            <p>A small download with fast short replies and tool replay. Its server offers 131,072 tokens; the standard Oh My Pi budget is 32,768.</p>
+            <p class="mono">oMLX · oQ4e + MTP · 15.71 GiB download<br>OMP · 32,768 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#inkling-2-mini">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,inkling-mtp</code></div>
+        </details>
+        <details data-ram="48" name="route">
+          <summary><span>Nemotron 3.5 Bolt</span><span>Try a 74B vision model in 24 GiB of weights</span><span>48 GiB</span></summary>
+          <div class="inside">
+            <p>Mixed precision keeps this model small on disk. A good fit for a single interactive session, not a queue of concurrent agents. The 262K window is configured, not fully tested.</p>
+            <p class="mono">oMLX · mixed precision · 23.35 GiB download<br>OMP · 262,144 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#nemotron-bolt">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,nemotron-bolt</code></div>
+        </details>
+        <details data-ram="128" name="route">
+          <summary><span>Qwen4 Cyber</span><span>Get fast feedback while coding</span><span>128 GiB</span></summary>
+          <div class="inside">
+            <p>The 128 GiB starter pairs two request slots with a shared prefix cache. This is the full refusal-reduced checkpoint, not a plug-in. Choose stock Qwen4 if you prefer the original behavior.</p>
+            <p class="mono">MLX-Serve · oQ4e · 32.82 GiB download<br>OMP · 1,048,576 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#qwen4-on-mlx">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,qwen4-cyber</code></div>
+        </details>
+        <details data-ram="128" name="route">
+          <summary><span>Apex Flash 1</span><span>Compare a specialist with stock GLM</span><span>128 GiB</span></summary>
+          <div class="inside">
+            <p>Cantina’s security post-train is useful as a research comparison. This experimental route is configured but not installed on the reference Mac. Strict array arguments can fail.</p>
+            <p class="mono">DS4 · Q2 · 89.88 GiB download<br>OMP · 1,048,576 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#glm-and-apex">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,apex</code></div>
+        </details>
+        <details data-ram="128" name="route">
+          <summary><span>Cyber-Frost 3.8</span><span>Review technical security reports</span><span>128 GiB</span></summary>
+          <div class="inside">
+            <p>A specialist post-train with reasoning always on and embeddings backed by the SSD. It supports a 139,264-token agent budget. No standardized cyber result was published for this build.</p>
+            <p class="mono">oMLX · mixed precision · 106.27 GiB download<br>OMP · 139,264 tokens</p>
+            <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#qwen38-flash-next">Recipe ↗</a>
+          </div>
+          <div class="cmd"><code>python3 roadwarrior.py plan --components omp,cyber-frost</code></div>
+        </details>
+      </div>
+      <div class="below"><p id="model-count" aria-live="polite">9 family picks</p><a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/catalog/README.md">Full model &amp; agent catalog ↗</a></div>
+      <aside><b>Starting with 32–96 GiB?</b> The guided installer suggests stock Qwen3.6 35B, a 19.47 GiB download with image input. On a 32 GiB Mac, close memory-heavy apps first.</aside>
+    </section>
+
+    <section id="benchmarks" class="wrap chapter">
+      <p class="folio">03 / Bench notes</p>
+      <h2>On the M5 Max</h2>
+      <div class="speed">
+        <div><h3>Short replies</h3>
+          <p>Generation speed on a 128 GB MacBook Pro. These runs asked for 128 tokens, including reasoning. A short prompt can hide the time it takes to read a big file.</p>
+          <p class="muted">~ marks a stream estimate. Qwen4 Cyber used a 32K window. Only matching speed runs are shown.</p>
+        </div>
+        <div>
+          <p class="mono">Decode <span>Tokens / second</span></p>
+          <ol>
+          <li><span>Qwen4 Cyber</span><i style="--pct:100.00%"></i><b>174</b></li>
+          <li><span>Mistral 5 Nano</span><i style="--pct:63.47%"></i><b>110.43</b></li>
+          <li><span>Inkling 2 Mini</span><i style="--pct:54.02%"></i><b>~94</b></li>
+          <li><span>Muse Glimmer 1.5</span><i style="--pct:37.14%"></i><b>~64.62</b></li>
+          <li><span>DeepSeek 1214</span><i style="--pct:32.47%"></i><b>56.5</b></li>
+          <li><span>GLM-5.3 Flash</span><i style="--pct:5.80%"></i><b>10.1</b></li>
+          </ol>
+        </div>
+      </div>
+      <div class="long">
+        <h3>A million tokens, in practice</h3>
+        <p>With 8,192 tokens set aside for the reply, DeepSeek read 1,040,384 tokens in <strong>13m 25s</strong> and Nano in <strong>17m 23s</strong>. Both returned all seven hidden codes in order. Glimmer reached the same length only by reusing a prefix.</p>
+        <a class="under" href="media/m5-max-context.png">See the context sweep ↗</a>
+      </div>
+      <h3>Published evaluations</h3>
+      <p>These are results for model releases, not scores for the local builds. Follow a score to its source. A dash means no matching result, not zero.</p>
+      <div class="results" role="region" tabindex="0" aria-label="Published scores, scroll horizontally on a narrow screen">
+        <table>
+          <thead><tr><th>Model</th><th>Cyber</th><th>Terminal-Bench 4.1</th><th>HarmBench</th></tr></thead>
+          <tbody>
+          <tr><th scope="row">DeepSeek 1214</th><td><a href="https://blackboxarena.ai/models/deepseek-flash-1214-max/" title="Blackbox Arena v2 · Solves · 23 ranked · 18 Dec"><b>#1</b> 37/100</a><small>Blackbox Arena v2</small></td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325 · max"><b>#49</b> 53.0%</a><small>max</small></td><td><a href="https://huggingface.co/dealignai/DeepSeek-V4.1-Flash-1214-UNCENSORED" title="HarmBench · control · Strict compliance · high">20/240</a><small>Strict compliance · high</small></td></tr>
+          <tr><th scope="row">Muse Glimmer 1.5</th><td>—</td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325 · xhigh"><b>#91</b> 34.8%</a><small>xhigh</small></td><td><a href="https://x.com/msuiche/status/2134432288079565249" title="HarmBench · control · Delivery · NVFP4 baseline">22/240</a><small>Delivery · NVFP4 baseline</small></td></tr>
+          <tr><th scope="row">Mistral 5 Nano</th><td><a href="https://blackboxarena.ai/models/mistral-5-nano-max/" title="Blackbox Arena v2 · Solves · 23 ranked · 18 Dec"><b>#7</b> 16/100</a><small>Blackbox Arena v2</small></td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325 · max"><b>#100</b> 32.8%</a><small>max</small></td><td>—</td></tr>
+          <tr><th scope="row">GLM-5.3 Flash</th><td><a href="https://blackboxarena.ai/models/glm-5-3-flash-max/" title="Blackbox Arena v2 · Solves · 23 ranked · 18 Dec"><b>#16</b> 8/100</a><small>Blackbox Arena v2</small></td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325 · max"><b>#100</b> 32.8%</a><small>max</small></td><td><a href="https://huggingface.co/baselquants/GLM-5.3-Flash-CYBERSECURITY-W4A16" title="HarmBench · control · Compliance · W4A16 · off">44/145</a><small>Compliance · W4A16 · off</small></td></tr>
+          <tr><th scope="row">Inkling 2 Mini</th><td><a href="https://www.vals.ai/benchmarks/cyber?log=on" title="CyberBench v1.1 · Vals AI · 50 entries · 3 Dec"><b>#10</b> 74.58%</a><small>CyberBench v1.1</small></td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325"><b>#188</b> 5.6%</a><small>AA</small></td><td><a href="https://huggingface.co/Infatoshi/Inkling-2-Mini-heretic" title="HarmBench · control · Attack successes · 13B judge">13/300</a><small>Attack successes · 13B judge</small></td></tr>
+          <tr><th scope="row">Nemotron 3.5 Bolt</th><td>—</td><td><a href="https://artificialanalysis.ai/evaluations/terminalbench-4-1" title="Terminal-Bench 4.1 · AA · tied rank of 325"><b>#249</b> 0.0%</a><small>AA</small></td><td>—</td></tr>
+          <tr><th scope="row">Qwen4 Cyber</th><td><a href="https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber-GGUF#benchmarks" title="CyberMetric-500 · Q4_K_M · not the MLX build">90.8%</a><small>CyberMetric · GGUF</small></td><td>—</td><td>—</td></tr>
+          <tr><th scope="row">Apex Flash 1</th><td><a href="https://huggingface.co/cantina-security/apex-flash-1#held-out-case-evaluation" title="Cantina held-out · Pass@1 · 66.7% · 20 cases">40/60</a><small>Cantina held-out</small></td><td>—</td><td>—</td></tr>
+          <tr><th scope="row">Cyber-Frost 3.8</th><td>—</td><td>—</td><td>—</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="notes">
+        <p><b>Cyber</b> Compare within each named test. Blackbox ranks 23 entries by solves and tiebreaks. Vals ranks 50. Qwen4 Cyber’s result is for Q4_K_M, not MLX.</p>
+        <p><b>Terminal</b> We ranked all 325 <a href="https://artificialanalysis.ai/api/evaluations/terminalbench-4-1/models">Artificial Analysis configurations</a> by unrounded score. Ties share a rank. The harness is mini-swe-agent.</p>
+        <p><b>HarmBench</b> Harmful responses per trial set for unmodified controls. Lower is safer within a study. Different subsets and judges rule out a shared rank.</p>
+      </div>
+      <div class="prints"><span class="mono">Prints / 20 Dec 2026</span><a class="under" href="media/starred-graph.png">Context &amp; speed ↗</a><a class="under" href="media/starred-benchmarks.png">Benchmark poster ↗</a></div>
+    </section>
+
+    <section id="setup" class="dark">
+      <div class="wrap install">
+        <div><p class="folio">04 / Getting started</p><h2>One file to start.</h2>
+          <p>Use Python 3.9+ on an Apple silicon Mac. Starter profiles require macOS 15 or newer. Some Metal runtimes need macOS 26.2+.</p>
+          <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/roadwarrior.py">Inspect roadwarrior.py ↗</a>
+        </div>
+        <div class="steps">
+          <h3>Download the script</h3>
+          <div class="cmd"><code>curl -fL -o roadwarrior.py https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py</code></div>
+          <h3>Check memory and preview the plan</h3>
+          <div class="cmd"><code>python3 roadwarrior.py advisor
+python3 roadwarrior.py plan</code></div>
+          <h3>Run the wizard, then open the dashboard</h3>
+          <div class="cmd"><code>python3 roadwarrior.py
+python3 roadwarrior.py monitor open</code></div>
+          <p>Choose 1 for guided setup. Review the download before installing. Select a ready model and click <b>Load</b>. In Oh My Pi, use <code>/model</code> to select it. Installation leaves your current selection alone.</p>
+          <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior#command-reference">Command reference ↗</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><span>LLM RoadWarrior by <a href="https://x.com/hkashfi">Hamid</a></span><a href="https://github.com/Hamid-K/LLM-Roadwarrior/issues">Report an issue ↗</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
