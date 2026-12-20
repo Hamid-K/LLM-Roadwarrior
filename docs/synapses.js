@@ -12,6 +12,74 @@
   let width, height, radius, frame, lastFrame = 0, release;
   let enabled = !reduced.matches;
   const ink = '#236d5c', signal = '#da4b23';
+  const core = document.querySelector('.neural-core');
+  // Normalized camera projections of the four contacts on the rendered model.
+  const contacts = [
+    { u: .16755, v: .09654, color: signal, angle: -2.18 },
+    { u: .86665, v: .13691, color: signal, angle: -.88 },
+    { u: .09921, v: .41918, color: ink, angle: Math.PI },
+    { u: .90077, v: .45394, color: ink, angle: 0 }
+  ];
+  const branches = [];
+  const started = performance.now();
+
+  function connect() {
+    const rect = core.getBoundingClientRect();
+    branches.length = 0;
+    for (const pin of contacts) {
+      pin.x = rect.left + rect.width * pin.u;
+      pin.y = rect.top + rect.height * pin.v;
+      if (pin.y < -radius || pin.y > height + radius) continue;
+      // Reach into two different parts of the existing lattice. Choose by
+      // resting position so moving the pointer never breaks a connection.
+      const reach = Math.min(rect.width * .19, radius * .44);
+      let previous;
+      for (const side of [-1, 1]) {
+        const angle = pin.angle + side * .56;
+        const x = pin.x + reach * Math.cos(angle);
+        const y = pin.y + reach * Math.sin(angle);
+        let nearest, best = reach * reach;
+        for (const node of nodes) {
+          const dist = (node.homeX - x) ** 2 + (node.homeY - y) ** 2;
+          if (dist >= best || node === previous) continue;
+          nearest = node;
+          best = dist;
+        }
+        if (nearest) branches.push({ pin, node: nearest, side });
+        previous = nearest;
+      }
+    }
+  }
+
+  function fire(now, rest) {
+    const grow = enabled ? Math.min(1, (now - started) / 850) : 1;
+    for (const { pin, node, side } of branches) {
+      const dx = node.x - pin.x, dy = node.y - pin.y;
+      const bend = side * (.14 + .12 * rest);
+      const cx = dx * .5 - dy * bend, cy = dy * .5 + dx * bend;
+      const power = rest * node.strength;
+      ctx.beginPath();
+      ctx.moveTo(pin.x, pin.y);
+      ctx.quadraticCurveTo(pin.x + cx * grow, pin.y + cy * grow,
+        pin.x + grow * (2 * (1 - grow) * cx + grow * dx),
+        pin.y + grow * (2 * (1 - grow) * cy + grow * dy));
+      ctx.lineWidth = 1.15 + power;
+      ctx.globalAlpha = .39 + .55 * power;
+      ctx.strokeStyle = pin.color;
+      ctx.stroke();
+      dot(pin.x, pin.y, 3.3, pin.color, .8);
+      if (!enabled) continue;
+      const t = grow * ((now * .00053 + node.phase / tau) % 1);
+      dot(pin.x + t * (2 * (1 - t) * cx + t * dx),
+          pin.y + t * (2 * (1 - t) * cy + t * dy), 2.45 + power, pin.color, .85);
+      const ripple = (now * .0006 + pin.u) % 1;
+      ctx.beginPath();
+      ctx.arc(pin.x, pin.y, 4 + ripple * (14 + 21 * rest), 0, tau);
+      ctx.lineWidth = .85;
+      ctx.globalAlpha = (.21 + power * .35) * (1 - ripple);
+      ctx.stroke();
+    }
+  }
 
   function layout() {
     width = canvas.clientWidth;
@@ -41,6 +109,7 @@
         nodes.push(node);
       }
     }
+    connect();
     paint(performance.now());
   }
 
@@ -105,12 +174,13 @@
       if (s > .22) dot(n.x, n.y, n.size + s * 10, signal, .1 * s);
       dot(n.x, n.y, n.size + s * 1.85, v > .34 ? signal : ink, .17 + s * .72);
     }
+    fire(now, rest);
     if (rest) {
       dot(pointer.x, pointer.y, rest * (11 + Math.sin(now * .005) * 3), signal, .14);
       dot(pointer.x, pointer.y, 3.25, signal, rest);
     }
     // Keep the formed cluster but let the GPU sleep after a few pulses.
-    if (hover ? now - pointer.last < 7000 : settling) schedule();
+    if (now - started < 2200 || (hover ? now - pointer.last < 7000 : settling)) schedule();
   }
 
   function schedule() {
@@ -144,6 +214,11 @@
     paint(performance.now());
   }
   window.addEventListener('resize', layout);
+  window.addEventListener('scroll', () => {
+    const visible = branches.length;
+    connect();
+    if (visible || branches.length) paint(performance.now());
+  }, { passive: true });
   window.addEventListener('pointermove', move, { passive: true });
   window.addEventListener('pointerdown', move, { passive: true });
   document.documentElement.addEventListener('pointerleave', leave);

@@ -49,7 +49,7 @@ nav { gap: clamp(20px,3vw,55px) }
 #motion[aria-pressed=true] svg { fill: var(--accent) }
 #motion[aria-pressed=false] span { text-decoration: line-through }
 .cover { position: relative; display: grid; align-items: center; min-height: clamp(505px,41vw,605px) }
-.alpine { position: absolute; width: 59%; z-index: -1; right: 0; bottom: -1px; pointer-events: none }
+.neural-core { position: absolute; width: 54%; z-index: -1; right: 0; top: 50%; transform: translateY(-49%); pointer-events: none }
 .lead { width: 54%; padding-block: 4.7rem 5.3rem }
 h1, h2, h3 { font-weight: 650; letter-spacing: -.064em; line-height: 1.02; text-wrap: balance }
 h1 { font-size: clamp(58px,6.35vw,94px); line-height: .99; letter-spacing: -.064em; margin-left: -.045em }
@@ -144,7 +144,7 @@ footer span a { text-decoration: underline }
   .wrap { width: 92% }
   .lead { padding-block: 3.8rem }
   .cover { min-height: 0 }
-  .alpine { width: 56% }
+  .neural-core { width: 52% }
   .intro { max-width: 79% }
   .scale { font-size: .64rem; letter-spacing: 0 }
   .exhibit { grid-template-columns: minmax(0, .75fr) minmax(0, 1.36fr); gap: 4vw }
@@ -161,7 +161,7 @@ footer span a { text-decoration: underline }
   .scale span:last-child { display: none }
   .lead { width: 66%; padding-block: 3rem 2.75rem }
   .intro { max-width: 79% }
-  .alpine { width: 49% }
+  .neural-core { width: 46%; top: 57% }
   .lead .actions { gap: 1rem }
   .exhibit, .install, .speed { grid-template-columns: minmax(0,1fr); gap: 1.7rem }
   .reel:not([hidden]) { display: flex; gap: 0; border: 0; flex-wrap: wrap }
@@ -186,7 +186,7 @@ footer span a { text-decoration: underline }
   .intro { max-width: 33em; margin-block: 1.1rem 1.5rem; font-size: 1.05rem }
   .actions { gap: 1.1rem }
   .primary { gap: 1rem; padding-inline: .85rem }
-  .alpine { position: relative; width: 100%; margin-top: -3%; margin-bottom: -2px }
+  .neural-core { position: relative; width: 100%; top: auto; transform: none; margin-block: 1.5rem .85rem }
   .scale { display: grid; grid-template-columns: 1fr 1fr; padding-block: 1rem; gap: 7px; font-size: .67rem; letter-spacing: .025em }
   .folio { font-size: .72rem; margin-bottom: .85rem }
   .reel button { flex-basis: 50%; min-height: 44px; justify-content: start }
