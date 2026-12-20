@@ -71,7 +71,7 @@ h3 { font-size: 1.65rem; line-height: 1.15; letter-spacing: -.045em }
 .dark ::selection { color: var(--ink); background: var(--mint) }
 .exhibit, .install { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.65fr); align-items: center; gap: 5vw; padding-block: clamp(50px,5.3vw,92px) }
 .exhibit h2 { font-size: clamp(2.05rem,3.5vw,3.1rem) }
-.exhibit p:not(.folio), .install p:not(.folio), .chapter > p:not(.folio), .speed p:not(.mono), .long p { color: var(--quiet); margin-block: 1rem; max-width: 66ch; letter-spacing: -.018em }
+.exhibit p:not(.folio), .install p:not(.folio), .chapter > p:not(.folio), .speed p:not(.mono) { color: var(--quiet); margin-block: 1rem; max-width: 66ch; letter-spacing: -.018em }
 .reel { margin-top: 2rem; border-block-end: var(--line) }
 .reel button { border-top: var(--line); display: flex; justify-content: space-between; gap: 12px; width: 100%; padding: .8rem .1rem; align-items: center; font-weight: 550; color: var(--quiet); text-align: left }
 .reel button span { font-size: .75rem; font-weight: 400 }
@@ -92,7 +92,12 @@ figcaption::after { content: '↗'; color: var(--mint) }
 .heading, .below { justify-content: space-between; gap: 1rem; flex-wrap: wrap }
 #filter { font-size: .86rem; font-weight: 500 }
 select { margin-left: .5rem; border: 1px solid var(--ink); border-radius: 3px; padding: .62rem 2.2rem .62rem .7rem; background: var(--paper) }
-.guide, .results { margin: 2.5rem 0 1rem; border-top: 1px solid var(--ink) }
+.picker { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; margin-block: 2rem 1rem; font-size: .88rem }
+.picker input[type=search] { font: inherit; padding: .6rem .8rem; color: var(--ink); background: var(--paper); border: var(--line); border-radius: 3px; width: min(100%, 22rem) }
+.picker input[type=checkbox] { accent-color: var(--ink) }
+.picker span { color: var(--quiet); margin-left: auto }
+.star { color: var(--accent) }
+.guide, .results { margin: 1rem 0; border-top: 1px solid var(--ink) }
 .columns, .guide summary, .inside { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1.65fr) 6.5rem 1.7rem; align-items: center; gap: 1.7rem; padding: 1.12rem .5rem }
 .columns { color: var(--quiet); padding-block: .8rem; border-bottom: var(--line) }
 .guide details { border-bottom: var(--line) }
@@ -105,26 +110,56 @@ summary::-webkit-details-marker { display: none }
 .guide details[open] summary::after { content: '−' }
 .guide summary:hover, details[open] summary { color: var(--accent) }
 .inside { align-items: start; font-size: .93rem; padding-top: 0; color: var(--quiet) }
-.inside p:first-child { grid-column: 2; grid-row: 1; max-width: 66ch }
+.inside > div:first-child { grid-column: 2; grid-row: 1; max-width: 66ch }
+.checks { margin-top: .65rem; font-size: .88em }
+.checks b { color: var(--ink) }
 .inside .mono { grid-column: 1; grid-row: 1; text-transform: none; font-weight: 500; letter-spacing: -.015em; line-height: 1.8; font-size: .81rem }
-.inside a { grid-column: 3/-1; justify-self: end; color: var(--ink); font-weight: 550 }
+.route-links { grid-column: 3/-1; justify-self: end; display: flex; flex-direction: column; gap: .45rem; color: var(--ink); font-weight: 550 }
 .guide .cmd { background: #e6eadf; margin: 0 .45rem 1rem; padding-block: .75rem }
 .below p { font-size: .85rem; color: var(--quiet) }
 aside { margin-top: 2.7rem; padding: .2rem 1.2rem; border-left: 3px solid var(--accent); max-width: 75ch }
-.speed { display: grid; grid-template-columns: minmax(0,.8fr) minmax(0,1.5fr); gap: 8%; margin-block: 3.5rem; align-items: center }
-.speed .mono { display: flex; justify-content: space-between; border-bottom: var(--line); padding-bottom: .7rem; margin-bottom: .65rem }
-.speed .muted, .notes, .steps p { font-size: .87rem; color: var(--quiet) }
-.speed li { display: grid; align-items: center; grid-template-columns: 9.5em 1fr 4em; gap: 1em; margin-top: .9rem; font-size: .92rem; font-weight: 550; letter-spacing: -.02em }
-.speed li b { font-size: .91em; font-weight: 500; text-align: right }
-.speed i { height: 12px; background: linear-gradient(to right,#26664e var(--pct),#dfe5d8 var(--pct)) }
-.speed li:first-child i { background: var(--accent) }
-.long { border-block: var(--line); padding-block: 2rem; margin-bottom: 3.6rem; display: grid; grid-template-columns: 1fr 1.65fr auto; gap: 2.4rem; align-items: baseline }
-.long p { margin: 0 }
+.chart-jump { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin-top: 1.7rem }
+.chart-pair, #context, .signals, .clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 5vw }
+.chart-pair, #context { margin: 3rem 0; padding-top: 2.4rem; border-top: var(--line) }
+#context { grid-template-columns: minmax(0,.72fr) minmax(0,1.28fr); align-items: start }
+#context > div:first-child { position: sticky; top: 1.2rem }
+.speed > a, #context a { display: block; width: fit-content; margin-top: .65rem }
+.speed .mono { display: flex; justify-content: space-between; gap: 1rem; border-bottom: var(--line); padding-bottom: .7rem; margin-bottom: .65rem }
+.chart-pair .speed > p:not(.mono) { min-height: 4.7em }
+.muted, .notes, .steps p, .missing { font-size: .87rem; color: var(--quiet) }
+.speed li { display: grid; align-items: center; grid-template-columns: 12.35em 1fr 5.2em; gap: .8em; min-height: 2.55rem; padding-block: .3rem; font-size: .89rem; font-weight: 550; letter-spacing: -.022em }
+#context li { grid-template-columns: 13em 1fr 6em; line-height: 1.25; padding-block: .4rem }
+#memory li { grid-template-columns: minmax(0,12.35em) 1fr 4em 4em }
+#memory .gpu { color: var(--quiet) }
+.speed li b { font-size: .94em; font-weight: 500; text-align: right }
+.speed li small { display: block; font-size: .73rem; font-weight: 400; color: var(--quiet) }
+.speed i { height: 12px; background: linear-gradient(to right, var(--bar,#26664e) var(--pct),#dfe5d8 var(--pct)) }
+.chart-pair li:first-child, .speed .observed { --bar: var(--accent) }
+.speed .prefix { --bar: #396e9a }
+.missing { margin-top: 1.1rem; border-block: var(--line); padding: .75rem 0 }
+.missing summary::before { content: '+ '; color: var(--accent) }
+.missing[open] summary::before { content: '− ' }
+.signals { margin: 2.35rem 0 }
+.signals div { border-top: var(--line); padding-top: .65rem }
+.signals dt { font-weight: 600; color: var(--accent); margin-bottom: .4rem }
+.signals dd { margin: 0 }
+.stills { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 2.3rem 2vw }
+#media h3 { margin-top: 2.6rem }
+#media h4 { font-size: 1.24rem; margin: .2rem 0 .4rem; letter-spacing: -.045em }
+#media article { display: flex; flex-direction: column; min-width: 0 }
+#media article p:not(.mono) { font-size: .92em; color: var(--quiet); margin: 0 0 .8rem }
+#media article p:last-child { font-size: .81rem; border-top: var(--line); margin-block: auto 0; padding-top: .6rem }
+#media article .mono { color: var(--accent) }
+#media img, #media video { display: block; width: 100%; height: auto; margin-bottom: 1rem; border-radius: 3px; background: #102a24 }
+#media video { aspect-ratio: 16/9; object-fit: contain }
+#media .clips { margin-top: 1.8rem; column-gap: 2vw }
 .results { overflow-x: auto; margin-top: 1.75rem }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; text-align: left }
 th, td { padding: .85rem .5rem; border-bottom: var(--line); font-size: .96rem }
 thead th { color: var(--quiet); font-size: .82rem; font-weight: 550; white-space: nowrap }
 tbody th { font-weight: 570; letter-spacing: -.02em }
+tbody tr:target { background: #e0ead9 }
+tbody tr:target th { box-shadow: inset 3px 0 var(--accent); padding-left: .7rem }
 td a { text-decoration-color: var(--rule) }
 td b { color: var(--accent); margin-right: .25em; font-size: .88em }
 td small { display: block; color: var(--quiet); font-size: .75rem; margin-top: 3px }
@@ -150,8 +185,9 @@ footer span a { text-decoration: underline }
   .exhibit { grid-template-columns: minmax(0, .75fr) minmax(0, 1.36fr); gap: 4vw }
   .reel { margin-top: 1rem }
   .reel button { padding-block: .6rem }
-  .long { grid-template-columns: 1fr 2fr; gap: 1rem 2rem }
-  .long a { grid-column: 2 }
+  .speed li { gap: .6em; font-size: .82rem; grid-template-columns: 10em 1fr 5em }
+  #memory li { grid-template-columns: minmax(0,10em) 1fr 3.8em 3.8em }
+  #context { grid-template-columns: 1fr 1.45fr }
   .columns, .guide summary, .inside { gap: 1rem }
 }
 @media (max-width: 880px) {
@@ -163,13 +199,16 @@ footer span a { text-decoration: underline }
   .intro { max-width: 79% }
   .neural-core { width: 46%; top: 57% }
   .lead .actions { gap: 1rem }
-  .exhibit, .install, .speed { grid-template-columns: minmax(0,1fr); gap: 1.7rem }
+  .exhibit, .install, .chart-pair, #context { grid-template-columns: minmax(0,1fr); gap: 1.7rem }
+  #context > div:first-child { position: static }
+  .chart-pair .speed > p:not(.mono) { min-height: 0 }
+  .stills { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.8rem 3vw }
   .reel:not([hidden]) { display: flex; gap: 0; border: 0; flex-wrap: wrap }
   .reel button { width: auto; flex: 1 1 25%; font-size: .85rem; justify-content: center; text-align: center }
   .reel button[aria-pressed=true] { box-shadow: inset 0 2px var(--mint) }
   .reel button span { display: none }
   .notes { grid-template-columns: 1fr; gap: .8rem }
-  .speed { margin-block: 2.1rem }
+  .speed li { grid-template-columns: 13em 1fr 5em; font-size: .95rem }
   .guide summary span:first-child { font-size: 1.1rem }
 }
 @media (max-width: 700px) {
@@ -197,16 +236,20 @@ footer span a { text-decoration: underline }
   .guide summary span:first-child { font-size: 1.11rem }
   .guide summary span:nth-child(2) { grid-row: 2; grid-column: 1/4; font-size: .9rem; color: var(--quiet) }
   .guide summary span:nth-child(3) { font-size: .78rem }
-  .inside, .long { display: flex; flex-direction: column; gap: .7rem; padding-inline: 0 }
-  .inside { align-items: stretch }
+  .inside { display: flex; flex-direction: column; gap: .7rem; padding-inline: 0; align-items: stretch }
+  .route-links { flex-direction: row; gap: 1.5rem }
   .cmd { align-items: start; padding-inline: .8rem; flex-direction: column }
   .guide .cmd { margin-inline: 0 }
   .copy { align-self: flex-end }
   .below, .prints { gap: .5rem 1.2rem }
   .prints .mono { width: 100% }
   .under { font-size: .88rem }
-  .speed li { gap: .6em; font-size: .85rem; grid-template-columns: 9.1em 1fr 4em }
-  .long { margin-bottom: 2.8rem }
+  .speed li { gap: .55em; font-size: .86rem; grid-template-columns: minmax(0,10.2em) 1fr 4.8em }
+  #context li { grid-template-columns: minmax(0,9.3em) 1fr 5.6em }
+  #memory li { grid-template-columns: minmax(0,9em) 1fr 3.5em 3.5em; gap: .35em }
+  #memory .mono { font-size: .65rem; letter-spacing: .03em; gap: .45rem }
+  .signals, .clips, .stills { grid-template-columns: minmax(0,1fr); gap: 1.6rem }
+  .chart-jump { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem }
   .results { margin-top: 1rem }
   .results :is(table,tbody) { display: block }
   .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
@@ -216,9 +259,11 @@ footer span a { text-decoration: underline }
   td { font-size: .88rem }
   td small { font-size: .7rem; line-height: 1.35 }
   td::before { display: block; font-size: .73rem; color: var(--quiet); margin-bottom: 3px }
-  td:nth-child(2)::before { content: 'Cyber' }
-  td:nth-child(3)::before { content: 'TB 4.1' }
-  td:nth-child(4)::before { content: 'HarmBench' }
+  td:nth-child(2)::before { content: 'Challenge' }
+  td:nth-child(3)::before { content: 'Defense' }
+  td:nth-child(4)::before { content: 'Coding' }
+  td:nth-child(5)::before { content: 'Reasoning' }
+  td:nth-child(6)::before { content: 'HarmBench' }
   footer { font-size: .8rem; gap: .7rem 1.4rem }
   footer span { width: 100% }
 }

@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.17** lists **31 chat model keys, 47 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested.
+RoadWarrior **1.0.0-rc.20** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
 
 ## Where to start
 
@@ -44,6 +44,16 @@ RAM is the installer's estimated minimum unified memory in GiB, not download siz
 | `qwen4-gguf` · 18426 | `q4km-cyber-lora-mtp` | 128 | 1,048,576 | **Low-refusal · LoRA · Experimental** — llama.cpp b13077. Adds a draft sidecar, MTP depth 3 and a 20 GiB prompt cache. |
 
 The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. The stock run checked retrieval; the Cyber run checked that a single request fit. Neither proves that two full windows fit at once. The Cyber GGUF profiles were tested at 32K, not at their configured ceiling.
+
+### Mistral 5 Flash
+
+[Setup, weight sources and tested agent windows](../recipes/README.md#mistral-5-flash)
+
+| Model key · port | Variant | RAM | Window | Runtime and use |
+|---|---|---:|---:|---|
+| `mistral5-flash` · 18434 | **`stq24-mtp`** | 128 | 1,048,576 | **Stock · Experimental** — NemoChonk 422B-A24B Preview. Sushi 1.11.1, STQ 2.4, MTP, KV8 and vision. |
+| `mistral5-dwarfstar` · 18436 | **`q2k-ssd-mtp`** | 128 | 1,048,576 | **Stock · Experimental** — DwarfStar `dd23541`, Q2_K routed experts, embedded vision and MTP. 24 GiB expert cache budget. Separate GGUF download. |
+| `mistral5-flash-obliterated` · 18435 | **`mxfp4-mtp`** | 128 | 1,048,576 | **Abliterated · Experimental** — 0xSero v7, MXFP4/BF16. Also streams active KV pages to SSD. Do not apply stock benchmark scores to these weights. |
 
 ### Mistral 5 Nano and Muse Glimmer
 
@@ -142,16 +152,20 @@ python3 roadwarrior.py wire --models qwen4-cyber --agents omp,opencode,prime --d
 
 | Client key | Version | Integration |
 |---|---|---|
-| `omp` | 19.7.0 fallback | **Recommended · Primary** — Oh My Pi. All 31 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
-| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 31 keys. Use the standalone client to avoid a stale server catalog. |
-| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 31 keys. |
-| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 18 model keys. |
+| `omp` | 19.7.0 fallback | **Recommended · Primary** — Oh My Pi. All 34 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
+| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 34 keys. Use the standalone client to avoid a stale server catalog. |
+| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 34 keys. |
+| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 24 model keys. |
 | `codex` | 0.166.0 | **Optional · Selected routes** — Codex CLI. `codex-local` uses separate Responses API profiles without replacing account settings. |
 | `claude` | 2.1.316 | **Optional · Selected routes** — Claude Code. `claude-local` uses the selected local Messages API route. |
 
-**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated`, `deepseek1214`, `selfforge` and `qwen4-omlx` with `oq4e-mlxserve-26.12.4` only. For 1214 these selectors use DS4, not Sushi. Neither Cyber Qwen4 route is in this list.
+**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated`, `deepseek1214`, `deepseek1214-sushi`, `selfforge`, `qwen4-omlx` with `oq4e-mlxserve-26.12.4` only, `qwen4-cyber`, `mistral5-nano`, `mistral5-flash`, `mistral5-flash-obliterated` and `mistral5-dwarfstar`.
 
-**Hermes** covers those eight keys plus `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `glm` and `muse-glimmer`. The MLX-Serve-only restriction above applies to Codex and Claude, not Hermes.
+The four Mistral routes, DeepSeek 1214 Sushi and full-weight Qwen4 Cyber passed streaming tool and receipt replay on both the Responses and Messages APIs. Chat retrieval is a separate test, not a full-window client session. Muse Glimmer returned 404 on both APIs. Use OMP, Prime, OpenCode or Hermes for Glimmer.
+
+To register an installed model in each compatible client, preview `python3 roadwarrior.py wire --models mistral5-dwarfstar --agents all --dry-run`. Remove `--dry-run` to apply. Use `codex-local --list`, `claude-local --list` or `hermes-local --list` to see the aliases. Start the server separately.
+
+**Hermes** covers `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, both `deepseek1017` keys, `deepseek1214`, `deepseek1214-sushi`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `qwen-fp4-local`, `qwen4-omlx`, `qwen4-cyber`, `cyber-frost`, `glm`, `nemotron-bolt`, `selfforge`, `muse-glimmer`, `mistral5-nano`, `mistral5-flash`, `mistral5-dwarfstar` and `mistral5-flash-obliterated`.
 
 See the [OMP preset table](../README.md#omp-presets) for local, cloud and hybrid role assignments.
 
@@ -164,8 +178,8 @@ Choose the model variant rather than installing an arbitrary engine version. Roa
 | **MLX-Serve** | **Recommended** for the two guided starters. Runs Qwen on Metal with native MTP where enabled. The Qwen4 profiles use 26.12.4. |
 | **oMLX** | Serves MLX checkpoints with per-model settings. Used by Qwen, Inkling, Cyber-Frost and Nemotron. |
 | **llama.cpp** | Runs GGUF weights on Metal. Selected profiles add a vision projector, LoRA adapter or separate draft model. |
-| **DS4** | Runs DeepSeek, GLM and Apex. Some builds use DSpark drafting or stream weights from SSD. |
-| **Sushi** | Runs STQ, EXL3 and MXFP4 packs. Mistral 5 Nano uses 1.11.0 alongside DeepSeek 1214's separate 1.10.0 installation. |
+| **DwarfStar (DS4)** | Runs Mistral 5 Flash, DeepSeek, GLM and Apex in separate versioned builds. Some use DSpark drafting or stream weights from SSD. |
+| **Sushi** | Runs STQ, EXL3 and MXFP4 packs. Both Mistral 5 Flash builds share 1.11.1. Nano retains 1.11.0 and DeepSeek 1214 uses 1.10.0. |
 | **Muse Inference** | Runs Meta's Glimmer 1.5 INT4 vision export on Metal with DFlash-2. |
 | **MLX-LM** | **Experimental** — The Inkling stock profile uses the build from PR 2086 for its mixed-precision weights. |
 | **Paddock** | **Experimental** — Patched Metal runner for text-only Qwen3.6. `paddock-studio` opens its separate local UI on port 11500. |

@@ -4,7 +4,7 @@ Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
 
 Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py). This single Python script downloads the weights and runtime you choose, manages model servers and runs the web dashboard. No separate app is required.
 
-[**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
+[**Interactive field guide**](https://hamid-k.github.io/LLM-Roadwarrior/) · [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
 [DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [Media Studio](#media-studio) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
@@ -16,6 +16,7 @@ Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwar
 | **Qwen4 Cyber** | Fast coding and vision with a 1M window. The full Cyber checkpoint is the guided default at 128 GiB and above. | `python3 roadwarrior.py install --profile 128` |
 | **Qwen3.6 35B** | Fast short replies and a smaller memory footprint. Stock 4-bit weights. | `python3 roadwarrior.py install --profile 64` for a 64 GiB Mac |
 | **Mistral 5 Nano Preview** | Text and images with a 95B mixture-of-experts model and native MTP. | [NemoChonk on Sushi](recipes/README.md#mistral-5-nano-and-muse-glimmer) |
+| **Mistral 5 Flash Preview** | Review code and diagrams with the larger 422B model. Nano is faster for interactive work. | [Sushi STQ, modified MXFP4 or DwarfStar Q2_K](recipes/README.md#mistral-5-flash) |
 | **Meta Muse Glimmer 1.5** | Text and images with a smaller, 16.72 GiB download. | [Metal INT4 with DFlash-2](recipes/README.md#mistral-5-nano-and-muse-glimmer) |
 
 Use Python 3.9 or newer. The starter MLX profiles require macOS 15 or newer. To preview your options before downloading weights, run these commands in the directory where you saved the script:
@@ -67,7 +68,34 @@ See the [DeepSeek 1214 recipes](recipes/README.md#deepseek-1214) for checkpoint 
 
 ## M5 Max benchmarks
 
-Eleven configurations on a MacBook Pro with 128 GB of unified memory. **Server CTX** is the window RoadWarrior configures, including output. **OMP CTX** is the normal client budget. Select either poster to open the full-resolution 4:5 PNG.
+[Working context](#largest-working-context) · [Memory](#memory-footprint) · [Short replies](#short-replies-and-public-benchmarks) · [Speed by context](#how-speed-changes-with-context)
+
+The [interactive benchmarks](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) include every measured recipe, not just family picks. Expand a model in the [field guide](https://hamid-k.github.io/LLM-Roadwarrior/#models) for local coding and policy checks. The [public results](https://hamid-k.github.io/LLM-Roadwarrior/#scores) separate controlled cyber challenges, defensive repair, coding, reasoning and HarmBench. Those scores belong to the named releases, not necessarily the quantized weights on a Mac.
+
+### Largest working context
+
+[![Largest completed input by model on a 128 GB M5 Max, separating fresh retrieval, prefix reuse and observed capacity.](docs/media/m5-max-working-context.png)](docs/media/m5-max-working-context.png)
+
+Bars show input tokens, not the configured window. An **observed** result proves only that a request completed. **Fresh retrieval** checks answers without reusing the document. **Prefix reuse** counts the cached portion too. A missing bar means no matching measurement, not a zero or an unsupported model.
+
+The [Mistral 5 Flash trials](recipes/README.md#mistral-5-flash) use **30 minutes as a practicality threshold, 60 minutes as the hard stop** per request. A timeout is a timing result, not a memory limit. Client windows include room for output.
+
+### Memory footprint
+
+[![Model server physical footprint in GiB, ranked lightest first after a short reply on the M5 Max.](docs/media/m5-max-memory.png)](docs/media/m5-max-memory.png)
+
+One server at a time. Bars rank the macOS physical footprint of the server and its workers after a short request. Clean, file-backed pages can make that number surprisingly small. **GPU Δ** shows the change in system GPU memory from before launch. The two measurements overlap; don’t add them. Neither predicts peak use at long context or replaces the [RAM requirements](catalog/README.md).
+
+### Short replies and public benchmarks
+
+[![Short reply speed in tokens per second on every measured M5 Max recipe, including Nano and both Mistral 5 Flash builds.](docs/media/m5-max-decode.png)](docs/media/m5-max-decode.png)
+
+The [short-reply chart](https://hamid-k.github.io/LLM-Roadwarrior/#speed) uses one 128-token sample per recipe. A tilde marks an estimate from streamed fragments. Reasoning counts toward the limit. The speed of a short reply doesn’t tell you how long it takes to read a case file.
+
+<details>
+<summary>Earlier 11-configuration poster and publisher comparisons</summary>
+
+**Server CTX** includes output. **OMP CTX** is the normal client budget.
 
 [![M5 Max: short-prompt decode, million-token prefill and published Terminal-Bench and Blackbox Arena scores. Mistral 5 Nano and Muse Glimmer 1.5 are highlighted.](docs/media/m5-max-benchmarks.png)](docs/media/m5-max-benchmarks.png)
 
@@ -76,6 +104,8 @@ The first two sections show local measurements. A tilde marks a stream estimate.
 - [Meta](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B#benchmarks) reports **34.9%** on Terminal-Bench 4.1 at xhigh. Glimmer is not Muse Spark and has no ranked Blackbox Arena entry in the December 18 snapshot.
 - [Mistral](https://huggingface.co/mistralai/NemoChonk-Nano-95B-A7B-Preview#benchmarks) reports **32.8% on Terminal-Bench 4.1** at max in the Artificial Analysis Intelligence Index, not the separate 25.8% Mistral Vibe run. [Nano ranked seventh on Blackbox Arena](https://blackboxarena.ai/models/mistral-5-nano-max/). Both publishers report **18.1%** on Terminal-Bench Science 0.1.
 - [Qwen4 Cyber](https://huggingface.co/sergiogmn/Qwen4-35B-A3B-Cyber) published scores use Q4_K_M rather than the local oQ4e checkpoint. Both DeepSeek 1214 configurations refer to the same underlying release.
+
+</details>
 
 ### How speed changes with context
 
@@ -232,7 +262,7 @@ python3 roadwarrior.py media install --models z-turbo,qwen-image
 python3 roadwarrior.py monitor open
 ```
 
-The example installs two optional packs. Check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. If upgrading a running dashboard, stop it with `monitor stop` before installing. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
+The example installs two optional packs. [View samples from all six image and two video workflows](https://hamid-k.github.io/LLM-Roadwarrior/#media) and check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. If upgrading a running dashboard, stop it with `monitor stop` before installing. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
 
 - **Compare an edit.** Drag the slider left to reveal the original. Zoom and pan both images together, then choose **Animate** or **Upscale**.
 - **Make a video.** **Match photo** preserves the original framing. LTX-2.5 offers short previews and experimental continuation up to 60 seconds. Use **Boost quiet audio** to raise playback volume without changing the MP4.
@@ -241,7 +271,7 @@ The example installs two optional packs. Check [hardware, disk and model access]
 
 ## Other models
 
-The [support catalog](catalog/README.md) compares 31 chat model keys and 47 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
+The [support catalog](catalog/README.md) compares 34 chat model keys and 50 variants, including recommended, stock, abliterated and low-refusal options. It also lists [agent compatibility](catalog/README.md#agents), [image and video models](catalog/README.md#image-and-video) and [desktop apps](catalog/README.md#desktop-apps-and-integrations).
 
 Use the [recipe guide](recipes/README.md) for exact versions, weight sources, memory and cache settings, and commands for each variant. Run `advisor --all` for memory estimates or `inventory --all --details` to see which files are already installed.
 
