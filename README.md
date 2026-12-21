@@ -82,9 +82,13 @@ The [Mistral 5 Flash trials](recipes/README.md#mistral-5-flash) use **30 minutes
 
 ### Memory footprint
 
-[![Model server physical footprint in GiB, ranked lightest first after a short reply on the M5 Max.](docs/media/m5-max-memory.png)](docs/media/m5-max-memory.png)
+[![System GPU memory increase in GiB after a short reply, smallest first. The macOS process footprint is shown separately.](docs/media/m5-max-memory.png)](docs/media/m5-max-memory.png)
 
-One server at a time. Bars rank the macOS physical footprint of the server and its workers after a short request. Clean, file-backed pages can make that number surprisingly small. **GPU Δ** shows the change in system GPU memory from before launch. The two measurements overlap; don’t add them. Neither predicts peak use at long context or replaces the [RAM requirements](catalog/README.md).
+**GPU Δ** ranks the change in system GPU memory from before launch to just after the reply. One model ran at a time, but other apps can affect this counter. **Process** is the macOS physical footprint of the server and its workers. It can omit clean, mapped weights. These measures overlap; don’t add them. Neither is total RAM, a long-context peak or a [launch requirement](catalog/README.md).
+
+The same text produced **37–178 input tokens** across 22 recipes. Each generated 128 tokens, including reasoning. Server limits ranged from 32,768 to 1,048,576 tokens. [Filter by server window](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) to compare runs with the same configured limit.
+
+For example, [Glimmer’s INT4 vision pack](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch) is 16.72 GiB on disk. The 178-token prompt raised GPU memory by 16.80 GiB. A separate repeat showed a 16.76 GiB rise and 19.28 GiB resident across both processes, despite a macOS footprint of only 1.79 GiB.
 
 ### Short replies and public benchmarks
 

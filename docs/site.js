@@ -84,30 +84,33 @@ filterGuide();
 document.querySelector('.picker').hidden = document.getElementById('filter').hidden = false;
 
 const methods = {fresh: 'Fresh retrieval', prefix: 'Prefix reuse', observed: 'Observed'};
-function chart(metric, format) {
-  const list = document.querySelector(`#${metric} ol`);
+function chart(id, metric, format) {
+  const list = document.querySelector(`#${id} ol`);
   const ranked = models.filter(m => Number.isFinite(m[metric]));
-  const direction = metric === 'memory' ? 1 : -1;
-  ranked.sort((a, b) => direction * (a[metric] - b[metric]));
-  const max = metric === 'context' ? 1048576 : Math.max(...ranked.map(m => m[metric]));
+  const ascending = id === 'memory';
+  ranked.sort((a, b) => ascending ? a[metric] - b[metric] : b[metric] - a[metric]);
+  const max = id === 'context' ? 1048576 : ranked[ascending ? ranked.length - 1 : 0]?.[metric];
   for (const model of ranked) {
     const item = element('li');
     const name = element('span', model.short);
-    if (metric === 'context') {
+    if (id === 'context') {
       item.className = model.method;
       const timing = model.elapsed ? ` · ${model.elapsed}` : '';
       name.append(element('small', methods[model.method] + timing));
+    } else {
+      item.dataset.window = model.serverWindow;
+      name.append(element('small', `${tokens(model.inputTokens)} input · ${tokens(model.serverWindow)} limit`));
     }
     const bar = element('i');
-    bar.style.setProperty('--pct', `${model[metric] * 100 / max}%`);
-    const amount = element('b', format(model));
-    if (metric === 'memory') {
-      amount.setAttribute('aria-label', `${amount.textContent} GiB physical footprint`);
-      const gpu = element('b', model.gpu.toFixed(2), 'gpu');
-      gpu.setAttribute('aria-label', `${gpu.textContent} GiB change in system GPU memory`);
-      item.append(name, bar, amount, gpu);
-    } else {
-      item.append(name, bar, amount);
+    const value = model[metric];
+    bar.style.setProperty('--pct', `${value * 100 / max}%`);
+    const amount = element('b', format(value, model));
+    item.append(name, bar, amount);
+    if (id === 'memory') {
+      amount.setAttribute('aria-label', `${amount.textContent} GiB increase in system GPU memory`);
+      const process = element('b', model.processGiB.toFixed(2), 'process');
+      process.setAttribute('aria-label', `${process.textContent} GiB macOS process footprint`);
+      item.append(process);
     }
     list.append(item);
   }
@@ -119,9 +122,21 @@ function chart(metric, format) {
     list.after(details);
   }
 }
-chart('speed', m => (m.estimated ? '~' : '') + m.speed.toFixed(2));
-chart('memory', m => m.memory.toFixed(2));
-chart('context', m => tokens(m.context));
+chart('speed', 'speed', (value, model) => (model.estimated ? '~' : '') + value.toFixed(2));
+chart('memory', 'gpuDelta', value => value.toFixed(2));
+chart('context', 'context', tokens);
+
+const testWindow = document.getElementById('test-window');
+const limits = new Set(models.map(m => m.serverWindow).filter(Number.isFinite));
+for (const limit of [...limits].sort((a, b) => a - b)) {
+  testWindow.add(new Option(tokens(limit), String(limit)));
+}
+testWindow.addEventListener('change', () => {
+  for (const row of document.querySelectorAll('.chart-pair li')) {
+    row.hidden = testWindow.value !== '' && row.dataset.window !== testWindow.value;
+  }
+});
+testWindow.parentElement.hidden = false;
 
 const results = document.getElementById('results');
 for (const release of releases) {

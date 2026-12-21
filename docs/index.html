@@ -144,20 +144,32 @@
       <div class="chart-jump mono">
         <a href="#speed">01 / Speed</a><a href="#memory">02 / Memory</a><a href="#context">03 / Context</a><a href="#scores">04 / Public scores</a>
       </div>
+      <div class="heading sample-scope">
+        <p>Each short test used the same text and generated 128 tokens. Tokenizers and chat templates counted 37–178 input tokens. The limit below each name is the configured server window, not the amount used.</p>
+        <label hidden>Compare by server window
+          <select id="test-window"><option value="">All windows</option></select>
+        </label>
+      </div>
       <div class="chart-pair">
         <section class="speed" id="speed">
           <h3>Short replies</h3>
-          <p>Fastest first. One 128-token reply per recipe, including reasoning. ~ marks an estimate from streamed fragments, not a native engine counter.</p>
+          <p>Fastest first, including reasoning. ~ marks an estimate from streamed fragments rather than a rate reported by the engine.</p>
           <p class="mono">Decode <span>Tokens / second</span></p>
           <ol></ol>
           <a class="under" href="media/m5-max-decode.png">Open the speed graph ↗</a>
         </section>
         <section class="speed" id="memory">
-          <h3>Memory footprint</h3>
-          <p>Lightest first by macOS process footprint after the reply. Mapped weights can make that figure look small. GPU Δ is the change in system GPU memory since launch. Don’t add the columns.</p>
-          <p class="mono">Warm memory · GiB <span>Process &nbsp; GPU Δ</span></p>
+          <h3>GPU memory increase</h3>
+          <p>Bars rank the rise in system GPU memory from before launch to after the reply, smallest first. This is not total RAM or peak use at long context.</p>
+          <p class="mono">After reply · GiB <span>GPU Δ</span><span>Process</span></p>
           <ol></ol>
-          <p class="muted">Neither reading is a launch requirement or a peak for long inputs. Check the RAM tier in the model guide.</p>
+          <p class="muted"><strong>Process</strong> is the macOS footprint of the server and its workers. It can omit memory-mapped weights. The two columns overlap; don’t add them.</p>
+          <details class="missing">
+            <summary>Why does Glimmer show only 1.81 GiB under Process?</summary>
+            <p>At four bits per weight, 29.6 billion parameters would take about 13.8 GiB. Glimmer’s <a href="https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch">actual INT4 vision pack</a> is 16.72 GiB on disk.</p>
+            <p>We repeated the 178-token test. The server and worker had 19.28 GiB resident, including mapped weights, but macOS charged them only 1.79 GiB. System GPU memory rose by 16.76 GiB, close to the original 16.80 GiB.</p>
+            <p>A separate 750,000-token input pushed system GPU memory to a peak of 27.11 GiB. That’s a peak reading, not a change from baseline.</p>
+          </details>
           <a class="under" href="media/m5-max-memory.png">Open the memory graph ↗</a>
         </section>
       </div>
