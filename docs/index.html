@@ -5,7 +5,40 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LLM RoadWarrior — Local inference on Apple silicon</title>
   <meta name="description" content="A local model field guide for security teams using Apple silicon. Compare defensive repair, coding, reasoning, memory, verified context and image and video generation.">
+  <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f7f5eb">
+  <script>
+    // Set the palette before loading the stylesheet, even on a cold visit.
+    (() => {
+      const key = 'roadwarrior-site-theme';
+      const root = document.documentElement;
+      const system = matchMedia('(prefers-color-scheme: dark)');
+      let preference = 'system';
+      try {
+        const saved = localStorage.getItem(key);
+        if (saved === 'light' || saved === 'dark') preference = saved;
+      } catch {}
+
+      function applyTheme() {
+        const mode = preference === 'system' ? (system.matches ? 'dark' : 'light') : preference;
+        if (mode === root.dataset.theme) return;
+        root.dataset.theme = mode;
+        document.dispatchEvent(new Event('themechange'));
+      }
+      applyTheme();
+      system.addEventListener('change', applyTheme);
+      document.addEventListener('DOMContentLoaded', () => {
+        const control = document.getElementById('theme');
+        control.value = preference;
+        control.parentElement.hidden = false;
+        control.addEventListener('change', () => {
+          preference = control.value;
+          applyTheme();
+          try { localStorage.setItem(key, preference); } catch {}
+        });
+      });
+    })();
+  </script>
   <meta property="og:title" content="LLM RoadWarrior · Field guide for Apple silicon">
   <meta property="og:description" content="Choose models by memory, inspect local inference, and compare benchmarks from a 128 GB M5 Max.">
   <meta property="og:image" content="https://hamid-k.github.io/LLM-Roadwarrior/media/starred-graph.png">
@@ -22,6 +55,16 @@
     <a class="brand" href="#top"><img src="mark.svg" width="40" height="40" alt="">LLM RoadWarrior</a>
     <nav aria-label="Page"><a href="#models">Models</a><a href="#benchmarks">Benchmarks</a><a href="#scores">Security</a><a href="#media">Media</a><a href="#setup">Setup</a></nav>
     <div class="tools">
+      <label class="theme" title="Color theme" hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+          <circle cx="10" cy="10" r="8"/><path fill="currentColor" stroke="none" d="M10 2a8 8 0 0 1 0 16Z"/>
+        </svg>
+        <select id="theme" aria-label="Color theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
       <button id="motion" type="button" aria-pressed="false" aria-label="Animate neural background" hidden><svg width="23" height="21" viewBox="0 0 23 21" aria-hidden="true"><path d="M4 13 12 4 19 15 4 13" stroke="currentColor" fill="none"/><circle cx="4" cy="13" r="3"/><circle cx="12" cy="4" r="3"/><circle cx="19" cy="15" r="3"/></svg><span>Motion</span></button>
       <a href="https://github.com/Hamid-K/LLM-Roadwarrior">GitHub ↗</a>
     </div>

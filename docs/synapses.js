@@ -11,17 +11,24 @@
   const tau = Math.PI * 2;
   let width, height, radius, frame, lastFrame = 0, release;
   let enabled = !reduced.matches;
-  const ink = '#236d5c', signal = '#da4b23';
+  let ink, signal;
   const core = document.querySelector('.neural-core');
   // Camera projections of exposed pins around the CPU, in image coordinates.
   const contacts = [
-    [.13584, .59815, signal], [.21398, .50563, signal],
-    [.21850, .80667, ink], [.37211, .91174, ink], [.41399, .90652, signal],
-    [.70477, .87206, ink], [.77044, .84360, ink], [.84187, .71477, signal],
-    [.79788, .50645, ink]
-  ].map(([u, v, color]) => ({ u, v, color, angle: Math.atan2(v - .66, u - .5) }));
+    [.13584, .59815, true], [.21398, .50563, true],
+    [.21850, .80667], [.37211, .91174], [.41399, .90652, true],
+    [.70477, .87206], [.77044, .84360], [.84187, .71477, true],
+    [.79788, .50645]
+  ].map(([u, v, warm]) => ({ u, v, warm, angle: Math.atan2(v - .66, u - .5) }));
   const branches = [], bridge = [];
   const started = performance.now();
+
+  function palette() {
+    const style = getComputedStyle(canvas);
+    ink = style.getPropertyValue('--synapse').trim();
+    signal = style.getPropertyValue('--signal').trim();
+    for (const pin of contacts) pin.color = pin.warm ? signal : ink;
+  }
 
   function connect() {
     const rect = core.getBoundingClientRect();
@@ -282,6 +289,10 @@
     frame = 0;
     paint(performance.now());
   }
+  document.addEventListener('themechange', () => {
+    palette();
+    paint(performance.now());
+  });
   window.addEventListener('resize', layout);
   window.addEventListener('scroll', () => {
     const visible = branches.length;
@@ -295,6 +306,7 @@
   document.addEventListener('visibilitychange', leave);
   reduced.addEventListener('change', () => motion(!reduced.matches));
   toggle.addEventListener('click', () => motion(!enabled));
+  palette();
   layout();
   motion(enabled);
 })();

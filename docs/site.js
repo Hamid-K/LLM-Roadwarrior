@@ -1,3 +1,10 @@
+const themeColor = document.querySelector('meta[name="theme-color"]');
+function updateThemeColor() {
+  themeColor.content = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+}
+document.addEventListener('themechange', updateThemeColor);
+updateThemeColor();
+
 const reel = document.querySelector('.reel');
 const choices = reel.querySelectorAll('button');
 function showShot(selected) {
