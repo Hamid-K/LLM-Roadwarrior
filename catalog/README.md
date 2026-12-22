@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.20** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
+RoadWarrior **1.0.0-rc.21** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
 
 ## Where to start
 
@@ -167,7 +167,7 @@ To register an installed model in each compatible client, preview `python3 roadw
 
 **Hermes** covers `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, both `deepseek1017` keys, `deepseek1214`, `deepseek1214-sushi`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `qwen-fp4-local`, `qwen4-omlx`, `qwen4-cyber`, `cyber-frost`, `glm`, `nemotron-bolt`, `selfforge`, `muse-glimmer`, `mistral5-nano`, `mistral5-flash`, `mistral5-dwarfstar` and `mistral5-flash-obliterated`.
 
-See the [four bundled OMP presets](../README.md#omp-presets) and the [OMP profiles page](../docs/omp-profiles.html) for role assignments and local/cloud model pairs. The page's 26 downloadable field examples are not automatically installed by `--presets all`. Preparing a pair does not select it in OMP.
+See the [four bundled OMP presets](../README.md#omp-presets) and the [OMP profiles page](../docs/omp-profiles.html) for role assignments and local/cloud model pairs. The page's 31 downloadable examples are not automatically installed by `--presets all`. Preparing a pair does not select it in OMP.
 
 ## Runtimes
 

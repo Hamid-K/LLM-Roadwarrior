@@ -32,6 +32,7 @@
     roadwarrior_muse_glimmer: 'Glimmer',
     roadwarrior_qwen4_omlx: 'Qwen4 stock',
     roadwarrior_qwen4_cyber: 'Qwen4 Cyber',
+    roadwarrior_cyber_frost: 'Cyber-Frost',
     roadwarrior_mistral5_nano: 'Mistral5 Nano',
     roadwarrior_mistral5_flash: 'Mistral5 Flash',
     roadwarrior_deepseek1214_sushi: 'DeepSeek1214',

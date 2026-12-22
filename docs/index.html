@@ -139,7 +139,7 @@
         <summary>Current concurrency defaults</summary>
         <p>Adjustable request and queue caps are <b>10</b> on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch limits and memory guards still apply. Native DS4 has no adjustable parallel setting. Paddock uses batch width 10 and an in-flight limit of 10.</p>
         <p><b>Glimmer uses five slots:</b> 750,000 input tokens plus 8,192 output tokens, or 758,192 total per request. Its native allocation limit rules out ten 1M slots. In llama.cpp, <code>--kv-unified</code> shares one KV pool across slots; ten full windows are not guaranteed to fit.</p>
-        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> The profile guide provides 26 downloadable field examples. The installer still includes only four presets; <code>--presets all</code> does not install the expanded collection.</p>
+        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> The profile guide provides 31 downloadable examples. The installer still includes only four presets; <code>--presets all</code> does not install the expanded collection.</p>
       </details>
     </section>
 

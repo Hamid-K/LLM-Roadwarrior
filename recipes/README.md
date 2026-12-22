@@ -2,7 +2,7 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes** / [OMP profiles: roles and pairs](../docs/omp-profiles.html)
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.20**, catalog `2026-12-20.1`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.21**, catalog `2026-12-22.1`.
 
 | I want to… | Go to |
 |---|---|
@@ -34,7 +34,7 @@ python3 roadwarrior.py monitor open
 
 **Concurrency:** adjustable caps are 10 across supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles, subject to native batch and memory limits. Native DS4 has no adjustable parallel setting. Glimmer uses five slots at 758,192 total tokens per request. llama.cpp's `--kv-unified` shares one KV pool, not ten guaranteed full windows. Paddock uses batch width 10 and an in-flight cap of 10. Variant names containing `serial` remain identifiers; for example, FP4's serial mode disables MTP, not the current request cap.
 
-For main, planning, smaller-task and review roles, see the [OMP profiles and model pairs](../docs/omp-profiles.html). Its 26 downloadable field examples are separate from the installer's four presets; `--presets all` installs only those four. Preparing a pair does not select it in OMP.
+For main, planning, smaller-task and review roles, see the [OMP profiles and model pairs](../docs/omp-profiles.html). Its 31 downloadable examples are separate from the installer's four presets; `--presets all` installs only those four. Preparing a pair does not select it in OMP.
 
 ## DeepSeek 1214
 

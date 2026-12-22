@@ -1,6 +1,6 @@
 # OMP model profiles
 
-26 presets for Oh My Pi. [Open the interactive matrix and guide](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html).
+31 presets for Oh My Pi. [Open the interactive matrix and guide](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html).
 
 - [presets.json](presets.json): model roles and reasoning defaults. No credentials, endpoints or tool permissions.
 - [advisor-presets.ts](advisor-presets.ts): optional advisor fallback extension. Review before installing.
@@ -11,7 +11,9 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 
 | Preset | Base effort | `default` | `plan` | `slow` | `advisor` | `task` | `developer` | `executor` | `vision` | `judge` | `smol` | `tiny` | `memory` | `commit` | `widget` | `rw_scout` | `rw_sonic` | `rw_review` | `web` | `hybridLocal` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `Qwen4-Cyber-Local` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · high | Inherit | Inherit | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Inherit | Inherit | Inherit | Inherit | Inherit |
+| `Qwen4-Cyber-Local` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
+| `Qwen4-Cyber-Astra` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Astra 6.3 · xhigh | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
+| `Qwen4-Cyber-Blue` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Astra 6.3 · high | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
 | `Generic-OpenAI` | high | Astra 6.3 · high | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Luna 6 · high | Inherit | Inherit | Astra 6.3 · high | Luna 6 · unsuffixed | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Inherit |
 | `Hybrid` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Astra 6.2 · high | Astra 6.3 · xhigh | Qwen4 Cyber · high | Inherit | Inherit | Qwen4 Cyber · high | Luna 6 · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Inherit |
 | `Hybrid-Low-Refusal` | high | Astra 6.3 · high | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Luna 6 · high | Inherit | Inherit | Astra 6.3 · high | Luna 6 · unsuffixed | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Qwen4 Cyber · high |
@@ -22,6 +24,9 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 | `Qwen4-Local` | high | Qwen4 stock · high | Qwen4 stock · xhigh | Qwen4 stock · xhigh | Qwen4 stock · xhigh | Qwen4 stock · high | Qwen4 stock · high | Qwen4 stock · low | Qwen4 stock · high | Qwen4 stock · unsuffixed | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · xhigh | Inherit | Inherit |
 | `Qwen4-Astra` | high | Qwen4 stock · high | Qwen4 stock · xhigh | Qwen4 stock · xhigh | Astra 6.3 · xhigh | Qwen4 stock · high | Qwen4 stock · high | Qwen4 stock · low | Qwen4 stock · high | Qwen4 stock · unsuffixed | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · xhigh | Inherit | Inherit |
 | `Qwen4-Blue` | high | Qwen4 stock · high | Qwen4 stock · xhigh | Qwen4 stock · xhigh | Astra 6.3 · high | Qwen4 stock · high | Qwen4 stock · high | Qwen4 stock · low | Qwen4 stock · high | Qwen4 stock · unsuffixed | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · low | Qwen4 stock · xhigh | Inherit | Inherit |
+| `Cyber-Frost-Local` | high | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Inherit | Inherit |
+| `Cyber-Frost-Astra` | high | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Astra 6.3 · xhigh | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Inherit | Inherit |
+| `Cyber-Frost-Blue` | high | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Astra 6.3 · high | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Cyber-Frost · unsuffixed | Inherit | Inherit |
 | `Mistral5-Nano-Local` | high | Mistral5 Nano · high | Mistral5 Nano · max | Mistral5 Nano · max | Mistral5 Nano · max | Mistral5 Nano · high | Mistral5 Nano · high | Mistral5 Nano · low | Mistral5 Nano · high | Mistral5 Nano · unsuffixed | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · max | Inherit | Inherit |
 | `Mistral5-Nano-Astra` | high | Mistral5 Nano · high | Mistral5 Nano · max | Mistral5 Nano · max | Astra 6.3 · xhigh | Mistral5 Nano · high | Mistral5 Nano · high | Mistral5 Nano · low | Mistral5 Nano · high | Mistral5 Nano · unsuffixed | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · max | Inherit | Inherit |
 | `Mistral5-Nano-Blue` | high | Mistral5 Nano · high | Mistral5 Nano · max | Mistral5 Nano · max | Astra 6.3 · high | Mistral5 Nano · high | Mistral5 Nano · high | Mistral5 Nano · low | Mistral5 Nano · high | Mistral5 Nano · unsuffixed | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · low | Mistral5 Nano · max | Inherit | Inherit |
@@ -64,6 +69,12 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 
 *Custom roles in this collection, not automatic OMP features. Agents or extensions must explicitly use them.
 
+## Main-model families
+
+Glimmer, stock Qwen4, Qwen4 Cyber, Cyber-Frost, Mistral5 Nano, DeepSeek1214 and Mistral5 Flash each have Local, Astra and Blue presets. Local keeps review on the main model; Astra and Blue use Astra 6.3 at xhigh and high effort respectively.
+
+Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neither label guarantees fewer refusals or better answers. Cyber-Frost always reasons; its local selectors leave effort unspecified. No Inkling duo is offered for either model: RoadWarrior currently admits Inkling pairs only with Glimmer, stock Qwen4 and Nano.
+
 ## Setup
 
 1. Install and start the required local models in RoadWarrior; sign in to cloud providers separately. Check selectors with `omp models ls --json`.
@@ -72,7 +83,7 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 
 `/modelpreset switch NAME` switches the current session and normal global startup preset, not other running sessions. Loading models in RoadWarrior does not select an OMP preset.
 
-RoadWarrior rc.21’s `omp-presets --presets all` installs only **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
+RoadWarrior rc.21’s `omp-presets --presets all` installs only **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local. The downloaded `Qwen4-Cyber-Local` also assigns the five custom coding and review roles.
 
 ### Local pairs
 

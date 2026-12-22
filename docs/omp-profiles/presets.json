@@ -13,7 +13,56 @@
         "task": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
         "advisor": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
         "widget": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
-        "judge": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp"
+        "judge": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp",
+        "developer": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "executor": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_scout": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_sonic": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_review": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh"
+      },
+      "defaultThinkingLevel": "high"
+    },
+    "Qwen4-Cyber-Astra": {
+      "modelRoles": {
+        "default": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "smol": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "slow": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
+        "vision": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "plan": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
+        "commit": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "tiny": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:off",
+        "memory": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:off",
+        "task": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "advisor": "openai-codex/gpt-6.3-astra:xhigh",
+        "widget": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "judge": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp",
+        "developer": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "executor": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_scout": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_sonic": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_review": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh"
+      },
+      "defaultThinkingLevel": "high"
+    },
+    "Qwen4-Cyber-Blue": {
+      "modelRoles": {
+        "default": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "smol": "@default:low",
+        "slow": "@default:xhigh",
+        "plan": "@slow",
+        "vision": "@default",
+        "commit": "@smol",
+        "tiny": "@default:off",
+        "memory": "@default:off",
+        "widget": "@smol",
+        "task": "@default",
+        "developer": "@default",
+        "executor": "@smol",
+        "advisor": "openai-codex/gpt-6.3-astra:high",
+        "judge": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp",
+        "rw_scout": "@smol",
+        "rw_sonic": "@smol",
+        "rw_review": "@slow"
       },
       "defaultThinkingLevel": "high"
     },
@@ -220,6 +269,72 @@
         "executor": "@smol",
         "advisor": "openai-codex/gpt-6.3-astra:high",
         "judge": "roadwarrior_qwen4_omlx/Qwen4-35B-A3B-oQ4e-mtp",
+        "rw_scout": "@smol",
+        "rw_sonic": "@smol",
+        "rw_review": "@slow"
+      },
+      "defaultThinkingLevel": "high"
+    },
+    "Cyber-Frost-Local": {
+      "modelRoles": {
+        "default": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "smol": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "slow": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "plan": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "vision": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "commit": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "tiny": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "widget": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "memory": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "task": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "developer": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "executor": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "advisor": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "judge": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_scout": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_sonic": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_review": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit"
+      },
+      "defaultThinkingLevel": "high"
+    },
+    "Cyber-Frost-Astra": {
+      "modelRoles": {
+        "default": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "smol": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "slow": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "plan": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "vision": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "commit": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "tiny": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "widget": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "memory": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "task": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "developer": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "executor": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "advisor": "openai-codex/gpt-6.3-astra:xhigh",
+        "judge": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_scout": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_sonic": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "rw_review": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit"
+      },
+      "defaultThinkingLevel": "high"
+    },
+    "Cyber-Frost-Blue": {
+      "modelRoles": {
+        "default": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
+        "smol": "@default",
+        "slow": "@default",
+        "plan": "@slow",
+        "vision": "@default",
+        "commit": "@smol",
+        "tiny": "@default",
+        "memory": "@default",
+        "widget": "@smol",
+        "task": "@default",
+        "developer": "@default",
+        "executor": "@smol",
+        "advisor": "openai-codex/gpt-6.3-astra:high",
+        "judge": "roadwarrior_cyber_frost/CYBER-FROST-3.8-MLX-4bit",
         "rw_scout": "@smol",
         "rw_sonic": "@smol",
         "rw_review": "@slow"

@@ -2,8 +2,8 @@ import type { ExtensionAPI } from "@oh-my-pi/pi-coding-agent";
 import { lookup } from "@oh-my-pi/pi-coding-agent/config/registry";
 
 // Model presets carry roles, not retry chains. Only affect sessions on one
-// of the personal hybrid presets. OMP still owns retries and cooldowns.
-const hybrid = /^(?:(?:Glimmer|Qwen4|Mistral5-Nano|Mistral5-Flash|DeepSeek1214)-(?:Astra|Blue)|Hybrid(?:-Low-Refusal)?)$/;
+// of the published hybrid presets. OMP still owns retries and cooldowns.
+const hybrid = /^(?:(?:Glimmer|Qwen4|Qwen4-Cyber|Cyber-Frost|Mistral5-Nano|Mistral5-Flash|DeepSeek1214)-(?:Astra|Blue)|Hybrid(?:-Low-Refusal)?)$/;
 const blue = "openai-codex/gpt-6-astra:xhigh";
 
 export default function advisorPresets(pi: ExtensionAPI) {

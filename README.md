@@ -254,7 +254,7 @@ omp --preset Hybrid
 | `Hybrid` | Local chat, vision and planning; cloud slow role and judge. |
 | `Hybrid-Low-Refusal` | Codex first. A small OMP extension adds Qwen4 Cyber as a fallback for provider errors, including eligible refusals. Completed answers aren't replayed. |
 
-The [OMP profiles page](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) opens with the full **26-profile × 19-role matrix**. The [dedicated GitHub folder](docs/omp-profiles/) contains the presets, optional advisor extension, setup README and the same matrix. These examples are separate from the four bundled presets: `--presets all` does **not** install the expanded collection.
+The [OMP profiles page](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) opens with the full **31-profile × 19-role matrix**. The [dedicated GitHub folder](docs/omp-profiles/) contains the presets, optional advisor extension, setup README and the same matrix. These examples are separate from the four bundled presets: `--presets all` does **not** install the expanded collection.
 
 Setup adds presets without selecting one. Preparing a model pair also leaves OMP's selection unchanged. It can install OMP 19.7.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for the Qwen4 preset and sign in to Codex for cloud work. An OMP session predating extension installation may need one reopening. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
 
