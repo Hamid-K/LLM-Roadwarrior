@@ -16,7 +16,7 @@
   <a class="skip" href="#guide">Skip to profile guide</a>
   <header class="wrap">
     <a class="brand" href="index.html"><img src="mark.svg" width="40" height="40" alt="">LLM RoadWarrior</a>
-    <nav aria-label="Page"><a href="index.html">Field guide</a><a href="#families">Profiles</a><a href="#setup">Setup</a><a href="#advisor">Advisor</a></nav>
+    <nav aria-label="Page"><a href="index.html">Field guide</a><a href="#matrix">Matrix</a><a href="#families">Profiles</a><a href="#setup">Setup</a><a href="#advisor">Advisor</a></nav>
     <div class="tools">
       <label class="theme" title="Color theme" hidden>
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" stroke="none" d="M10 2a8 8 0 0 1 0 16Z"/></svg>
@@ -27,12 +27,25 @@
   </header>
   <main id="guide" class="wrap">
     <section class="profiles-hero" aria-labelledby="page-title">
-      <p class="folio">OMP / Model routing</p>
-      <h1 id="page-title">One workflow.<br>Choose its models<span>.</span></h1>
-      <p class="intro">Keep the main conversation local, give small jobs a helper, or opt into a cloud advisor. An OMP model preset assigns roles; it does not load model weights or turn on automatic review.</p>
+      <p class="folio">OMP / All profiles, all roles</p>
+      <h1 id="page-title">OMP profiles &amp; roles<span>.</span></h1>
+      <p class="intro">Every profile, model and reasoning level together. Presets route work; they don’t load models or enable an advisor.</p>
       <div class="actions"><a class="primary" href="omp-presets.json" download>Download 26 presets <span>↓</span></a><a class="under" href="#setup">Review &amp; merge safely</a></div>
-      <p class="profiles-caption">Role-only JSON: <code>modelPresets</code> containing <code>modelRoles</code> and <code>defaultThinkingLevel</code>. No credentials, provider endpoints, MCP permissions or project settings.</p>
-      <aside><strong>Four bundled presets ≠ this 26-entry catalog.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs the four <a href="#bundled">bundled choices</a>, not these 26 examples. Downloading this file changes nothing. Merge only the entries you choose.</aside>
+    </section>
+
+    <section id="matrix" class="profiles-matrix" aria-labelledby="matrix-title">
+      <div class="matrix-heading"><h2 id="matrix-title">The complete role matrix</h2><p id="matrix-status" role="status">Loading the preset catalog…</p></div>
+      <p id="matrix-help">Scroll across roles and down profiles; names and headers stay pinned.</p>
+      <div class="matrix-scroll" tabindex="0" role="region" aria-label="All OMP profile and role assignments" aria-describedby="matrix-help matrix-legend">
+        <table id="profile-matrix">
+          <caption>All downloadable preset examples. Role aliases are resolved within each preset.</caption>
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="matrix-legend">Cells show the resolved model and effort; hover for the exact selector. <b>Inherit</b> leaves that role unchanged. <b>Unsuffixed</b> means the selector specifies no effort. ↳ shows a role alias.</p>
+      <noscript><p>The interactive matrix needs JavaScript. <a href="omp-presets.json">Read all profile and role assignments in the JSON catalog</a>; the guide below remains available.</p></noscript>
+      <aside><strong>These are the 26 downloadable examples, not the four installer defaults.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs the four <a href="#bundled">bundled choices</a>. Downloading changes nothing. The JSON contains role maps and reasoning defaults, not credentials, endpoints, permissions or project settings.</aside>
     </section>
 
     <section id="roles" class="profiles-section" aria-labelledby="roles-title">

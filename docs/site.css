@@ -300,17 +300,17 @@ footer span a { text-decoration: underline }
   .results { margin-top: 1rem }
   .results :is(table,tbody) { display: block }
   .results thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
-  tbody tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: .9rem 0; gap: .45rem; border-bottom: var(--line) }
-  tbody th { grid-column: 1/-1; font-size: 1.06rem }
-  th, td { border: 0; padding: 0 }
-  td { font-size: .88rem }
-  td small { font-size: .7rem; line-height: 1.35 }
-  td::before { display: block; font-size: .73rem; color: var(--quiet); margin-bottom: 3px }
-  td:nth-child(2)::before { content: 'Challenge' }
-  td:nth-child(3)::before { content: 'Defense' }
-  td:nth-child(4)::before { content: 'Coding' }
-  td:nth-child(5)::before { content: 'Reasoning' }
-  td:nth-child(6)::before { content: 'HarmBench' }
+  .results tbody tr { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); padding: .9rem 0; gap: .45rem; border-bottom: var(--line) }
+  .results tbody th { grid-column: 1/-1; font-size: 1.06rem }
+  .results :is(th,td) { border: 0; padding: 0 }
+  .results td { font-size: .88rem }
+  .results td small { font-size: .7rem; line-height: 1.35 }
+  .results td::before { display: block; font-size: .73rem; color: var(--quiet); margin-bottom: 3px }
+  .results td:nth-child(2)::before { content: 'Challenge' }
+  .results td:nth-child(3)::before { content: 'Defense' }
+  .results td:nth-child(4)::before { content: 'Coding' }
+  .results td:nth-child(5)::before { content: 'Reasoning' }
+  .results td:nth-child(6)::before { content: 'HarmBench' }
   footer { font-size: .8rem; gap: .7rem 1.4rem }
   footer span { width: 100% }
 }
