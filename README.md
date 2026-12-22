@@ -1,10 +1,30 @@
-# RoadWarrior
+<p align="center">
+  <a href="https://hamid-k.github.io/LLM-Roadwarrior/"><img src="docs/mark.svg" width="64" height="64" alt="LLM RoadWarrior logo"></a>
+</p>
 
-Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
+<h1 align="center">LLM RoadWarrior</h1>
 
-Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py). This single Python script downloads the weights and runtime you choose, manages model servers and runs the web dashboard. No separate app is required.
+<p align="center">
+  <strong>Run local LLMs on your Mac.</strong><br>
+  Apple silicon · Python 3.9+ · One Python file
+</p>
 
-[**Interactive field guide**](https://hamid-k.github.io/LLM-Roadwarrior/) · [**OMP profiles: roles and model pairs**](docs/omp-profiles.html) · [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
+<p align="center">
+  <a href="https://hamid-k.github.io/LLM-Roadwarrior/"><img src="docs/media/neural-core.webp" width="900" alt="A coral brain above a processor, connected by fine robotic arms and synapses."></a>
+</p>
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py"><strong>Download installer</strong></a> ·
+  <a href="https://hamid-k.github.io/LLM-Roadwarrior/"><strong>Field guide</strong></a> ·
+  <a href="https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html"><strong>OMP profiles matrix</strong></a> ·
+  <a href="docs/omp-profiles/"><strong>Preset files &amp; README</strong></a>
+</p>
+
+<p align="center">Created by <a href="https://x.com/hkashfi">Hamid</a>.</p>
+
+RoadWarrior downloads model weights and runtimes, manages local servers, and provides a web dashboard. No separate app is required.
+
+[**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
 [DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [Media Studio](#media-studio) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
@@ -234,7 +254,7 @@ omp --preset Hybrid
 | `Hybrid` | Local chat, vision and planning; cloud slow role and judge. |
 | `Hybrid-Low-Refusal` | Codex first. A small OMP extension adds Qwen4 Cyber as a fallback for provider errors, including eligible refusals. Completed answers aren't replayed. |
 
-The [OMP profiles page](docs/omp-profiles.html) provides **26 downloadable field examples** covering main work, planning, smaller tasks, review and local/cloud model pairs. They are separate from the four bundled presets: `--presets all` does **not** install the expanded collection.
+The [OMP profiles page](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) opens with the full **26-profile × 19-role matrix**. The [dedicated GitHub folder](docs/omp-profiles/) contains the presets, optional advisor extension, setup README and the same matrix. These examples are separate from the four bundled presets: `--presets all` does **not** install the expanded collection.
 
 Setup adds presets without selecting one. Preparing a model pair also leaves OMP's selection unchanged. It can install OMP 19.7.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for the Qwen4 preset and sign in to Codex for cloud work. An OMP session predating extension installation may need one reopening. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
 

@@ -66,7 +66,7 @@
   async function renderMatrix() {
     const status = document.getElementById('matrix-status');
     try {
-      const response = await fetch('omp-presets.json');
+      const response = await fetch('omp-profiles/presets.json');
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const {modelPresets} = await response.json();
       const names = Object.keys(modelPresets);
@@ -121,7 +121,7 @@
       document.querySelector('#profile-matrix tbody').replaceChildren(rows);
       status.textContent = names.length + ' profiles × ' + roles.length + ' roles';
     } catch (error) {
-      status.textContent = 'Unable to load the matrix. Use the JSON download below or reload this page.';
+      status.textContent = 'Could not load presets. Download the JSON or reload this page.';
       console.error('OMP profile matrix:', error);
     }
   }
