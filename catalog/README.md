@@ -175,7 +175,7 @@ Choose the model variant rather than installing an arbitrary engine version. Roa
 
 Adjustable caps are **10** on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch and memory limits still apply. Native DS4 has no adjustable parallel setting. Glimmer instead uses **five slots**, each with **750,000 input + 8,192 output = 758,192 total tokens**. llama.cpp's `--kv-unified` shares one KV pool; ten full windows are not guaranteed to fit. Paddock uses **10 batch / 10 in flight**.
 
-The [five-child Glimmer run](../README.md#parallel-development-sessions) completed 10/10 long-context turns with overlapping decoding and no server errors or retries. It does not qualify five simultaneous 750K inputs or promise latency. Historic benchmark windows describe the measured runs, not today's concurrency defaults.
+Five OMP children tested Glimmer with 101,504; 101,509; 201,520; 201,542; and 301,549 input tokens. Each retrieved its failed-build record and returned actual stdout from a harmless OS command. All 10 long-context turns completed in 2,577.2 seconds, with overlapping decoding and no server errors or retries. This does not qualify five simultaneous 750K inputs or promise latency. Historic benchmark windows describe the measured runs, not today's concurrency defaults.
 
 | Runtime | What it runs |
 |---|---|

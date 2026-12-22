@@ -66,7 +66,7 @@ python3 roadwarrior.py plan --components omp,deepseek1214 --variants deepseek121
 
 </details>
 
-Use the [setup commands](../README.md#deepseek-1214-on-ds4-or-sushi) for either profile. Sushi requires 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
+Follow [Using a recipe](#using-a-recipe) to install either profile, then load it from the dashboard or run `start deepseek1214-sushi` / `start deepseek1214` after `python3 roadwarrior.py`. Choose one: the profiles use separate weight downloads. Sushi requires 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
 
 Disk prefix reuse is off by default. To enable it, run `python3 roadwarrior.py restart deepseek1214-sushi --prefix-cache disk` or substitute `deepseek1214` for DS4. This stores **prompt text and model state** on disk across restarts. Restart with `--prefix-cache off` to stop using the cache without deleting existing snapshots.
 
