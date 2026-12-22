@@ -1,6 +1,6 @@
 # Supported models, agents and runtimes
 
-[RoadWarrior](../README.md) / **Support catalog** / [Model and runtime recipes](../recipes/README.md)
+[RoadWarrior](../README.md) / **Support catalog** / [Model and runtime recipes](../recipes/README.md) / [OMP profiles: roles and pairs](../docs/omp-profiles.html)
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
@@ -36,14 +36,14 @@ RAM is the installer's estimated minimum unified memory in GiB, not download siz
 
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
-| `qwen4-cyber` · 18428 | **`oq4e-mtp-mlxserve-26.12.4`** | 128 | 1,048,576 | **Recommended · Low-refusal · Experimental** — MLX-Serve 26.12.4. The Cyber edit is part of the checkpoint. Native MTP, two slots and a 28 GiB prefix cache. |
+| `qwen4-cyber` · 18428 | **`oq4e-mtp-mlxserve-26.12.4`** | 128 | 1,048,576 | **Recommended · Low-refusal · Experimental** — MLX-Serve 26.12.4. The Cyber edit is part of the checkpoint. Native MTP, request limit 10 and a 28 GiB prefix cache. |
 | `qwen4-omlx` · 18427 | **`oq4e-mtp-085`** | 48 | 32,768 | **Stock · Experimental** — oMLX 0.8.5. Uses the pinned Qwen4 tokenizer and processor code with MTP. |
 | `qwen4-omlx` · 18427 | `oq4e-mlxserve-26.12.4` | 128 | 1,048,576 | **Stock · Experimental** — MLX-Serve 26.12.4. Reuses the oQ4e weights and adds shared prefix caching. Single-stream retrieval tested. |
 | `qwen4-gguf` · 18426 | **`q4km`** | 48 | 32,768 | **Stock · Experimental** — llama.cpp b13077. Q4_K_M weights with a Q8 vision projector, no draft model. |
 | `qwen4-gguf` · 18426 | `q4km-cyber-lora` | 96 | 1,048,576 | **Low-refusal · LoRA · Experimental** — llama.cpp b13077. Adds the Cyber adapter to stock GGUF and decodes without MTP. |
 | `qwen4-gguf` · 18426 | `q4km-cyber-lora-mtp` | 128 | 1,048,576 | **Low-refusal · LoRA · Experimental** — llama.cpp b13077. Adds a draft sidecar, MTP depth 3 and a 20 GiB prompt cache. |
 
-The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. The stock run checked retrieval; the Cyber run checked that a single request fit. Neither proves that two full windows fit at once. The Cyber GGUF profiles were tested at 32K, not at their configured ceiling.
+The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. The stock run checked retrieval; the Cyber run checked that a single request fit. Neither proves that ten full windows fit at once. The Cyber GGUF profiles were tested at 32K, not at their configured ceiling.
 
 ### Mistral 5 Flash
 
@@ -62,7 +62,7 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
 | `mistral5-nano` · 18433 | **`mxfp4-mtp`** | 96 | 1,048,576 | **Stock · Experimental** — NemoChonk 95B-A7B Preview. Sushi 1.11.0, MXFP4 experts, MTP, KV8 and vision. Cold 1M prefill took 17m 23s. |
-| `muse-glimmer` · 18432 | **`int4-dflash2`** | 64 | 1,048,576 | **Stock · Experimental** — Meta Glimmer 1.5 30B. Muse Inference on Metal, INT4, DFlash-2, Q4 global KV and vision. Tested at 1M with prefix reuse; cold 1M timed out after an hour. |
+| `muse-glimmer` · 18432 | **`int4-dflash2`** | 64 | 758,192 | **Stock · Experimental** — Meta Glimmer 1.5 30B. Muse Inference on Metal, INT4, DFlash-2, Q4 global KV and vision. Five slots, each with 750,000 input plus 8,192 output tokens. Earlier single-slot 1M retrieval required prefix reuse. |
 
 ### SelfForge 35B
 
@@ -80,14 +80,14 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 |---|---|---:|---:|---|
 | `qwen36` · 18084 | **`mlx4`** | 32 | 262,144 | **Recommended · Stock** — MLX-Serve 26.10.1. Qwen3.6 35B-A3B, 4-bit, with image input and native MTP. Guided setup caps OMP by RAM tier. |
 | `qwen36` · 18084 | `paddock` | 32 | 32,768 | **Stock · Experimental** — Paddock Metal. Reuses the same weights for one text request at a time. Optional Studio UI. |
-| `qwen` · 8002 | **`oq4-abliterated`** | 127 | 262,144 | **Abliterated** — oMLX 0.7.2. Mixed oQ4e weights, serial decoding and SSD-backed embeddings. OMP normally uses 163,840 tokens. |
+| `qwen` · 8002 | **`oq4-abliterated`** | 127 | 262,144 | **Abliterated** — oMLX 0.7.2. Mixed oQ4e weights and SSD-backed embeddings; request cap 10. OMP normally uses 163,840 tokens. |
 | `qwen` · 8002 | `oq2` | 96 | 131,072 | **Stock** — oMLX. Smaller 2-bit alternative with a shorter window. Image support is unverified. |
 | `qwen-fast` · 18082 | **`mlxserve4-uncensored-26.11.3`** | 127 | 262,144 | **Uncensored** — MLX-Serve 26.11.3. ARC4NUM 4-bit weights with vision and native MTP. |
 | `qwen-fast` · 18082 | `mlxserve4-uncensored` | 127 | 262,144 | **Uncensored · Rollback** — MLX-Serve 26.10.3. Previous engine for the same ARC4NUM weights. |
 | `qwen-fast` · 18082 | `mlxserve4-uncensored-26.10.1` | 127 | 262,144 | **Uncensored · Experimental** — MLX-Serve 26.10.1. Older comparison build; image input wasn't tested on this variant. |
 | `qwen-stock` · 18083 | **`mixed4-8`** | 128 | 262,144 | **Stock** — MLX-Serve 26.10.3. Mixed 4/8-bit weights with vision and MTP for comparison with Qwen Fast. |
 | `qwen-sushi` · 18414 | **`stq275-dflash2`** | 127 | 262,144 | **Stock · Experimental** — Sushi 1.4.1. Text-only STQ at 2.75 bits per weight with a DFlash2 draft model. |
-| `qwen-fp4-local` · 18416 | **`modelopt-fp4-serial`** | 127 | 262,144 | **Stock · Experimental** — MLX-Serve 26.10.3. NVIDIA ModelOpt mixed FP4 weights with vision, decoded serially. |
+| `qwen-fp4-local` · 18416 | **`modelopt-fp4-serial`** | 127 | 262,144 | **Stock · Experimental** — MLX-Serve 26.10.3. NVIDIA ModelOpt mixed FP4 weights with vision. MTP off; request cap 10. |
 | `qwen-fp4-local` · 18416 | `modelopt-fp4-mtp` | 127 | 262,144 | **Stock · Experimental** — MLX-Serve 26.10.3. Same FP4 weights, with three-token MTP drafting enabled. |
 | `cyber-frost` · 18417 | **`mixed4568-native-serial-ple-ssd`** | 128 | 262,144 | **Cyber post-train · Experimental** — oMLX 0.7.2. Mixed 4/5/6/8-bit model with SSD-backed embeddings. Reasoning stays on; the normal OMP window is 139,264. |
 
@@ -140,7 +140,7 @@ All Inkling profiles normally use a 32,768-token OMP budget. The four `inkling-m
 | `glm-sushi` · 18421 | **`exl3-24bpw`** | 127 | 262,144 | **Stock · Experimental** — Sushi 1.7.0. Text-only GLM with 8-bit KV cache. Choose `ssd48` for streaming or `resident` for full memory residency. |
 | `apex` · 18412 | **`ds4-mixed-q2`** | 127 | 1,048,576 | **Stock · Experimental** — DS4 Metal. Apex Flash 1 with mixed Q2 weights and a 16 GiB SSD cache. Strict array tool arguments can fail. |
 | `apex-abliterated` · 18413 | **`ds4-mixed-q2`** | 127 | 1,048,576 | **Abliterated · Experimental** — DS4 Metal. Modified Apex Flash 1 on a separate port, with the same tool-format limitation. |
-| `nemotron-bolt` · 18415 | **`native24gb-serial`** | 48 | 262,144 | **Stock · Experimental** — oMLX 0.7.2. NVIDIA Nemotron 3.5 Bolt 74B-A9B with mixed IQ2_XXS, NVFP4 and Q8 weights, vision and serial decoding. |
+| `nemotron-bolt` · 18415 | **`native24gb-serial`** | 48 | 262,144 | **Stock · Experimental** — oMLX 0.7.2. NVIDIA Nemotron 3.5 Bolt 74B-A9B with mixed IQ2_XXS, NVFP4 and Q8 weights and vision. Drafting off; request cap 10. |
 
 ## Agents
 
@@ -167,11 +167,15 @@ To register an installed model in each compatible client, preview `python3 roadw
 
 **Hermes** covers `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, both `deepseek1017` keys, `deepseek1214`, `deepseek1214-sushi`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `qwen-fp4-local`, `qwen4-omlx`, `qwen4-cyber`, `cyber-frost`, `glm`, `nemotron-bolt`, `selfforge`, `muse-glimmer`, `mistral5-nano`, `mistral5-flash`, `mistral5-dwarfstar` and `mistral5-flash-obliterated`.
 
-See the [OMP preset table](../README.md#omp-presets) for local, cloud and hybrid role assignments.
+See the [four bundled OMP presets](../README.md#omp-presets) and the [OMP profiles page](../docs/omp-profiles.html) for role assignments and local/cloud model pairs. The page's 26 downloadable field examples are not automatically installed by `--presets all`. Preparing a pair does not select it in OMP.
 
 ## Runtimes
 
 Choose the model variant rather than installing an arbitrary engine version. RoadWarrior pairs each variant with its runtime and checks the corresponding files.
+
+Adjustable caps are **10** on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch and memory limits still apply. Native DS4 has no adjustable parallel setting. Glimmer instead uses **five slots**, each with **750,000 input + 8,192 output = 758,192 total tokens**. llama.cpp's `--kv-unified` shares one KV pool; ten full windows are not guaranteed to fit. Paddock uses **10 batch / 10 in flight**.
+
+The [five-child Glimmer run](../README.md#parallel-development-sessions) completed 10/10 long-context turns with overlapping decoding and no server errors or retries. It does not qualify five simultaneous 750K inputs or promise latency. Historic benchmark windows describe the measured runs, not today's concurrency defaults.
 
 | Runtime | What it runs |
 |---|---|

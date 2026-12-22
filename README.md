@@ -4,7 +4,7 @@ Created by Hamid ([@hkashfi on X](https://x.com/hkashfi)).
 
 Run DeepSeek, Qwen and other local models on Apple Silicon. [**Download `roadwarrior.py`**](https://raw.githubusercontent.com/Hamid-K/LLM-Roadwarrior/main/roadwarrior.py). This single Python script downloads the weights and runtime you choose, manages model servers and runs the web dashboard. No separate app is required.
 
-[**Interactive field guide**](https://hamid-k.github.io/LLM-Roadwarrior/) · [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
+[**Interactive field guide**](https://hamid-k.github.io/LLM-Roadwarrior/) · [**OMP profiles: roles and model pairs**](docs/omp-profiles.html) · [**Supported models, agents and runtimes**](catalog/README.md) · [**Model and runtime recipes**](recipes/README.md)
 
 [DeepSeek on DS4 or Sushi](#deepseek-1214-on-ds4-or-sushi) · [M5 Max benchmarks](#m5-max-benchmarks) · [Command line](#command-line-cli) · [Interactive terminal](#interactive-terminal-tui) · [Web dashboard](#web-dashboard) · [Media Studio](#media-studio) · [OMP presets](#omp-presets) · [Command reference](#command-reference)
 
@@ -86,7 +86,7 @@ The [Mistral 5 Flash trials](recipes/README.md#mistral-5-flash) use **30 minutes
 
 **GPU Δ** ranks the change in system GPU memory from before launch to just after the reply. One model ran at a time, but other apps can affect this counter. **Process** is the macOS physical footprint of the server and its workers. It can omit clean, mapped weights. These measures overlap; don’t add them. Neither is total RAM, a long-context peak or a [launch requirement](catalog/README.md).
 
-The same text produced **37–178 input tokens** across 22 recipes. Each generated 128 tokens, including reasoning. Server limits ranged from 32,768 to 1,048,576 tokens. [Filter by server window](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) to compare runs with the same configured limit.
+The same text produced **37–178 input tokens** across 22 recipes. Each generated 128 tokens, including reasoning. Server limits ranged from 32,768 to 1,048,576 tokens. [Filter by server window](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) to compare runs with the same configured limit. These are the settings of the measured runs, not necessarily today's defaults: Glimmer's earlier 1M measurements predate its five-slot, 758,192-token default.
 
 For example, [Glimmer’s INT4 vision pack](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-ExecuTorch) is 16.72 GiB on disk. The 178-token prompt raised GPU memory by 16.80 GiB. A separate repeat showed a 16.76 GiB rise and 19.28 GiB resident across both processes, despite a macOS footprint of only 1.79 GiB.
 
@@ -195,6 +195,10 @@ python3 roadwarrior.py monitor open
 
 Open [127.0.0.1:18799](http://127.0.0.1:18799/), select **Ready**, then **Load**. Selecting a row lets you compare settings without unloading anything. **Switch** stops the current model first. Closing the page leaves the server running. `monitor stop` stops only the dashboard.
 
+Preparing a model pair does not select it in OMP; choose the desired model or preset in OMP separately. The [OMP profile guide](docs/omp-profiles.html) explains role assignments and local/cloud pairs.
+
+Refresh the browser after configuration updates. The monitor checks `modelctl` and variant modification times each sample and the installed installer every 60 seconds. Those updates do not need a dashboard restart. An OMP session opened before extension installation may need one reopening.
+
 Choose **★ Starred** for one recommended recipe per model family. A star is not a readiness check: a model can need more free memory before it can load. Search cards show the context window, any different OMP limit and available benchmark results. Select a card to compare M5 Max timings with published model scores. **This Mac** shows the latest matching 96-token timing from the default `benchmark` report directory.
 
 ![Comparing three ready profiles while Qwen4 Cyber continues serving requests](docs/media/compare-models.gif)
@@ -214,7 +218,7 @@ Qwen4 accepts **off, low, high and xhigh**. Cycle with **Shift+Tab**. If the pic
 
 ## OMP presets
 
-Choose **14** in the wizard, or select presets and settings independently:
+The installer includes **four presets**. Choose **14** in the wizard, or select presets and settings independently:
 
 ```sh
 python3 roadwarrior.py omp-presets
@@ -230,9 +234,25 @@ omp --preset Hybrid
 | `Hybrid` | Local chat, vision and planning; cloud slow role and judge. |
 | `Hybrid-Low-Refusal` | Codex first. A small OMP extension adds Qwen4 Cyber as a fallback for provider errors, including eligible refusals. Completed answers aren't replayed. |
 
-Setup adds presets without selecting one. It can install OMP 19.7.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for the Qwen4 preset and sign in to Codex for cloud work. Restart OMP after setup. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
+The [OMP profiles page](docs/omp-profiles.html) provides **26 downloadable field examples** covering main work, planning, smaller tasks, review and local/cloud model pairs. They are separate from the four bundled presets: `--presets all` does **not** install the expanded collection.
+
+Setup adds presets without selecting one. Preparing a model pair also leaves OMP's selection unchanged. It can install OMP 19.7.0 if missing. Update older OMP versions first. Start `qwen4-cyber` for the Qwen4 preset and sign in to Codex for cloud work. An OMP session predating extension installation may need one reopening. `--preset` is per run; `/modelpreset switch NAME` also saves the role changes.
 
 `--settings` fills in missing global preferences. Choose `context` for extended context and idle compaction (120K tokens, four minutes), `agents` for prewalk, worker and advisor settings, or `display` for timing, cache and token indicators. Adjust them in `/settings`. Web searches can leave the Mac; `--offline` isn't a network firewall.
+
+## Parallel development sessions
+
+Adjustable request/queue limits are set to **10** across Sushi, MLX-Serve,
+MLX-LM, oMLX and llama.cpp profiles. Glimmer uses **5** slots with a
+750,000-token input budget plus 8,192 for output (**758,192 total per request**), within its native allocation limit. The isolated Hermes profile also allows
+ten sessions, children and gateway runs. OMP's selected model is unchanged.
+
+llama.cpp uses `--kv-unified` to share one KV pool across ten slots without dividing the configured
+per-request context by ten. Native batch limits and memory guards still apply;
+native DS4 has no adjustable parallel setting in the pinned runtimes.
+Paddock's batch width and in-flight request limit are 10. Ten simultaneous full windows are not a memory-fit guarantee.
+
+**Live Glimmer proof:** five actual OMP children started with **101,504; 101,509; 201,520; 201,542; and 301,549 input tokens**. Each correctly retrieved its unique failed-build record and returned actual stdout from a harmless OS command. Five requests overlapped in decoding. **10/10 long-context turns completed**, with **zero server errors or retries**, in **2,577.2 seconds** total. This is not qualification of five simultaneous 750K inputs or a latency guarantee.
 
 ## What the dashboard measures
 
@@ -252,7 +272,7 @@ On MLX-Serve, **Request time** needs a completion after monitoring starts. If se
 
 ![Qwen4 Cyber settings including MTP, KV precision, prefix cache and output budget](docs/media/model-settings.png)
 
-The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token prediction, two request slots, four hot prefixes, a 28 GiB prefix cache and an 84 GiB GPU ceiling. On an M5 Max with 128 GiB, a single cold request with 1,040,384 input tokens and 8,192 reserved for output returned `OK` after about 280 seconds. That tests capacity, not answer quality or two simultaneous million-token requests. A client may compact earlier.
+The full-weight Qwen4 Cyber profile uses MLX-Serve 26.12.4, native multi-token prediction, request limit 10, four hot prefixes, a 28 GiB prefix cache and an 84 GiB GPU ceiling. On an M5 Max with 128 GiB, a single cold request with 1,040,384 input tokens and 8,192 reserved for output returned `OK` after about 280 seconds. That tests capacity, not answer quality or two simultaneous million-token requests. A client may compact earlier.
 
 ## Media Studio
 
@@ -266,7 +286,7 @@ python3 roadwarrior.py media install --models z-turbo,qwen-image
 python3 roadwarrior.py monitor open
 ```
 
-The example installs two optional packs. [View samples from all six image and two video workflows](https://hamid-k.github.io/LLM-Roadwarrior/#media) and check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. If upgrading a running dashboard, stop it with `monitor stop` before installing. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
+The example installs two optional packs. [View samples from all six image and two video workflows](https://hamid-k.github.io/LLM-Roadwarrior/#media) and check [hardware, disk and model access](recipes/README.md#image-and-video) before choosing others. Refresh the browser after installing; the monitor refreshes the installed catalog every 60 seconds. Workers run one job at a time and exit afterward. Studio asks before unloading a managed chat model and doesn't change your OMP default.
 
 - **Compare an edit.** Drag the slider left to reveal the original. Zoom and pan both images together, then choose **Animate** or **Upscale**.
 - **Make a video.** **Match photo** preserves the original framing. LTX-2.5 offers short previews and experimental continuation up to 60 seconds. Use **Boost quiet audio** to raise playback volume without changing the MP4.
@@ -299,7 +319,7 @@ python3 roadwarrior.py start qwen4-omlx
 | Download missing weights again | `restore --components qwen4-cyber` |
 | Run a local benchmark with the server stopped | `benchmark --models qwen4-cyber --samples 3` |
 
-To update, download the new script, stop the monitor, run `python3 roadwarrior.py install --components core`, then reopen the monitor. Rewire the affected models if their client settings changed. Use `--help` on any command for the full options. Model weights and runtimes have their own upstream licenses.
+To update, download the new script and run `python3 roadwarrior.py install --components core`. For modelctl, variant or installer changes, refresh the browser; the running monitor detects those changes without restarting. Rewire the affected models if their client settings changed. Use `--help` on any command for the full options. Model weights and runtimes have their own upstream licenses.
 
 ## Command reference
 

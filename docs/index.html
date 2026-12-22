@@ -53,7 +53,7 @@
   <canvas id="synapses" aria-hidden="true"></canvas>
   <header class="wrap">
     <a class="brand" href="#top"><img src="mark.svg" width="40" height="40" alt="">LLM RoadWarrior</a>
-    <nav aria-label="Page"><a href="#models">Models</a><a href="#benchmarks">Benchmarks</a><a href="#scores">Security</a><a href="#media">Media</a><a href="#setup">Setup</a></nav>
+    <nav aria-label="Page"><a href="#models">Models</a><a href="#benchmarks">Benchmarks</a><a href="#scores">Security</a><a href="#media">Media</a><a href="omp-profiles.html">OMP profiles</a><a href="#setup">Setup</a></nav>
     <div class="tools">
       <label class="theme" title="Color theme" hidden>
         <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -135,6 +135,12 @@
       </div>
       <div class="below"><a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/catalog/README.md">Full model &amp; agent catalog ↗</a><a class="under" href="#scores">Compare security, coding &amp; reasoning ↓</a></div>
       <aside><b>Starting with 32–96 GiB?</b> The guided installer suggests stock Qwen3.6 35B, a 19.47 GiB download with image input. On a 32 GiB Mac, close memory-heavy apps first.</aside>
+      <details>
+        <summary>Current concurrency defaults</summary>
+        <p>Adjustable request and queue caps are <b>10</b> on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch limits and memory guards still apply. Native DS4 has no adjustable parallel setting. Paddock uses batch width 10 and an in-flight limit of 10.</p>
+        <p><b>Glimmer uses five slots:</b> 750,000 input tokens plus 8,192 output tokens, or 758,192 total per request. Its native allocation limit rules out ten 1M slots. In llama.cpp, <code>--kv-unified</code> shares one KV pool across slots; ten full windows are not guaranteed to fit.</p>
+        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> The profile guide provides 26 downloadable field examples. The installer still includes only four presets; <code>--presets all</code> does not install the expanded collection.</p>
+      </details>
     </section>
 
     <section id="benchmarks" class="wrap chapter">
@@ -145,7 +151,7 @@
         <a href="#speed">01 / Speed</a><a href="#memory">02 / Memory</a><a href="#context">03 / Context</a><a href="#scores">04 / Public scores</a>
       </div>
       <div class="heading sample-scope">
-        <p>Each short test used the same text and generated 128 tokens. Tokenizers and chat templates counted 37–178 input tokens. The limit below each name is the configured server window, not the amount used.</p>
+        <p>Each short test used the same text and generated 128 tokens. Tokenizers and chat templates counted 37–178 input tokens. The limit below each name is the server window configured for that measured run, not the amount used or necessarily today’s default.</p>
         <label hidden>Compare by server window
           <select id="test-window"><option value="">All windows</option></select>
         </label>
@@ -177,7 +183,7 @@
         <div><h3>Largest working context</h3>
           <p>The largest successful input for each tested recipe. The bars exclude output. Where shown, times include generation. A timeout ends a run, not the model’s native window.</p>
           <p><strong>Fresh retrieval</strong> checks random codes without reusing the document. <strong>Prefix reuse</strong> includes earlier cached input. <strong>Observed</strong> records capacity or a completed prompt, not a retrieval score.</p>
-          <p>Stock Qwen4 also passed 1,040,384 tokens nearly cold. Glimmer returned all seven codes at 750,000 in 42 minutes with only 149 template tokens cached. The larger results for both used prefix reuse.</p>
+          <p>Stock Qwen4 also passed 1,040,384 tokens nearly cold. Earlier single-slot Glimmer tests returned all seven codes at 750,000 in 42 minutes with only 149 template tokens cached. The larger results for both used prefix reuse. Glimmer’s historic 1M result is not its current five-slot, 758,192-token default.</p>
           <p><strong>30 minutes</strong> is the practicality threshold, <strong>60 minutes</strong> the hard stop per request. On Sushi, stock Flash reached 524,288 under 30 minutes and modified Flash reached 262,144. Both passed another step with the full hour.</p>
           <p>On DwarfStar, Flash passed 262,144. At 524,288 it read the prompt in 54m 56s but didn’t finish its reply within the hour.</p>
           <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#mistral-5-flash">Flash timings and timeouts ↗</a>
@@ -188,6 +194,11 @@
       </section>
       <p class="muted">Inkling’s native engine processed 32,807 input tokens in an earlier run; its current agent limit is 32,768 including output. A small successful test doesn’t prove larger requests will fail.</p>
       <div class="prints"><span class="mono">Starred picks / 20 Dec 2026</span><a class="under" href="media/starred-graph.png">Configured windows ↗</a><a class="under" href="media/starred-benchmarks.png">Benchmark poster ↗</a></div>
+      <details>
+        <summary>Live Glimmer proof: five actual OMP children</summary>
+        <p>Five children began with <b>101,504; 101,509; 201,520; 201,542; and 301,549 input tokens</b>. All correctly retrieved their unique failed-build record and returned actual stdout from a harmless OS command. Five requests overlapped in decoding; <b>10/10 long-context turns completed</b>, with zero server errors or retries, in <b>2,577.2 seconds</b> total.</p>
+        <p>This qualifies the tested workload, not five simultaneous 750K inputs. It is not a latency guarantee. The older single-request charts above remain separate evidence.</p>
+      </details>
     </section>
 
     <section class="wrap chapter" id="scores">
@@ -285,7 +296,9 @@ python3 roadwarrior.py plan</code></div>
           <h3>Run the wizard, then open the dashboard</h3>
           <div class="cmd"><code>python3 roadwarrior.py
 python3 roadwarrior.py monitor open</code></div>
-          <p>Choose 1 for guided setup. Review the download before installing. Select a ready model and click <b>Load</b>. In Oh My Pi, use <code>/model</code> to select it. Installation leaves your current selection alone.</p>
+          <p>Choose 1 for guided setup. Review the download before installing. Select a ready model and click <b>Load</b>. In Oh My Pi, use <code>/model</code> to select it. Installation and preparing a model pair leave your OMP selection unchanged.</p>
+          <p><a class="under" href="omp-profiles.html">OMP profiles: preset roles and model pairs →</a> Choose how main work, planning, smaller tasks and review use local or cloud models.</p>
+          <p>Refresh the browser after configuration updates. The dashboard checks modelctl and variant changes each sample and installer changes every 60 seconds; these changes need no dashboard restart. An OMP session opened before extension installation may need one reopening.</p>
           <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior#command-reference">Command reference ↗</a>
         </div>
       </div>

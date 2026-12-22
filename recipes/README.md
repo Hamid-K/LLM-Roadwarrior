@@ -1,6 +1,6 @@
 # Model and runtime recipes
 
-[RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes**
+[RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes** / [OMP profiles: roles and pairs](../docs/omp-profiles.html)
 
 Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.20**, catalog `2026-12-20.1`.
 
@@ -32,9 +32,13 @@ python3 roadwarrior.py monitor open
 
 **Prefill** reads input. **Decode** writes output. **MTP** drafts several tokens for the main model to check. A **prefix cache** saves work when the beginning of a prompt repeats. The **KV cache** holds attention state. Neither cache increases the context limit.
 
+**Concurrency:** adjustable caps are 10 across supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles, subject to native batch and memory limits. Native DS4 has no adjustable parallel setting. Glimmer uses five slots at 758,192 total tokens per request. llama.cpp's `--kv-unified` shares one KV pool, not ten guaranteed full windows. Paddock uses batch width 10 and an in-flight cap of 10. Variant names containing `serial` remain identifiers; for example, FP4's serial mode disables MTP, not the current request cap.
+
+For main, planning, smaller-task and review roles, see the [OMP profiles and model pairs](../docs/omp-profiles.html). Its 26 downloadable field examples are separate from the installer's four presets; `--presets all` installs only those four. Preparing a pair does not select it in OMP.
+
 ## DeepSeek 1214
 
-For a 128 GiB Mac with a fast SSD. These are separate text-and-image checkpoints, not two switches for the same files. Each serves one request at a time. Both reserve 8,192 output tokens, leaving 1,040,384 tokens for input, instructions and tools.
+For a 128 GiB Mac with a fast SSD. These are separate text-and-image checkpoints, not two switches for the same files. Sushi's concurrency setting is 10, subject to the model's native batch and memory limits; the pinned DS4 runtime has no adjustable parallel-decode control. Both reserve 8,192 output tokens, leaving 1,040,384 tokens for input, instructions and tools.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
@@ -68,7 +72,7 @@ Disk prefix reuse is off by default. To enable it, run `python3 roadwarrior.py r
 
 ## Mistral 5 Flash
 
-The two Sushi 1.11.1 recipes stream experts from SSD on an Apple silicon Mac with 128 GiB and macOS 26.2 or newer. Both use a 72 GiB total budget, check for 80 GiB free or reclaimable, and serve one session with vision, native MTP and KV8. Both prefix caches are off. Review the [original model terms](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview) and your chosen pack's license before installing.
+The two Sushi 1.11.1 recipes stream experts from SSD on an Apple silicon Mac with 128 GiB and macOS 26.2 or newer. Both use a 72 GiB total budget, check for 80 GiB free or reclaimable, and request up to ten concurrent slots with vision, native MTP and KV8. Sushi may clamp that setting to the model's native batch width. Both prefix caches are off. Review the [original model terms](https://huggingface.co/mistralai/NemoChonk-Flash-422B-A24B-Preview) and your chosen pack's license before installing.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
@@ -120,12 +124,12 @@ python3 roadwarrior.py plan --components omp,mistral5-dwarfstar --variants mistr
 
 ## Mistral 5 Nano and Muse Glimmer
 
-Both serve text and images, one request at a time, on Apple Silicon with macOS 26.2 or newer. The 1M windows include 8,192 output tokens. A large window is not a promise of fast cold starts.
+Both serve text and images on Apple Silicon with macOS 26.2 or newer. Nano requests ten slots with a 1M window, subject to native batch and memory limits. Glimmer uses five slots with 750,000 input tokens plus 8,192 for output, or **758,192 total per request**; ten 1M slots exceed its native sequence allocation limit. A large window is not a promise of fast cold starts.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
 | `mistral5-nano=mxfp4-mtp` | 49.05 GiB | 1,048,576 / 8,192 | **Stock** · NemoChonk 95B-A7B Preview, Sushi 1.11.0, MTP, KV8, both prefix caches off. Low, high or max effort. Use a 96 GiB or larger Mac with 80 GiB free or reclaimable. |
-| `muse-glimmer=int4-dflash2` | 16.72 GiB | 1,048,576 / 8,192 | **Stock** · Glimmer 1.5 30B, Metal INT4, DFlash-2, Q4 global KV, one in-memory prefix. Low, medium, high or xhigh effort. Use `uv` and a 64 GiB or larger Mac with 48 GiB free or reclaimable. |
+| `muse-glimmer=int4-dflash2` | 16.72 GiB | 758,192 / 8,192 | **Stock** · Glimmer 1.5 30B, Metal INT4, DFlash-2, Q4 global KV, one in-memory prefix. Low, medium, high or xhigh effort. Use `uv` and a 64 GiB or larger Mac with 48 GiB free or reclaimable. |
 
 <details>
 <summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
@@ -148,15 +152,17 @@ python3 roadwarrior.py plan --components omp,muse-glimmer --variants muse-glimme
 
 </details>
 
-On an M5 Max with 128 GB, Nano processed a cold 1,040,384-token input in 17m 23s. Glimmer retrieved all seven codes at 524,288 in 28m 02s and 750,000 in 42 minutes. Both Glimmer requests reused only 149 template tokens.
+On an M5 Max with 128 GB, Nano processed a cold 1,040,384-token input in 17m 23s. In earlier single-slot tests, Glimmer retrieved all seven codes at 524,288 in 28m 02s and 750,000 in 42 minutes. Both Glimmer requests reused only 149 template tokens.
 
-Glimmer's cold 1,040,384-token run timed out at 60 minutes. With a growing prompt, it reached the same length and returned all seven requested codes in order. The last request reused 917,177 tokens, so its 14m 28s to first token covers only 123,207 new tokens. Preserve a stable prefix for long Glimmer sessions. Neither test establishes general long-context accuracy.
+Under that earlier 1M setting, Glimmer's cold 1,040,384-token run timed out at 60 minutes. With a growing prompt, it reached the same length and returned all seven requested codes in order. The last request reused 917,177 tokens, so its 14m 28s to first token covers only 123,207 new tokens. Preserve a stable prefix for long Glimmer sessions. These historic results do not describe the current five-slot window or establish general long-context accuracy.
+
+**Current five-slot live proof:** five actual OMP children began with **101,504; 101,509; 201,520; 201,542; and 301,549 input tokens**. Each correctly retrieved its unique failed-build record and returned actual stdout from a harmless OS command. Five requests overlapped in decoding; **10/10 long-context turns completed**, with **zero server errors or retries**, in **2,577.2 seconds** total. This did not qualify five simultaneous 750K inputs and is not a latency guarantee.
 
 ## SelfForge 35B
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
-| `selfforge=q4km` | 33.60 GiB | 32,768 / 8,192 | **Coding post-train** · SelfForge gen3.2 Q4_K_M on llama.cpp b13358. One text-only slot, no vision or drafting. |
+| `selfforge=q4km` | 33.60 GiB | 32,768 / 8,192 | **Coding post-train** · SelfForge gen3.2 Q4_K_M on llama.cpp b13358. Ten text-only slots sharing one KV pool; no vision or drafting. |
 
 <details>
 <summary>Preview this recipe · commands, checkpoint revisions and API IDs</summary>
@@ -213,7 +219,7 @@ python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq
 | MLX-Serve 26.12.4 setting | How it affects a request |
 |---|---|
 | 1,048,576 context · 8,192 output | Up to 1,040,384 input tokens including system messages, images and tools when reserving the full reply. |
-| 2 concurrent slots · native MTP | Two requests can overlap. A slot is not a guarantee of a second full 1M window. |
+| Request limit 10 · native MTP | Raises queue and prefill admission limits. Native memory guards remain active; ten full 1M windows are not guaranteed. |
 | 4 hot prefixes · 28 GiB total | Shared RAM budget across prefixes, not 28 GiB per entry. No disk prefix cache. |
 | 84 GiB GPU ceiling | Includes weights, active KV and hot prefixes. The manager also reserves 8 GiB for macOS. |
 | 1,200 s timeout | Allows long cold prefills. A near-full Cyber input took about 280 s before its first token. |
@@ -225,12 +231,12 @@ On the M5 Max Cyber run, the engine reported **8,192-token prefill chunks**, unq
 
 ## Qwen4 on llama.cpp
 
-All three recipes use **llama.cpp b13077**, three Q4_K_M shards, a Q8 vision projector, Jinja templates, one slot and a GPU layer request of 99. The Cyber links point to the **adapter source**; the base and optional draft sidecar come from the stock repository.
+All three recipes use **llama.cpp b13077**, three Q4_K_M shards, a Q8 vision projector, Jinja templates, ten slots sharing one KV pool and a GPU layer request of 99. The Cyber links point to the **adapter source**; the base and optional draft sidecar come from the stock repository.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
 | `qwen4-gguf=q4km` | 31.21 GiB | 32,768 / 8,192 | **Stock** · 32,768 context. No LoRA and no MTP sidecar required. |
-| `qwen4-gguf=q4km-cyber-lora` | 31.28 GiB | 1,048,576 / 8,192 | **Low-refusal** · Adds the 74 MB Cyber LoRA. Serial decoding, with no draft model. |
+| `qwen4-gguf=q4km-cyber-lora` | 31.28 GiB | 1,048,576 / 8,192 | **Low-refusal** · Adds the 74 MB Cyber LoRA, with no draft model. |
 | `qwen4-gguf=q4km-cyber-lora-mtp` | 32.29 GiB | 1,048,576 / 8,192 | **Low-refusal** · Adds the Q4_0 draft model, up to 3 draft tokens, 99 draft GPU layers and a 20 GiB RAM prompt cache. |
 
 <details>
@@ -271,7 +277,7 @@ Both variants use the same 35B-A3B 4-bit checkpoint and port 18084. On 32, 64 an
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
 | `qwen36=mlx4` | 19.47 GiB | 262,144 / 32,768 | **Stock** · **Recommended for 32–96 GiB**. MLX-Serve 26.10.1 with vision and a separate 4-bit MTP head. |
-| `qwen36=paddock` | 19.47 GiB | 32,768 / 4,096 | **Stock** · Paddock Metal, batch size 1, text only. Optional Studio UI on port 11500. |
+| `qwen36=paddock` | 19.47 GiB | 32,768 / 4,096 | **Stock** · Paddock Metal, batch width and in-flight request limit 10, text only. Optional Studio UI on port 11500. |
 
 <details>
 <summary>Preview these 2 recipes · commands, checkpoint revisions and API IDs</summary>
@@ -294,13 +300,13 @@ python3 roadwarrior.py plan --components omp,qwen36 --variants qwen36=paddock
 
 </details>
 
-The MLX-Serve recipe uses [these MTP weights](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-MTP-4bit/tree/0295b81421bf4d0fccca9a7c0fcfb1418dda3516). Installation renames tensor namespaces in the header without changing the tensor bytes. The sampling and cache controls follow the single-stream settings below.
+The MLX-Serve recipe uses [these MTP weights](https://huggingface.co/mlx-community/Qwen3.6-35B-A3B-MTP-4bit/tree/0295b81421bf4d0fccca9a7c0fcfb1418dda3516). Installation renames tensor namespaces in the header without changing the tensor bytes. The sampling and cache controls follow the MLX-Serve settings below.
 
 ## Qwen3.8 Flash Next
 
-### Single-stream MLX-Serve
+### MLX-Serve
 
-These recipes and Qwen3.6 MLX-Serve use **one request, one resident model, 8,192-token prefill chunks and a 7,200 s timeout**. KV quantization, decode attention quantization, prompt lookup and external drafting are off. Prefix and tokenizer cache entries are both zero. MTP depth is 3 when enabled.
+These recipes and Qwen3.6 MLX-Serve use **request limit 10, one resident model, 8,192-token prefill chunks and a 7,200 s timeout**. KV quantization, decode attention quantization, prompt lookup and external drafting are off. Prefix and tokenizer cache entries are both zero. MTP depth is 3 when enabled.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
@@ -368,7 +374,7 @@ python3 roadwarrior.py plan --components omp,qwen-fp4-local --variants qwen-fp4-
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
-| `qwen=oq4-abliterated` | 106.26 GiB | 163,840 / 32,768 | **Abliterated** · oMLX 0.7.2. Serial oQ4e with a 262,144-token server window. The standard agent window is smaller. |
+| `qwen=oq4-abliterated` | 106.26 GiB | 163,840 / 32,768 | **Abliterated** · oMLX 0.7.2. oQ4e with a request cap of 10 and a 262,144-token server window. The standard agent window is smaller. |
 | `qwen=oq2` | 63.05 GiB | 131,072 / 32,768 | **Stock** · oMLX 0.7.2. Lighter oQ2 conversion with a 131,072-token server window. Uses the same API alias as the other qwen variant. |
 | `cyber-frost=mixed4568-native-serial-ple-ssd` | 106.27 GiB | 139,264 / 8,192 | **Cyber post-train** · oMLX 0.7.2. Mixed 4/5/6/8-bit, group size 32. The publisher template always enables reasoning. Server window 262,144. |
 | `qwen-sushi=stq275-dflash2` | 77.05 GiB | 262,144 / 8,192 | **Stock** · Sushi 1.4.1. Text-only, mixed 2–4-bit expert banks at 2.75 bits per weight and 8-bit dense layers. |
@@ -410,7 +416,7 @@ python3 roadwarrior.py plan --components omp,qwen-sushi --variants qwen-sushi=st
 
 </details>
 
-- **oMLX:** one request, balanced memory guard, SSD-backed per-layer embeddings, no MTP, DFlash or TurboQuant KV. Temperature 1, top-p 0.95, top-k 20. Both `qwen` variants use a 50 GB paged SSD cache and no hot cache. Cyber-Frost disables the prompt cache entirely.
+- **oMLX:** up to ten requests, balanced memory guard, SSD-backed per-layer embeddings, no MTP, DFlash or TurboQuant KV. Temperature 1, top-p 0.95, top-k 20. Both `qwen` variants use a 50 GB paged SSD cache and no hot cache. Cyber-Frost disables the prompt cache entirely.
 - **Sushi:** [DFlash2 drafter](https://huggingface.co/incoai/Qwen3.8-Flash-Next-DFlash2/tree/a22a1744e85c17364dcc54a6a420af7135d4c7f6) depth 2–8, MTP depth 1–3, MTP lookup off. KV16, GDN32, 8,192-token prefill, no RAM or disk prefix cache, 7,200 s timeout.
 
 ## DeepSeek Flash
@@ -425,7 +431,7 @@ The text profiles run on Metal with a 1,024-token prefill chunk. The two Quality
 | `deepseek=quality128` | 102.56 GiB | 300,000 / 16,384 | **Abliterated** · DS4 with the modified Quality128 weights and a matching DSpark file. |
 | `deepseek=headroom128` | 80.76 GiB | 65,536 / 16,384 | **Abliterated** · DS4 with the smaller target model only. Saves about 22 GiB of weight storage versus Quality128. |
 | `deepseek-vision=basic128` | 102.21 GiB | 300,000 / 4,000 | **Abliterated** · DS4 Vision with IQ2_M routed weights, a separate encoder and 1,024-token prefill. The normal launch uses the target alone; DSpark is optional. |
-| `deepseek-vision-stock=iq2s` | 96.65 GiB | 300,000 / 4,000 | **Stock** · llama.cpp b10797. Four IQ2_S shards and an F16 projector. Flash attention on, 99 GPU layers requested, batch 2,048, microbatch 1,024, one slot and no context shift. |
+| `deepseek-vision-stock=iq2s` | 96.65 GiB | 300,000 / 4,000 | **Stock** · llama.cpp b10797. Four IQ2_S shards and an F16 projector. Flash attention on, 99 GPU layers requested, batch 2,048, microbatch 1,024, ten slots sharing one KV pool and no context shift. |
 
 <details>
 <summary>Preview these 5 recipes · commands, checkpoint revisions and API IDs</summary>
@@ -603,7 +609,7 @@ The oMLX variants reuse the same oQ4e checkpoint. Each pins the model, disables 
 
 ### GGUF on llama.cpp
 
-One slot, 99 GPU layers requested, Jinja templates, low reasoning effort and a 32,768-token window. AtomicChat is text only. The official GGUF pair uses a Q8 vision projector.
+Ten slots share one KV pool, with 99 GPU layers requested, Jinja templates, low reasoning effort and a 32,768-token per-request window. Combined concurrent contexts must fit the shared pool. AtomicChat is text only. The official GGUF pair uses a Q8 vision projector.
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
@@ -745,7 +751,7 @@ python3 roadwarrior.py plan --components omp,nemotron-bolt --variants nemotron-b
 
 </details>
 
-The model is pinned and preloaded in its own process. It uses a balanced memory guard, one request at a time, no prompt cache, no TurboQuant KV and no MTP or DFlash. Sampling defaults are temperature 1, top-p 0.95 and top-k 20. This profile permits the pinned model implementation to run Python code.
+The model is pinned and preloaded in its own process. It uses a balanced memory guard, up to ten requests, no prompt cache, no TurboQuant KV and no MTP or DFlash. Sampling defaults are temperature 1, top-p 0.95 and top-k 20. This profile permits the pinned model implementation to run Python code.
 
 ## Image and video
 

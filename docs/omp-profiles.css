@@ -1,0 +1,238 @@
+/* Scoped styles for docs/omp-profiles.html; relies on design tokens from docs/site.css. */
+
+.profiles-hero,
+.profiles-section {
+  position: relative;
+  z-index: 2;
+}
+
+.profiles-hero {
+  padding-block: clamp(3rem, 6vw, 5.2rem) clamp(2.5rem, 4.5vw, 4rem);
+  border-bottom: 1px solid var(--ink);
+}
+
+.profiles-hero .intro {
+  max-width: 44ch;
+}
+
+.profiles-caption {
+  margin-top: 1.25rem;
+  max-width: 66ch;
+  font-size: .9rem;
+  color: var(--quiet);
+}
+
+.profiles-section {
+  padding-block: clamp(3rem, 5.5vw, 4.8rem);
+}
+
+.profiles-section + .profiles-section {
+  border-top: 1px solid var(--ink);
+}
+
+.profiles-section > p,
+.profiles-section > ol,
+.profiles-section > ul {
+  max-width: 68ch;
+  color: var(--quiet);
+  margin-block: 1rem;
+  letter-spacing: -.018em;
+}
+
+.profiles-section h3 {
+  margin-top: 2.1rem;
+  margin-bottom: .65rem;
+}
+
+.profiles-roles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 2.5rem;
+  margin: 1.5rem 0;
+  border-top: 1px solid var(--ink);
+}
+
+.profiles-roles > div {
+  display: grid;
+  grid-template-columns: minmax(9.5rem, 13rem) minmax(0, 1fr);
+  gap: .6rem 1.25rem;
+  padding-block: .95rem;
+  border-bottom: var(--line);
+  align-items: baseline;
+}
+
+.profiles-roles dt {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.profiles-roles dd {
+  margin: 0;
+  color: var(--quiet);
+  font-size: .94rem;
+}
+
+.profiles-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-block: 1.5rem;
+}
+
+.profiles-variants {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profiles-families {
+  grid-template-columns: repeat(auto-fit, minmax(15.5rem, 1fr));
+}
+
+.profiles-grid article,
+.profiles-feature {
+  border: var(--line);
+  border-radius: 3px;
+  padding: 1.2rem 1.25rem;
+  background: var(--paper);
+}
+
+.profiles-grid article h3,
+.profiles-feature h3 {
+  margin-top: 0;
+  margin-bottom: .5rem;
+  font-size: 1.32rem;
+}
+
+.profiles-grid article p:not(.mono),
+.profiles-feature p {
+  margin: .55rem 0 0;
+  font-size: .93rem;
+  color: var(--quiet);
+}
+
+.profiles-feature {
+  margin-block: 1.25rem 1.75rem;
+  border-left: 3px solid var(--accent);
+}
+
+.preset-names {
+  list-style: none;
+  padding: 0;
+  margin: .95rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+
+.preset-names li {
+  background: var(--panel);
+  border: var(--line);
+  border-radius: 2px;
+  padding: .2rem .5rem;
+  font-size: .84rem;
+  color: var(--ink);
+}
+
+.profiles-steps,
+.profiles-chain {
+  padding-left: 1.3rem;
+  color: var(--quiet);
+}
+
+.profiles-steps li,
+.profiles-chain li {
+  margin-block: .7rem;
+  padding-left: .25rem;
+}
+
+.profiles-steps strong,
+.profiles-chain strong,
+aside strong {
+  color: var(--ink);
+}
+
+.profiles-section pre {
+  margin: 1rem 0 1.25rem;
+  padding: 1rem 1.15rem;
+  background: var(--panel);
+  border: var(--line);
+  border-radius: 3px;
+  overflow-x: auto;
+  max-width: 100%;
+  font-size: .84rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+.profiles-section pre code {
+  font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.profiles-example {
+  margin-block: 1.35rem;
+  border: var(--line);
+  border-radius: 3px;
+  padding: .85rem 1.1rem;
+  background: var(--paper);
+}
+
+.profiles-example summary {
+  font-weight: 600;
+  letter-spacing: -.015em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.profiles-example summary::after {
+  content: '+';
+  color: var(--accent);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.profiles-example[open] summary::after {
+  content: '−';
+}
+
+.profiles-example[open] summary {
+  color: var(--accent);
+  margin-bottom: .75rem;
+}
+
+.profiles-example p {
+  color: var(--quiet);
+  font-size: .92rem;
+  margin-block: .5rem;
+  max-width: 68ch;
+}
+
+.profiles-page code {
+  font-size: .88em;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+@media (max-width: 960px) {
+  .profiles-variants,
+  .profiles-roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .profiles-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .profiles-roles > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+  }
+
+  .profiles-hero h1 {
+    font-size: clamp(38px, 11vw, 72px);
+  }
+}

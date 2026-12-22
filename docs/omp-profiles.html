@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OMP Model Profiles — LLM RoadWarrior</title>
+  <meta name="description" content="Choose OMP model roles, local helpers and opt-in cloud advisors. A practical guide with 26 downloadable, role-only preset examples.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f7f5eb">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <script src="omp-profiles.js"></script>
+  <link rel="stylesheet" href="site.css">
+  <link rel="stylesheet" href="omp-profiles.css">
+</head>
+<body id="top" class="profiles-page">
+  <a class="skip" href="#guide">Skip to profile guide</a>
+  <header class="wrap">
+    <a class="brand" href="index.html"><img src="mark.svg" width="40" height="40" alt="">LLM RoadWarrior</a>
+    <nav aria-label="Page"><a href="index.html">Field guide</a><a href="#families">Profiles</a><a href="#setup">Setup</a><a href="#advisor">Advisor</a></nav>
+    <div class="tools">
+      <label class="theme" title="Color theme" hidden>
+        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="8"/><path fill="currentColor" stroke="none" d="M10 2a8 8 0 0 1 0 16Z"/></svg>
+        <select id="theme" aria-label="Color theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      <a href="https://github.com/Hamid-K/LLM-Roadwarrior">GitHub ↗</a>
+    </div>
+  </header>
+  <main id="guide" class="wrap">
+    <section class="profiles-hero" aria-labelledby="page-title">
+      <p class="folio">OMP / Model routing</p>
+      <h1 id="page-title">One workflow.<br>Choose its models<span>.</span></h1>
+      <p class="intro">Keep the main conversation local, give small jobs a helper, or opt into a cloud advisor. An OMP model preset assigns roles; it does not load model weights or turn on automatic review.</p>
+      <div class="actions"><a class="primary" href="omp-presets.json" download>Download 26 presets <span>↓</span></a><a class="under" href="#setup">Review &amp; merge safely</a></div>
+      <p class="profiles-caption">Role-only JSON: <code>modelPresets</code> containing <code>modelRoles</code> and <code>defaultThinkingLevel</code>. No credentials, provider endpoints, MCP permissions or project settings.</p>
+      <aside><strong>Four bundled presets ≠ this 26-entry catalog.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs the four <a href="#bundled">bundled choices</a>, not these 26 examples. Downloading this file changes nothing. Merge only the entries you choose.</aside>
+    </section>
+
+    <section id="roles" class="profiles-section" aria-labelledby="roles-title">
+      <p class="folio">01 / Understand the roles</p>
+      <h2 id="roles-title">A model for each kind of work</h2>
+      <p>These are routing assignments, not promises of model capability or benchmark results. A role is used when the corresponding OMP feature or agent requests it. Providers must already be configured, available and compatible with the request.</p>
+      <dl class="profiles-roles">
+        <div><dt><code>default</code></dt><dd>Main conversation and ordinary work.</dd></div>
+        <div><dt><code>slow</code> · <code>plan</code></dt><dd>Deeper reasoning and planning. The five local families use their main model at the effort shown below.</dd></div>
+        <div><dt><code>task</code> · <code>developer</code> · <code>executor</code></dt><dd>Delegated work and coding/execution roles where requested. Agent-specific model pins can take precedence.</dd></div>
+        <div><dt><code>smol</code> · <code>tiny</code></dt><dd>Lightweight auxiliary work. A helper can take these jobs without replacing the main model.</dd></div>
+        <div><dt><code>commit</code> · <code>memory</code> · <code>widget</code></dt><dd>Commit-related assistance, memory work and small UI tasks.</dd></div>
+        <div><dt><code>vision</code></dt><dd>Image-related routing. Assigning this role does not add vision support to a model.</dd></div>
+        <div><dt><code>judge</code></dt><dd>Judgment/classification work. These examples intentionally leave its model selector without an effort suffix.</dd></div>
+        <div><dt><code>advisor</code></dt><dd>A review model, separate from the main conversation. Choosing it does not enable automatic review.</dd></div>
+      </dl>
+      <p><code>:low</code>, <code>:high</code>, <code>:xhigh</code> and <code>:max</code> are effort suffixes, not different model weights. <code>@default</code> follows the default role; <code>@default:low</code> changes its effort; <code>@slow</code> follows the slow role. The JSON is the exact role map, including aliases. Specialized web, speech and image-generation services are separate.</p>
+    </section>
+
+    <section id="families" class="profiles-section" aria-labelledby="families-title">
+      <p class="folio">02 / Five main families · 15 presets</p>
+      <h2 id="families-title">Choose a main, then an advisor</h2>
+      <div class="profiles-grid profiles-variants">
+        <article><h3>Local</h3><p>Main, planning, coding, support, judge and advisor all use the same local model. Small roles use low effort.</p></article>
+        <article><h3>Astra</h3><p>Keep the local main and other roles. Assign the advisor to <code>openai-codex/gpt-6.3-astra:xhigh</code>.</p></article>
+        <article><h3>Blue</h3><p>Keep the local main, with role aliases for helpers. Assign the advisor to <code>openai-codex/gpt-6.3-astra:high</code>.</p></article>
+      </div>
+      <aside><strong>Blue is a preset label, not evidence that Daybreak Blue handled a request.</strong> Check response metadata for actual backend handling. Both cloud variants start with Astra 6.3. The <a href="#advisor">optional extension</a> supplies a fallback chain; native presets store only the primary role assignments.</aside>
+      <div class="profiles-grid profiles-families">
+        <article><p class="mono">Main high / planning xhigh</p><h3>Glimmer 1.5</h3><p>RoadWarrior route: <code>muse-glimmer</code>.</p><ul class="preset-names"><li><code>Glimmer-Local</code></li><li><code>Glimmer-Astra</code></li><li><code>Glimmer-Blue</code></li></ul></article>
+        <article><p class="mono">Main high / planning xhigh</p><h3>Qwen4 stock</h3><p>RoadWarrior route: <code>qwen4-omlx</code>, stock MLX-Serve. This is not the Qwen4 Cyber bundled route.</p><ul class="preset-names"><li><code>Qwen4-Local</code></li><li><code>Qwen4-Astra</code></li><li><code>Qwen4-Blue</code></li></ul></article>
+        <article><p class="mono">Main high / planning max</p><h3>Mistral5 Nano</h3><p>RoadWarrior route: <code>mistral5-nano</code>; NemoChonk Nano 95B-A7B Preview Sushi.</p><ul class="preset-names"><li><code>Mistral5-Nano-Local</code></li><li><code>Mistral5-Nano-Astra</code></li><li><code>Mistral5-Nano-Blue</code></li></ul></article>
+        <article><p class="mono">Main high / planning high</p><h3>DeepSeek1214 Sushi</h3><p>RoadWarrior route: <code>deepseek1214-sushi</code>; DeepSeek V4.1 Flash 1214 Sushi STQ 1.75bpw.</p><ul class="preset-names"><li><code>DeepSeek1214-Local</code></li><li><code>DeepSeek1214-Astra</code></li><li><code>DeepSeek1214-Blue</code></li></ul></article>
+        <article><p class="mono">Main high / planning max</p><h3>Mistral5 Flash</h3><p>RoadWarrior route: <code>mistral5-flash</code>; NemoChonk Flash 422B-A24B Preview Sushi STQ 2.4bpw.</p><ul class="preset-names"><li><code>Mistral5-Flash-Local</code></li><li><code>Mistral5-Flash-Astra</code></li><li><code>Mistral5-Flash-Blue</code></li></ul></article>
+      </div>
+      <p>The local advisor and <code>rw_review</code> use the planning effort above. All 15 use <code>defaultThinkingLevel: high</code>. Compare hardware fit and existing measurements in the <a href="index.html#models">model field guide</a>; these routing examples introduce no new performance claims.</p>
+    </section>
+
+    <section id="duos" class="profiles-section" aria-labelledby="duos-title">
+      <p class="folio">03 / Two local models · Six presets</p>
+      <h2 id="duos-title">Give the main a small helper</h2>
+      <div class="profiles-grid">
+        <article><h3>Apple on-device · 8K</h3><p><code>apple/on-device</code> takes <code>smol</code>, <code>tiny</code>, <code>memory</code>, <code>commit</code> and <code>widget</code>. Its window here is 8,192 tokens. It runs on demand; no manual weight load is needed. The dashboard offers an optional warm-up when Apple Intelligence is available in OMP.</p><p>Main, planning, development, task, executor, judge, advisor, scout and sonic stay on the main local model.</p><ul class="preset-names"><li><code>Glimmer-Duo-local</code></li><li><code>Qwen4-Duo-local</code></li><li><code>Mistral5-Nano-Duo-local</code></li></ul></article>
+        <article><h3>Inkling 2 Mini MTP · 32K</h3><p><code>roadwarrior_inkling_mtp/Inkling-2-Mini-oQ4e-mtp:low</code> is the 32,768-token OMP helper. It takes the same lightweight roles plus <code>executor</code>, <code>rw_scout</code> and <code>rw_sonic</code>.</p><p>Main, planning, development, task, judge and advisor remain on the main model. Load the pair together, check both services under Loaded, and unload either individually. Current free or reclaimable headroom—not just the Mac’s RAM tier—determines whether the pair can start.</p><ul class="preset-names"><li><code>Glimmer-Inkling-Duo-local</code></li><li><code>Qwen4-Inkling-Duo-local</code></li><li><code>Mistral5-Nano-Inkling-Duo-local</code></li></ul></article>
+      </div>
+      <aside><strong>Prepare, then select.</strong> In RoadWarrior → Model operations → OMP pairs, choose Duo-local or Hybrid, select a saved preset and review the load/switch action. This prepares the models only. Then copy the dashboard’s launch or switch command into OMP. Saving a preset alone never loads weights.</aside>
+      <p>Avoid <code>--offline</code> for either duo or cloud-advisor variants: it restricts auxiliary work to the main provider. It is not a network sandbox and does not block shell or MCP networking. A Local role map likewise does not disable network tools or override every existing agent pin.</p>
+    </section>
+
+    <section id="other" class="profiles-section" aria-labelledby="other-title">
+      <p class="folio">04 / Other arrangements · Five presets</p>
+      <h2 id="other-title">Cloud teams &amp; bundled choices</h2>
+      <article class="profiles-feature"><h3><code>Avanza</code></h3><p>A portable model-role example: Gemini 4 Neon medium for the main conversation; Neon high for slow/planning; Carbon high for advisor; Astra 6.3 high for development and tasks; Hydrogen for vision (high) and execution (low); Gemini 3.5 Flash Lite for support and judge. <code>rw_scout</code> uses Flash Lite, <code>rw_sonic</code> Astra, and <code>rw_review</code> Neon. Default thinking is medium.</p><p>This does not import the source project’s MCP permissions, retry chains, automation or advisor enablement. Its cloud providers need their own configuration and sign-in.</p></article>
+      <h3 id="bundled">The four bundled names</h3>
+      <p>The command below adds bundled presets without selecting them. It preserves existing settings and refuses a conflicting preset rather than overwriting it. <code>Hybrid-Low-Refusal</code> also installs its bundled fallback extension; saving a role-only JSON example is not equivalent.</p>
+      <pre><code>python3 roadwarrior.py omp-presets --presets all</code></pre>
+      <div class="profiles-grid">
+        <article><h3><code>Qwen4-Cyber-Local</code></h3><p>Qwen4 Cyber for the main conversation, tasks, planning, vision, advisor and judge. Small roles use low effort; tiny and memory use off.</p></article>
+        <article><h3><code>Generic-OpenAI</code></h3><p>Astra for main work, planning and advisor; Luna for smaller tasks and judge. Requires Codex sign-in.</p></article>
+        <article><h3><code>Hybrid</code></h3><p>Qwen4 Cyber main, planning and vision; cloud slow role and judge. <strong>Important difference:</strong> the bundled installer currently leaves the advisor local. This downloadable example explicitly assigns Astra 6.3 xhigh as advisor.</p></article>
+        <article><h3><code>Hybrid-Low-Refusal</code></h3><p>Cloud-first Astra/Luna roles plus <code>hybridLocal</code> pointing to Qwen4 Cyber. The role assignment alone does not provide fallback. The bundled extension supplies provider-error fallback to a running Cyber service; the optional download below is a separate advisor-aware policy.</p></article>
+      </div>
+      <p>These four names are included in the 26-entry download for review, not as a guarantee that every downloaded assignment matches your installed release. Do not overwrite an existing same-name preset without comparing it.</p>
+    </section>
+
+    <section id="setup" class="profiles-section" aria-labelledby="setup-title">
+      <p class="folio">05 / Manual setup</p>
+      <h2 id="setup-title">Merge entries, not a whole config</h2>
+      <ol class="profiles-steps">
+        <li><strong>Review the downloads.</strong> <a href="omp-presets.json" download>Save the complete JSON catalog</a> and inspect the chosen preset’s provider/model selectors. Ensure the corresponding local routes are installed and wired to OMP; authenticate cloud providers separately. <code>omp models ls --json</code> lists available selectors. The catalog supplies no provider wiring or credentials.</li>
+        <li><strong>Back up your active global OMP configuration.</strong> The default location is <code>~/.omp/agent/config.yml</code>; use the existing <code>config.yaml</code> instead if that is your active file. For a separate OMP profile or custom agent directory, use that profile’s configuration. Do not create a second settings file. Keep all existing keys, presets and startup-default settings.</li>
+        <li><strong>Merge only selected entries under <code>modelPresets</code>.</strong> Copy each complete preset object from the download into the existing mapping, converting JSON to YAML with your editor if needed. If the mapping is absent, add it once. Do not nest a second <code>modelPresets</code> inside it, paste a second root key, or replace the entire config. Compare any same-name entry first; skip it or choose a new name rather than silently overwrite it.</li>
+        <li><strong>Check the saved map and prepare models.</strong> Use <code>omp config get modelPresets --json</code> to inspect it. Check project-specific overrides too: a project preset with the same name replaces the whole entry; preset roles override ordinary project roles, and omitted roles inherit. Prepare the required model or pair before sending work.</li>
+        <li><strong>Try a single run first.</strong> <code>omp --preset Glimmer-Local</code> selects that preset for this run without changing the startup default. Do not use <code>--profile</code> for this: that selects a separate OMP home, not a model preset.</li>
+      </ol>
+      <details class="profiles-example"><summary>Show one complete YAML entry: Glimmer-Local</summary><p>If <code>modelPresets</code> already exists, merge only its <code>Glimmer-Local</code> child below. Retain every existing sibling and unrelated setting. This is a preset entry, not a replacement configuration.</p><pre><code>modelPresets:
+  Glimmer-Local:
+    modelRoles:
+      default: roadwarrior_muse_glimmer/glimmer_1_5:high
+      smol: roadwarrior_muse_glimmer/glimmer_1_5:low
+      slow: roadwarrior_muse_glimmer/glimmer_1_5:xhigh
+      plan: roadwarrior_muse_glimmer/glimmer_1_5:xhigh
+      vision: roadwarrior_muse_glimmer/glimmer_1_5:high
+      commit: roadwarrior_muse_glimmer/glimmer_1_5:low
+      tiny: roadwarrior_muse_glimmer/glimmer_1_5:low
+      widget: roadwarrior_muse_glimmer/glimmer_1_5:low
+      memory: roadwarrior_muse_glimmer/glimmer_1_5:low
+      task: roadwarrior_muse_glimmer/glimmer_1_5:high
+      developer: roadwarrior_muse_glimmer/glimmer_1_5:high
+      executor: roadwarrior_muse_glimmer/glimmer_1_5:low
+      advisor: roadwarrior_muse_glimmer/glimmer_1_5:xhigh
+      judge: roadwarrior_muse_glimmer/glimmer_1_5
+      rw_scout: roadwarrior_muse_glimmer/glimmer_1_5:low
+      rw_sonic: roadwarrior_muse_glimmer/glimmer_1_5:low
+      rw_review: roadwarrior_muse_glimmer/glimmer_1_5:xhigh
+    defaultThinkingLevel: high</code></pre><p>When converting alias-based entries to YAML, keep values such as <code>"@default:low"</code> and <code>"@slow"</code> quoted.</p></details>
+      <h3>Switching a live session</h3>
+      <pre><code>/modelpreset list
+/modelpreset switch Glimmer-Local</code></pre>
+      <p><code>/modelpreset</code> opens the picker. Switching applies live and, in normal global mode, also selects the startup preset for new sessions. Other running sessions and already-launched agents are unchanged. Switching discards unsaved model-role edits in this session. <code>/modelpreset clear</code> returns to configured roles.</p>
+      <h3>Existing task-agent pins still matter</h3>
+      <p><code>task.agentModelOverrides</code> is separate from presets. An agent pinned directly to a model can ignore the role you expected it to follow. Check global and project-specific pins before diagnosing a routing failure.</p>
+      <p>Optionally, after reviewing your existing choices, point <code>scout</code> at <code>@rw_scout</code>, <code>sonic</code> at <code>@rw_sonic</code>, and <code>security-reviewer</code> at <code>@rw_review</code>. The family examples define those roles. Preserve equivalent baseline role assignments outside presets first, so clearing a preset or choosing one without these roles remains usable. Nothing in this download replaces user pins automatically.</p>
+    </section>
+
+    <section id="advisor" class="profiles-section" aria-labelledby="advisor-title">
+      <p class="folio">06 / Optional extension</p>
+      <h2 id="advisor-title">Fallback is a separate policy</h2>
+      <p>The native preset format saves role assignments and default thinking, not retry settings. An existing cloud fallback is not the same thing as assigning a cloud primary. Without the extension, Astra and Blue still select their saved Astra 6.3 advisor; the catalog itself adds no fallback chain.</p>
+      <div class="actions"><a class="primary" href="advisor-presets.ts" download>Download advisor extension <span>↓</span></a><a class="under" href="advisor-presets.ts">Read TypeScript source</a></div>
+      <p>The optional <code>advisor-presets.ts</code> extension adds a <strong>session-only</strong> <code>retry.fallbackChains.advisor</code> override for the ten <code>-Astra</code>/<code>-Blue</code> variants and the two Hybrid names, when their role assignments match its eligibility checks:</p>
+      <ol class="profiles-chain"><li><strong>Primary:</strong> <code>openai-codex/gpt-6.3-astra</code> at the preset’s high or xhigh effort.</li><li><strong>First fallback:</strong> <code>openai-codex/gpt-6-astra:xhigh</code>.</li><li><strong>Local fallback:</strong> the same family’s local model at its planning/slow effort. The two Hybrid names use Qwen4 Cyber; cloud-first <code>Hybrid-Low-Refusal</code> uses its explicit <code>hybridLocal</code> role.</li></ol>
+      <p>This applies on eligible provider failures, not on demand to change an answer. OMP still controls retries and cooldowns and skips unavailable or incompatible candidates. Keep the local service running if you want the local fallback to be usable.</p>
+      <ol class="profiles-steps">
+        <li><strong>Opt into extension code separately.</strong> Review the source, then save the downloaded file as <code>~/.omp/agent/extensions/advisor-presets.ts</code> for the default OMP home, or in your active profile’s <code>extensions</code> directory. Preserve any existing file and inspect other fallback extensions before installing; do not stack policies blindly. It relies on the OMP extension API and config registry available in the supplied implementation.</li>
+        <li><strong>Start a new OMP process once to load it.</strong> Existing processes may not have loaded a newly installed extension. After loading, preset changes are live. With extensions disabled, it supplies no override.</li>
+        <li><strong>Check the active session.</strong> Inspect <code>cfg://retry/fallbackChains</code> in OMP, not just the saved config file. The extension leaves an existing runtime override alone and releases its own override when leaving an eligible hybrid preset. If another component replaces its values, it avoids clearing that component’s override.</li>
+        <li><strong>Enable review only if you choose it.</strong> A cloud advisor receives review context, including tool activity. After choosing a suitable preset, explicitly use <code>/advisor on</code> to enable it for this session, then <code>/advisor status</code> to check the attached model. Explicit watchdog model assignments can supersede the advisor role.</li>
+      </ol>
+      <details class="profiles-example"><summary>Cloud-first Hybrid-Low-Refusal has an extra rule</summary><p>For this eligible preset, the extension also sets <code>openai-codex/*</code> fallback to the local Cyber selector and an exact primary-selector chain for the advisor. OMP checks exact selectors before provider wildcards, then named roles. This is extension behavior, not data in <code>omp-presets.json</code>. It can overlap with the bundled cloud-first extension: review your active policy rather than assuming both combine.</p></details>
+      <aside><strong>Selection is not proof of service.</strong> Check <code>/advisor status</code>, actual response metadata, the dashboard’s loaded services and live request count. A saved selector does not prove a provider is responding, increase concurrency, or clear a server’s KV cache.</aside>
+    </section>
+  </main>
+  <footer class="wrap"><span>LLM RoadWarrior by <a href="https://x.com/hkashfi">Hamid</a></span><a href="index.html">Back to field guide</a><a href="https://github.com/Hamid-K/LLM-Roadwarrior/issues">Report an issue ↗</a><a href="#top">Back to top ↑</a></footer>
+</body>
+</html>
