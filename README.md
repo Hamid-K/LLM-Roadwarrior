@@ -62,11 +62,11 @@ The dashboard runs at [127.0.0.1:18799](http://127.0.0.1:18799/). Setup installs
 |---|---|
 | **Loaded** | The running model, context budget, cache settings and request limits. |
 | **Live sessions** | Requests in flight, token counts, reused context and generation rates. Queued requests and cached prefixes are separate. |
-| **Performance** | Model timings, CPU/GPU activity, memory, temperatures and fans where available. Expand a graph for individual samples. |
+| **Performance** | Combined output speed, active prompt processing, generated tokens in flight, request time and prefix-cache hit rate. Expand a graph for individual readings. |
 | **Recent requests** | Completed requests, separate from active work. |
 | **Share stats** | A previewable snapshot without prompts, replies, credentials, paths or client identifiers. |
 
-Counters depend on what each runtime reports. GPU and system RAM overlap on Apple Silicon; do not add them. Request limits are not memory guarantees—see the [runtime limits](catalog/README.md#runtimes) before running parallel workloads.
+**Cache hit rate** counts prefix hits divided by lookups since server start, not the percentage of prompt tokens reused. Runtimes without live token counters show per-request measurements where available. CPU, GPU and memory graphs cover the whole Mac. GPU and system RAM overlap; do not add them. See [runtime limits](catalog/README.md#runtimes) before running parallel workloads.
 
 ### Media Studio
 
