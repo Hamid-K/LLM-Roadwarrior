@@ -49,6 +49,7 @@ The dashboard runs at [127.0.0.1:18799](http://127.0.0.1:18799/). Setup installs
 ### Load and switch models
 
 - Select **Ready**, choose a model, then **Load**.
+- **Low RAM** is a warning. You can still load or switch models. macOS may swap, and the runtime can refuse an allocation. Your selected RAM profile still applies.
 - Use **★ Starred** for one recommended recipe per family. A star does not mean the model is installed or fits in currently available RAM.
 - Select another model to inspect it without unloading the current one. **Switch** stops the current model before loading the replacement.
 - Use **Unload** to free memory. Closing the browser leaves inference running; `monitor stop` stops only the dashboard.

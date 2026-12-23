@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.22** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
+RoadWarrior **1.0.0-rc.23** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
 
 ## Where to start
 

@@ -2,7 +2,7 @@
 
 [RoadWarrior](../README.md) / [Support catalog](../catalog/README.md) / **Recipes** / [OMP profiles: roles and pairs](../docs/omp-profiles.html)
 
-Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.22**, catalog `2026-12-23.1`.
+Choose a recipe when you care about the exact weights, engine or cache settings. The [catalog](../catalog/README.md#chat-models) is the quicker way to check RAM requirements and compare recommendations. These settings are from **1.0.0-rc.23**, catalog `2026-12-23.1`.
 
 | I want to… | Go to |
 |---|---|
@@ -66,7 +66,7 @@ python3 roadwarrior.py plan --components omp,deepseek1214 --variants deepseek121
 
 </details>
 
-Follow [Using a recipe](#using-a-recipe) to install either profile, then load it from the dashboard or run `start deepseek1214-sushi` / `start deepseek1214` after `python3 roadwarrior.py`. Choose one: the profiles use separate weight downloads. Sushi requires 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
+Follow [Using a recipe](#using-a-recipe) to install either profile, then load it from the dashboard or run `start deepseek1214-sushi` / `start deepseek1214` after `python3 roadwarrior.py`. Choose one: the profiles use separate weight downloads. For Sushi, allow 80 GiB of free or reclaimable memory at launch. DS4 builds from source using Apple's command-line tools. Keep both services on loopback.
 
 Disk prefix reuse is off by default. To enable it, run `python3 roadwarrior.py restart deepseek1214-sushi --prefix-cache disk` or substitute `deepseek1214` for DS4. This stores **prompt text and model state** on disk across restarts. Restart with `--prefix-cache off` to stop using the cache without deleting existing snapshots.
 
@@ -221,7 +221,7 @@ python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq
 | 1,048,576 context · 8,192 output | Up to 1,040,384 input tokens including system messages, images and tools when reserving the full reply. |
 | Request limit 10 · native MTP | Raises queue and prefill admission limits. Native memory guards remain active; ten full 1M windows are not guaranteed. |
 | 4 hot prefixes · 28 GiB total | Shared RAM budget across prefixes, not 28 GiB per entry. No disk prefix cache. |
-| 84 GiB GPU ceiling | Includes weights, active KV and hot prefixes. The manager also reserves 8 GiB for macOS. |
+| 84 GiB GPU ceiling | Includes weights, active KV and hot prefixes. The manager recommends another 8 GiB for macOS. Low free RAM triggers a warning, not a block. |
 | 1,200 s timeout | Allows long cold prefills. A near-full Cyber input took about 280 s before its first token. |
 
 On the M5 Max Cyber run, the engine reported **8,192-token prefill chunks**, unquantized KV, adaptive MTP depth 6 with exact acceptance, and prompt lookup with a 3-token key and 5-token draft. Sampling defaults were temperature 1, top-p 0.95 and top-k 20. These are runtime readings, not forced per-request settings. Check **Loaded** for the settings on your machine.
