@@ -85,7 +85,7 @@ Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neith
 
 `/modelpreset switch NAME` switches the current session and normal global startup preset, not other running sessions. Loading models in RoadWarrior does not select an OMP preset.
 
-RoadWarrior rc.22’s `omp-presets --presets all` installs the routing extension and **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
+`python3 roadwarrior.py omp-presets --presets all` installs the routing extension and **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
 
 ### Local pairs
 

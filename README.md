@@ -63,6 +63,7 @@ The dashboard runs at [127.0.0.1:18799](http://127.0.0.1:18799/). Setup installs
 | **Loaded** | The running model, context budget, cache settings and request limits. |
 | **Live sessions** | Requests in flight, token counts, reused context and generation rates. Queued requests and cached prefixes are separate. |
 | **Performance** | Combined output speed, active prompt processing, generated tokens in flight, request time and prefix-cache hit rate. Expand a graph for individual readings. |
+| **More host metrics** | CPU and GPU temperatures, disk I/O, swap and available memory. Expand either temperature graph to compare both sensors. |
 | **Recent requests** | Completed requests, separate from active work. |
 | **Share stats** | A previewable snapshot without prompts, replies, credentials, paths or client identifiers. |
 
