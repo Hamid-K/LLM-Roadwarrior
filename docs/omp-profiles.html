@@ -44,6 +44,7 @@
         </table>
       </div>
       <p id="matrix-legend">Cells show the resolved model and effort; hover for the exact selector. <b>Inherit</b> leaves that role unchanged. <b>Unsuffixed</b> means the selector specifies no effort. ↳ shows a role alias.</p>
+      <aside><strong>Using private data?</strong> The matrix shows primary models, not retries. Install the <a href="#advisor">routing extension</a> and check the active policy before using a Local preset. A global cloud fallback can otherwise receive your request if a local model fails.</aside>
       <noscript><p>The interactive matrix needs JavaScript. <a href="omp-profiles/presets.json">Read all profile and role assignments in the JSON catalog</a>; the guide below remains available.</p></noscript>
       <aside><strong>These are the 31 downloadable examples, not the four installer defaults.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs the four <a href="#bundled">bundled choices</a>. Downloading changes nothing. The JSON contains role maps and reasoning defaults, not credentials, endpoints, permissions or project settings.</aside>
     </section>
@@ -57,7 +58,7 @@
         <div><dt><code>default</code></dt><dd>The main assistant you chat with: it answers, edits files and calls tools.</dd></div>
         <div><dt><code>plan</code></dt><dd>The model used in planning mode to work out an approach before implementation.</dd></div>
         <div><dt><code>slow</code></dt><dd>A stronger reasoning model for work explicitly routed to the slow role, such as a difficult analysis.</dd></div>
-        <div><dt><code>task</code></dt><dd>The default model for delegated subagents. An agent’s own model setting can override it.</dd></div>
+        <div><dt><code>task</code></dt><dd>The default model for delegated work: coding, analysis or execution. It is not coding-only. An agent’s own model setting can override it.</dd></div>
         <div><dt><code>smol</code></dt><dd>A lighter model for quick helper work and background tasks that do not need the main model.</dd></div>
         <div><dt><code>tiny</code></dt><dd>Very small jobs such as session titles and optional captions summarizing tool activity.</dd></div>
         <div><dt><code>memory</code></dt><dd>Summarizes information for OMP’s memory features. Some backends use the main or smol model instead.</dd></div>
@@ -89,7 +90,7 @@
         <article><h3>Astra</h3><p>Keep the main assistant local, but use cloud-hosted Astra 6.3 at <strong>xhigh</strong> effort for advisor review.</p></article>
         <article><h3>Blue</h3><p>Use the same local main and Astra 6.3 advisor, but request <strong>high</strong> rather than xhigh review effort. Blue is a preset name, not a different model.</p></article>
       </div>
-      <aside><strong>Cloud review sends work outside your Mac.</strong> Astra and Blue require a Codex account. If you enable their advisor, review context and tool activity are sent to that provider. The <a href="#advisor">optional fallback extension</a> can switch to a backup model when a request fails.</aside>
+      <aside><strong>Cloud review sends work outside your Mac.</strong> Astra and Blue require a Codex account. If you enable their advisor, review context and tool activity are sent to that provider. The <a href="#advisor">routing extension</a> can switch to a backup model when a request fails.</aside>
       <p>Each family has all three variants. Install its RoadWarrior model, connect it to OMP, then start it—for example, <code>python3 roadwarrior.py start muse-glimmer</code>.</p>
       <p>Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neither label guarantees fewer refusals or better answers. Both are included among the field guide’s starred main models.</p>
       <div class="profiles-grid profiles-families">
@@ -119,17 +120,16 @@
     <section id="other" class="profiles-section" aria-labelledby="other-title">
       <p class="folio">04 / Trading &amp; installer defaults</p>
       <h2 id="other-title">Trading &amp; starter presets</h2>
-      <article class="profiles-feature"><h3><code>Avanza</code> · Trading assistance</h3><p>Gemini-led research, paper trading and human-reviewed trading workflows. Low refusal is a selection goal, not a tested guarantee. Neon handles planning, Carbon reviews, Hydrogen handles images and execution helpers, and Flash Lite takes small jobs. Astra remains assigned to coding and delegated tasks; keep those tasks out of live order submission.</p><p>Requires Google Vertex and Codex accounts. This preset does not connect to a broker, authorize trades or enforce trading limits.</p><p><strong>Not for unattended live orders.</strong> <a href="https://openai.com/policies/usage-policies/">OpenAI restricts high-stakes financial actions without human review</a>. <a href="https://www.anthropic.com/legal/aup">Anthropic requires qualified human review of high-risk financial recommendations</a>. Do not treat either provider as an unattended trading executor. These rules do not prohibit all trading research or coding.</p><p><strong>Watch for soft refusals:</strong> a successful API response may contain a disclaimer or advice instead of the requested action. Missing action data is a failure, not a completed trade. Require human approval and a broker acknowledgement; do not automatically reroute a policy refusal to another model.</p></article>
+      <article class="profiles-feature"><h3><code>Avanza</code> · Trading assistance</h3><p>Neon handles every assigned role: trading analysis, delegated tasks, execution, review, coding, images and helpers. Main chat uses medium effort; analysis, tasks and execution use high. Requires Google Vertex, not Codex. The preset does not connect to a broker, authorize trades or enforce limits.</p><p>The routing extension disables automatic model fallback for Avanza. Review explicit agent model pins separately; they can override a role.</p><p><strong>Not for unattended live orders.</strong> <a href="https://openai.com/policies/usage-policies/">OpenAI restricts high-stakes financial actions without human review</a>. <a href="https://www.anthropic.com/legal/aup">Anthropic requires qualified human review of high-risk financial recommendations</a>. Do not treat either provider as an unattended trading executor. These rules do not prohibit all trading research or coding.</p><p><strong>Watch for soft refusals:</strong> a successful API response may contain a disclaimer or advice instead of the requested action. Missing action data is a failure, not a completed trade. Require human approval and a broker acknowledgement; do not automatically reroute a policy refusal to another model.</p></article>
       <h3 id="bundled">Four presets included with the installer</h3>
-      <p>RoadWarrior rc.21 includes four starter presets. This command adds them without changing your active model; it stops if an existing same-name preset has different settings. The other presets on this page are installed by <a href="#setup">merging the JSON download</a>.</p>
+      <p>RoadWarrior rc.22 installs four starter presets and the routing extension without switching your active model. It updates the old built-in Qwen4 Cyber Local roles but preserves customized presets. For other presets, <a href="#setup">merge the JSON download</a>.</p>
       <pre><code>python3 roadwarrior.py omp-presets --presets all</code></pre>
       <div class="profiles-grid">
         <article><h3><code>Qwen4-Cyber-Local</code></h3><p>Run chat, planning, image understanding, delegated work and review on local Qwen4 Cyber. Small helper jobs use low or off reasoning.</p></article>
         <article><h3><code>Generic-OpenAI</code></h3><p>Use cloud Astra for main work and review, with Luna for lighter tasks and judgments. Sign in to Codex first.</p></article>
-        <article><h3><code>Hybrid</code></h3><p>Keep chat, planning and images on Qwen4 Cyber; send slow work and judging to cloud models. <strong>Advisor difference:</strong> the rc.21 installer keeps review local, while the JSON download assigns Astra 6.3 at xhigh. Choose the version that matches your privacy requirements.</p></article>
+        <article><h3><code>Hybrid</code></h3><p>Keep chat, planning and images on Qwen4 Cyber; send slow work and judging to cloud models. <strong>Advisor difference:</strong> the installer keeps review local, while the JSON download assigns Astra 6.3 at xhigh. Choose the version that matches your privacy requirements.</p></article>
         <article><h3><code>Hybrid-Low-Refusal</code></h3><p>Start with cloud Astra and Luna. The installer also adds an extension that can retry eligible failed requests on a running Qwen4 Cyber server. The JSON file alone does not install this fallback behavior.</p></article>
       </div>
-      <p>Compare same-name presets before replacing them: the downloaded <code>Hybrid</code> uses a cloud advisor; the installer’s version does not. The downloaded <code>Qwen4-Cyber-Local</code> also assigns the five custom coding and review roles.</p>
     </section>
 
     <section id="setup" class="profiles-section" aria-labelledby="setup-title">
@@ -140,6 +140,7 @@
         <li><strong>Download and choose.</strong> <a href="omp-profiles/presets.json" download>Save the JSON catalog</a> and choose a preset from the matrix. Each model selector has the form <code>provider/model:effort</code>. Install local models through RoadWarrior and sign in to any required cloud providers. <code>omp models ls --json</code> shows the models available to OMP.</li>
         <li><strong>Back up your active global OMP configuration.</strong> The default location is <code>~/.omp/agent/config.yml</code>; use the existing <code>config.yaml</code> instead if that is your active file. For a separate OMP profile or custom agent directory, use that profile’s configuration. Do not create a second settings file. Keep all existing keys, presets and startup-default settings.</li>
         <li><strong>Add selected presets under <code>modelPresets</code>.</strong> Copy their complete objects into the existing mapping, converting JSON to YAML if needed; the example below shows the format. Keep unrelated settings and existing presets. Do not paste a second <code>modelPresets</code> key or replace the whole configuration. Compare any same-name entry before changing it.</li>
+        <li><strong>Install the <a href="#advisor">routing extension</a>.</strong> Restart OMP once. The JSON alone cannot block retries to cloud models.</li>
         <li><strong>Check and start.</strong> Run <code>omp config get modelPresets --json</code> to confirm the saved entries, then start the required local server or pair in RoadWarrior. A project can define a same-name preset that replaces the global entry, so check project settings if the model selection differs.</li>
         <li><strong>Try a single run first.</strong> <code>omp --preset Glimmer-Local</code> selects that preset for this run without changing the startup default. Do not use <code>--profile</code> for this: that selects a separate OMP home, not a model preset.</li>
       </ol>
@@ -174,20 +175,26 @@
     </section>
 
     <section id="advisor" class="profiles-section" aria-labelledby="advisor-title">
-      <p class="folio">06 / Optional extension</p>
-      <h2 id="advisor-title">Use a backup if an advisor request fails</h2>
-      <p>A preset chooses the first model to call. A <strong>fallback</strong> is another model OMP may try after an eligible request failure. The JSON download does not configure retries; the optional extension below adds that behavior for the cloud-advisor presets.</p>
-      <div class="actions"><a class="primary" href="omp-profiles/advisor-presets.ts" download>Download advisor extension <span>↓</span></a><a class="under" href="omp-profiles/advisor-presets.ts">Read TypeScript source</a></div>
-      <p>When you select a matching <code>-Astra</code>, <code>-Blue</code> or downloaded Hybrid preset, <code>advisor-presets.ts</code> tries these models in order. It changes the active session’s retry policy, not your saved configuration:</p>
+      <p class="folio">06 / Routing safety</p>
+      <h2 id="advisor-title">What happens if a model fails?</h2>
+      <p><strong>Local and Avanza:</strong> the extension disables automatic model fallback and context promotion. It removes chat retry chains and sets empty fallback lists for judging, search, images, speech and dictation. This covers every name ending in <code>-Local</code>, including both kinds of duo, regardless of capitalization. If the model fails, OMP must not retry the request on a cloud backup.</p>
+      <div class="actions"><a class="primary" href="omp-profiles/preset-routing.ts" download>Download routing extension <span>↓</span></a><a class="under" href="omp-profiles/preset-routing.ts">Read TypeScript source</a></div>
+      <p>Keep automatic model fallback off by default. Merge these keys into your existing OMP configuration, removing any unwanted cloud backups:</p>
+      <pre><code>retry:
+  modelFallback: false
+  fallbackChains:
+    judge: []</code></pre>
+      <p><strong>Explicit cloud review:</strong> for matching <code>-Astra</code>, <code>-Blue</code> and downloaded Hybrid presets, the extension enables this advisor chain:</p>
       <ol class="profiles-chain"><li><strong>Primary:</strong> <code>openai-codex/gpt-6.3-astra</code> at the preset’s high or xhigh effort.</li><li><strong>First fallback:</strong> <code>openai-codex/gpt-6-astra:xhigh</code>.</li><li><strong>Local fallback:</strong> the same family’s local model at its planning/slow effort. The two Hybrid names use Qwen4 Cyber; cloud-first <code>Hybrid-Low-Refusal</code> uses its explicit <code>hybridLocal</code> role.</li></ol>
       <p>OMP still decides which failures can be retried and skips unavailable or incompatible models. This does not regenerate completed answers to get a different response. Keep the local backup server running. The extension recognizes the published preset names and expected roles; renaming or changing them may require updating its matching rules.</p>
       <ol class="profiles-steps">
-        <li><strong>Install the optional extension.</strong> Review its source, then save it as <code>~/.omp/agent/extensions/advisor-presets.ts</code>, or in your active profile’s <code>extensions</code> directory. Use an up-to-date OMP release. Back up any existing same-name file and check other fallback extensions before enabling another policy.</li>
+        <li><strong>Install one policy.</strong> Review and save <code>preset-routing.ts</code> in <code>~/.omp/agent/extensions/</code> or your profile’s extensions directory. Back up and remove older <code>advisor-presets.ts</code> and <code>hybrid-low-refusal.ts</code> extensions first. The rc.22 preset installer includes the new extension.</li>
         <li><strong>Start a new OMP process once to load it.</strong> Existing processes may not have loaded a newly installed extension. After loading, preset changes are live. With extensions disabled, it supplies no override.</li>
-        <li><strong>Check the active policy.</strong> Ask your running OMP session to inspect its effective <code>retry.fallbackChains</code> setting. A separate CLI process cannot show another session’s temporary override. This extension leaves another active retry policy alone and removes its own policy when you switch out of a supported preset.</li>
+        <li><strong>Check the active policy.</strong> In the running Local or Avanza session, verify <code>retry.modelFallback</code> and <code>contextPromotion.enabled</code> are false. Every list under <code>retry.fallbackChains</code> should be empty, including <code>judge</code>. Omitting a model-kind list can enable OMP’s built-in backups. A separate CLI process cannot show another session’s runtime overrides.</li>
         <li><strong>Opt into review.</strong> Run <code>/advisor on</code>, then <code>/advisor status</code> to confirm the reviewer. A cloud reviewer receives conversation and tool activity. If you configured a separate advisor model explicitly, it can override the preset’s advisor role.</li>
       </ol>
-      <details class="profiles-example"><summary>Using the cloud-first preset?</summary><p>For <code>Hybrid-Low-Refusal</code>, this extension also lets eligible Codex request failures fall back to local Qwen4 Cyber, not just advisor requests. That overlaps with the extension installed by RoadWarrior’s bundled preset. Choose a policy deliberately and inspect the active settings instead of assuming two extensions will combine.</p></details>
+      <p><code>Hybrid-Low-Refusal</code> also allows eligible Codex failures to fall back to local Qwen4 Cyber for main work.</p>
+      <aside><strong>This is not a network firewall.</strong> Fixed agent models can bypass role assignments. Check agent overrides, web search, shell commands and MCP servers before processing sensitive data. Use <code>--offline</code> for a single-provider Local session, not a cross-provider duo.</aside>
       <aside><strong>Check before a large job:</strong> confirm the required servers appear under <strong>Loaded</strong> in RoadWarrior, send a short prompt in OMP, and use <code>/advisor status</code> if review is enabled. Selecting a model and starting its server are separate steps.</aside>
     </section>
   </main>

@@ -139,7 +139,7 @@
         <summary>Current concurrency defaults</summary>
         <p>Adjustable request and queue caps are <b>10</b> on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch limits and memory guards still apply. Native DS4 has no adjustable parallel setting. Paddock uses batch width 10 and an in-flight limit of 10.</p>
         <p><b>Glimmer uses five slots:</b> 750,000 input tokens plus 8,192 output tokens, or 758,192 total per request. Its native allocation limit rules out ten 1M slots. In llama.cpp, <code>--kv-unified</code> shares one KV pool across slots; ten full windows are not guaranteed to fit.</p>
-        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> The profile guide provides 31 downloadable examples. The installer still includes only four presets; <code>--presets all</code> does not install the expanded collection.</p>
+        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> Compare 31 downloadable presets. The installer includes four and the <a href="omp-profiles.html#advisor">routing extension</a> that blocks automatic model fallback for Local and Avanza. The JSON alone does not block inherited cloud retries.</p>
       </details>
     </section>
 
@@ -298,7 +298,10 @@ python3 roadwarrior.py plan</code></div>
 python3 roadwarrior.py monitor open</code></div>
           <p>Choose 1 for guided setup. Review the download before installing. Select a ready model and click <b>Load</b>. In Oh My Pi, use <code>/model</code> to select it. Installation and preparing a model pair leave your OMP selection unchanged.</p>
           <p><a class="under" href="omp-profiles.html">OMP profiles: preset roles and model pairs →</a> Choose how main work, planning, smaller tasks and review use local or cloud models.</p>
-          <p>Refresh the browser after configuration updates. The dashboard checks modelctl and variant changes each sample and installer changes every 60 seconds; these changes need no dashboard restart. An OMP session opened before extension installation may need one reopening.</p>
+          <h3>Check for updates</h3>
+          <div class="cmd"><code>python3 roadwarrior.py check-update</code></div>
+          <p>GitHub checks notify only. Run <code>python3 roadwarrior.py self-update</code> to install a newer release, or <code>python3 roadwarrior.py upgrade</code> to refresh managed files from a script you downloaded. Neither restarts running services.</p>
+          <p>If the dashboard reports older code, finish media jobs, then run <code>monitor stop</code> and <code>monitor open</code> after <code>python3 roadwarrior.py</code>. Refreshing the browser reloads settings, not the monitor process. Reopen OMP after installing an extension.</p>
           <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior#command-reference">Command reference ↗</a>
         </div>
       </div>

@@ -22,9 +22,6 @@
     'openai-codex/gpt-6.2-astra': 'Astra 6.2',
     'openai-codex/gpt-6-luna': 'Luna 6',
     'google-vertex/gemini-4-neon': 'Neon',
-    'google-vertex/gemini-4-carbon': 'Carbon',
-    'google-vertex/gemini-4-hydrogen': 'Hydrogen',
-    'google-vertex/gemini-3.5-flash-lite': 'Flash Lite 3.5',
     'apple/on-device': 'Apple AFM',
     'web/parallel': 'Parallel web'
   };

@@ -133,7 +133,7 @@ python3 roadwarrior.py wire --models qwen36 --agents omp
 
 ### OMP presets
 
-Use the [profile matrix](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) to assign models to chat, planning, tools and review. The [profiles folder](docs/omp-profiles/) contains 31 downloadable presets, setup instructions and the optional advisor extension.
+Use the [profile matrix](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) to assign models to chat, planning, tools and review. The [profiles folder](docs/omp-profiles/) contains 31 downloadable presets, setup instructions and the routing safety extension. Local and Avanza presets need that extension to block inherited model fallbacks; role maps alone do not enforce it.
 
 ```sh
 python3 roadwarrior.py omp-presets --presets all
@@ -154,13 +154,20 @@ A configured context window is not a tested maximum. Publisher scores may use di
 
 ## Maintenance
 
-Download the updated script, then refresh the installed controller:
+RoadWarrior checks this GitHub repository for updates when you open the dashboard or wizard and during interactive service commands. It caches the notice for a day in an existing library. **It never installs an online update without `self-update`.**
 
 ```sh
-python3 roadwarrior.py install --components core
+python3 roadwarrior.py check-update     # Check GitHub and inspect installed files
+python3 roadwarrior.py self-update      # Verify and install the newer script
+python3 roadwarrior.py upgrade --dry-run  # Preview a local refresh
+python3 roadwarrior.py upgrade          # Use this script, no network download
 ```
 
-Refresh the browser after installation or configuration changes. Rewire affected clients if their settings changed; reopen OMP after adding an extension.
+`--check-update` and `--self-update` also work as standalone flags. Use `--no-update-check` before a command or set `ROADWARRIOR_NO_UPDATE_CHECK=1` to skip automatic checks.
+
+A newer script refreshes managed files when you open the dashboard or wizard or start a model. It backs up replaced files, preserves local edits and leaves weights, personal settings and running jobs alone. Use `--no-auto-upgrade` before a command to skip that refresh. For a runtime or weight change, review `repair` separately.
+
+**Running code stays in memory.** If the dashboard warns about an older monitor, wait for the media queue to drain, then run `python3 roadwarrior.py monitor stop` followed by `python3 roadwarrior.py monitor open`. A browser refresh alone cannot reload the monitor. Restart affected model services only when idle. Reopen OMP after changing extensions.
 
 | Task | Command after `python3 roadwarrior.py` |
 |---|---|

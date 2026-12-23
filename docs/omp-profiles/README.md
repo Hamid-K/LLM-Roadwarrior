@@ -3,7 +3,9 @@
 31 presets for Oh My Pi. [Open the interactive matrix and guide](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html).
 
 - [presets.json](presets.json): model roles and reasoning defaults. No credentials, endpoints or tool permissions.
-- [advisor-presets.ts](advisor-presets.ts): optional advisor fallback extension. Review before installing.
+- [preset-routing.ts](preset-routing.ts): blocks automatic fallback for Local and Avanza presets; enables backups only for explicit hybrid presets. Review before installing.
+
+**Local names are not a privacy boundary by themselves.** Install the routing extension before using these presets with sensitive data. The JSON alone does not override global retry settings.
 
 ## Full profile matrix
 
@@ -17,7 +19,7 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 | `Generic-OpenAI` | high | Astra 6.3 · high | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Luna 6 · high | Inherit | Inherit | Astra 6.3 · high | Luna 6 · unsuffixed | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Inherit |
 | `Hybrid` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Astra 6.2 · high | Astra 6.3 · xhigh | Qwen4 Cyber · high | Inherit | Inherit | Qwen4 Cyber · high | Luna 6 · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Inherit |
 | `Hybrid-Low-Refusal` | high | Astra 6.3 · high | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Luna 6 · high | Inherit | Inherit | Astra 6.3 · high | Luna 6 · unsuffixed | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Qwen4 Cyber · high |
-| `Avanza` | medium | Neon · medium | Neon · high | Neon · high | Carbon · high | Astra 6.3 · high | Astra 6.3 · high | Hydrogen · low | Hydrogen · high | Flash Lite 3.5 · unsuffixed | Flash Lite 3.5 · low | Flash Lite 3.5 · low | Flash Lite 3.5 · low | Flash Lite 3.5 · low | Flash Lite 3.5 · low | Flash Lite 3.5 · low | Astra 6.3 · high | Neon · high | Inherit | Inherit |
+| `Avanza` | medium | Neon · medium | Neon · high | Neon · high | Neon · high | Neon · high | Neon · high | Neon · high | Neon · high | Neon · unsuffixed | Neon · low | Neon · low | Neon · low | Neon · low | Neon · low | Neon · low | Neon · low | Neon · high | Inherit | Inherit |
 | `Glimmer-Local` | high | Glimmer · high | Glimmer · xhigh | Glimmer · xhigh | Glimmer · xhigh | Glimmer · high | Glimmer · high | Glimmer · low | Glimmer · high | Glimmer · unsuffixed | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · xhigh | Inherit | Inherit |
 | `Glimmer-Astra` | high | Glimmer · high | Glimmer · xhigh | Glimmer · xhigh | Astra 6.3 · xhigh | Glimmer · high | Glimmer · high | Glimmer · low | Glimmer · high | Glimmer · unsuffixed | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · xhigh | Inherit | Inherit |
 | `Glimmer-Blue` | high | Glimmer · high | Glimmer · xhigh | Glimmer · xhigh | Astra 6.3 · high | Glimmer · high | Glimmer · high | Glimmer · low | Glimmer · high | Glimmer · unsuffixed | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · low | Glimmer · xhigh | Inherit | Inherit |
@@ -50,7 +52,7 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 | `default` | Main assistant: chat, file edits and tools. |
 | `plan` | Planning mode: work out an approach before implementation. |
 | `slow` | Harder reasoning tasks explicitly routed to this role. |
-| `task` | Default model for delegated subagents; agent overrides take precedence. |
+| `task` | Default model for delegated coding, analysis or execution—not coding-only. Agent overrides take precedence. |
 | `smol` | Quick helper work and lightweight background tasks. |
 | `tiny` | Small jobs such as titles and optional tool-step captions. |
 | `memory` | Summarizes information for memory features; some backends use default or smol instead. |
@@ -83,21 +85,36 @@ Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neith
 
 `/modelpreset switch NAME` switches the current session and normal global startup preset, not other running sessions. Loading models in RoadWarrior does not select an OMP preset.
 
-RoadWarrior rc.21’s `omp-presets --presets all` installs only **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local. The downloaded `Qwen4-Cyber-Local` also assigns the five custom coding and review roles.
+RoadWarrior rc.22’s `omp-presets --presets all` installs the routing extension and **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
 
 ### Local pairs
 
 `-Duo-local` uses Apple’s on-device model for small jobs; it starts on demand and has an 8,192-token window. `-Inkling-Duo-local` uses a separate Inkling MTP server with a 32,768-token window. Both models must fit in available memory. Do not use `--offline` for these pairs or cloud-advisor presets: it restricts helpers to the main provider, but is not a network firewall.
 
-### Advisor fallback
+### Routing safety and optional cloud backups
 
-The optional extension tries Astra 6.3, then `gpt-6-astra:xhigh`, then the preset’s local model on eligible request failures. It recognizes the published Astra, Blue and Hybrid names and their expected role assignments. Blue is a preset name: its primary advisor is Astra 6.3 at high effort, not a different model.
+Install `preset-routing.ts` in `~/.omp/agent/extensions/`, or your active OMP profile’s extensions directory. It replaces `advisor-presets.ts` and `hybrid-low-refusal.ts`; back up and remove those older extensions rather than running both policies. Reopen OMP once to load it.
 
-Save the reviewed extension as `~/.omp/agent/extensions/advisor-presets.ts` and reopen OMP once. Do not overwrite another extension or combine retry policies blindly. Enable review explicitly with `/advisor on`; check `/advisor status`. Cloud review sends conversation and tool activity to the provider.
+- **Any name ending in `-Local` (case-insensitive), including duos:** disables model fallback and context promotion. It removes chat retry chains and explicitly empties the fallback lists for judging, search, images, speech and dictation. Omitting these lists can enable OMP’s built-in backups. A model failure must not send the request to a cloud backup.
+- **Avanza:** the same no-fallback policy. Every assigned role uses Neon.
+- **Explicit Astra, Blue and Hybrid presets:** eligible cloud-advisor failures can try `gpt-6-astra:xhigh`, then the local main. Hybrid-Low-Refusal also permits cloud-to-local fallback for main work. Blue’s primary advisor is Astra 6.3 at high effort.
+
+Keep the global default conservative:
+
+```yaml
+retry:
+  modelFallback: false
+  fallbackChains:
+    judge: []
+```
+
+The extension enables fallback only while an explicit hybrid policy is selected. In a running session, check `retry.modelFallback`, `retry.fallbackChains` and `contextPromotion.enabled`; a separate CLI process cannot show another session’s runtime overrides. Enable advisor review separately with `/advisor on`.
+
+This controls automatic model switching, not network access. Explicit agent model pins can bypass role maps. Shell commands, MCP servers, web search and URL fetching can send data off the Mac. Audit those separately before processing PII. For a single-provider Local session, `--offline` also restricts auxiliary model calls to that provider; it prevents cross-provider local duos from working.
 
 ## Avanza: trading assistance
 
-Gemini-led research, paper trading and human-reviewed workflows. Low refusal is a selection goal, not a tested guarantee. Astra remains assigned to coding and delegated tasks; keep those tasks out of live order submission. Requires Google Vertex and Codex accounts. The preset does not connect to a broker, authorize trades or enforce limits.
+Neon handles every assigned role: trading analysis, delegated tasks, execution, review, coding, images and helpers. Main chat uses medium effort; analysis, tasks and execution use high. Requires Google Vertex, not Codex. The preset does not connect to a broker, authorize trades or enforce limits. Install the routing extension above to disable automatic model fallback; explicit agent model pins still need review.
 
 **Not for unattended live orders.** [OpenAI restricts high-stakes financial actions without human review](https://openai.com/policies/usage-policies/). [Anthropic requires qualified human review of high-risk financial recommendations](https://www.anthropic.com/legal/aup). Do not use either as an unattended trading executor. These rules do not prohibit all trading research or coding.
 
