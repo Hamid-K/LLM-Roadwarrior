@@ -50,7 +50,7 @@ The dashboard runs at [127.0.0.1:18799](http://127.0.0.1:18799/). Setup installs
 
 - Select **Ready**, choose a model, then **Load**.
 - **Low RAM** is a warning. You can still load or switch models. macOS may swap, and the runtime can refuse an allocation. Your selected RAM profile still applies.
-- Use **★ Starred** for one recommended recipe per family. A star does not mean the model is installed or fits in currently available RAM.
+- Use **★ Starred** for recommended recipes. Qwen4 Cyber offers **MLX · Long** for long chats and **oMLX · Parallel** for concurrent edits. A star does not mean the model is installed or fits in currently available RAM.
 - Select another model to inspect it without unloading the current one. **Switch** stops the current model before loading the replacement.
 - Use **Unload** to free memory. Closing the browser leaves inference running; `monitor stop` stops only the dashboard.
 
@@ -135,13 +135,20 @@ python3 roadwarrior.py wire --models qwen36 --agents omp
 
 ### OMP presets
 
-Use the [profile matrix](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) to assign models to chat, planning, tools and review. The [profiles folder](docs/omp-profiles/) contains 31 downloadable presets, setup instructions and the routing safety extension. Local and Avanza presets need that extension to block inherited model fallbacks; role maps alone do not enforce it.
+Use the [profile matrix](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html) to assign models to chat, planning, tools and review. The [profiles folder](docs/omp-profiles/) contains 32 downloadable presets, setup instructions and the routing safety extension. Local and Avanza presets need that extension to block inherited model fallbacks; role maps alone do not enforce it.
 
 ```sh
 python3 roadwarrior.py omp-presets --presets all
 ```
 
-This installs only the **four bundled presets**, not the downloadable collection, and does not select one. Loading a model pair in the dashboard does not select an OMP preset either. Cloud roles send work to their provider; `--offline` is not a network firewall.
+This adds four starter presets plus Cyber Parallel when available, not the downloadable collection. It does not select a preset. Cloud roles send work to their provider; `--offline` is not a network firewall.
+
+[Compare Cyber engines](https://hamid-k.github.io/LLM-Roadwarrior/#cyber) or [set up both](recipes/README.md#qwen4-on-mlx). They share the checkpoint, not a live cache. When idle, switch the server first, then launch the matching OMP preset.
+
+| OMP picker | RoadWarrior command | OMP command |
+|---|---|---|
+| ★ Qwen4 Cyber · MLX · Long | `python3 roadwarrior.py switch qwen4-cyber` | `omp --preset Qwen4-Cyber-Local --offline` |
+| ★ Qwen4 Cyber · oMLX · Parallel | `python3 roadwarrior.py switch qwen4-cyber-omlx` | `omp --preset Qwen4-Cyber-oMLX-Parallel-Local --offline` |
 
 ## Models and benchmarks
 

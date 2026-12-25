@@ -22,6 +22,28 @@
       },
       "defaultThinkingLevel": "high"
     },
+    "Qwen4-Cyber-oMLX-Parallel-Local": {
+      "modelRoles": {
+        "default": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "smol": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "slow": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
+        "vision": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "plan": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
+        "commit": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "tiny": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:off",
+        "memory": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:off",
+        "task": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "advisor": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh",
+        "widget": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "judge": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp",
+        "developer": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",
+        "executor": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_scout": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_sonic": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:low",
+        "rw_review": "roadwarrior_qwen4_cyber_omlx/Qwen4-35B-A3B-Cyber-oQ4e-mtp:xhigh"
+      },
+      "defaultThinkingLevel": "high"
+    },
     "Qwen4-Cyber-Astra": {
       "modelRoles": {
         "default": "roadwarrior_qwen4_cyber/Qwen4-35B-A3B-Cyber-oQ4e-mtp:high",

@@ -151,9 +151,32 @@ summary::-webkit-details-marker { display: none }
 .below p { font-size: .85rem; color: var(--quiet) }
 aside { margin-top: 2.7rem; padding: .2rem 1.2rem; border-left: 3px solid var(--accent); max-width: 75ch }
 .chart-jump { display: flex; flex-wrap: wrap; gap: .8rem 2rem; margin-top: 1.7rem }
+#cyber { margin: 2rem 0 3rem; padding: clamp(1rem, 3vw, 2.4rem); background: var(--panel); border-top: 2px solid var(--ink) }
+#cyber h3 { font-size: clamp(1.7rem, 4vw, 3rem); line-height: 1.08; letter-spacing: -.05em; margin: .4rem 0 }
+#cyber p { max-width: 82ch }
+.cyber-routes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 2rem; margin-block: 1.5rem }
+.cyber-routes article { display: flex; flex-direction: column; min-width: 0; border-top: var(--line); padding-top: 1rem }
+.cyber-routes h4 { font-size: 1.3rem; margin: 0; letter-spacing: -.04em }
+.cyber-routes p { margin: .3rem 0 1rem; font-size: .93rem }
+.cyber-routes .mono { font-size: .75rem; margin-bottom: .4rem; color: var(--quiet) }
+#cyber .cmd { margin: auto 0 0; color: #edf4eb; font-size: .78rem; min-height: 6rem }
+#cyber .copy { color: #a5e5bb }
+#cyber table { width: 100%; min-width: 0; margin: 1.5rem 0 .7rem; font-size: .93rem; font-variant-numeric: tabular-nums }
+#cyber th, #cyber td { position: static; white-space: normal; background: none; padding: .65rem .4rem; text-align: right }
+#cyber th:first-child { text-align: left; padding-left: 0 }
+#cyber summary { font-weight: 600; text-decoration: underline; text-underline-offset: .25em }
+@media (max-width: 800px) {
+  .cyber-routes { grid-template-columns: 1fr }
+  #cyber table { font-size: .81rem; table-layout: fixed }
+  #cyber th:first-child { width: 42% }
+  #cyber th, #cyber td { padding-inline: .2rem; overflow-wrap: anywhere }
+}
 .sample-scope { margin-top: 2rem; color: var(--quiet); font-size: .9rem }
 .sample-scope p { max-width: 70ch }
 .sample-scope label { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; font-size: .86rem; font-weight: 500; color: var(--ink) }
+.chart-controls { display: flex; flex-wrap: wrap; align-items: end; gap: .8rem 1.4rem; margin-block: 1rem }
+.chart-controls label { display: grid; align-items: start; gap: .4rem; font-size: .82rem }
+.chart-controls input { min-width: min(22rem, 75vw) }
 #test-window { margin: 0 }
 .chart-pair, #context, .signals, .clips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 5vw }
 .chart-pair, #context { margin: 3rem 0; padding-top: 2.4rem; border-top: var(--line) }
@@ -165,15 +188,17 @@ aside { margin-top: 2.7rem; padding: .2rem 1.2rem; border-left: 3px solid var(--
 .speed .mono { display: flex; justify-content: space-between; gap: 1rem; border-bottom: var(--line); padding-bottom: .7rem; margin-bottom: .65rem }
 .chart-pair .speed > p:not(.mono) { min-height: 4.7em }
 .muted, .notes, .steps p, .missing { font-size: .87rem; color: var(--quiet) }
-.speed li { display: grid; align-items: center; grid-template-columns: 12.35em 1fr 5.2em; gap: .8em; min-height: 2.55rem; padding-block: .3rem; font-size: .89rem; font-weight: 550; letter-spacing: -.022em }
-#context li { grid-template-columns: 13em 1fr 6em; line-height: 1.25; padding-block: .4rem }
-#memory { --name-width: 12.35em; --number-width: 3.8rem; --column-gap: .7rem }
+.speed li { display: grid; align-items: center; grid-template-columns: minmax(12rem, 1.2fr) minmax(4rem, 1fr) 5.2em; gap: .8em; min-height: 2.55rem; padding-block: .3rem; font-size: .89rem; font-weight: 550; letter-spacing: -.022em }
+#context li { grid-template-columns: minmax(12rem, 1.2fr) minmax(4rem, 1fr) 6em; line-height: 1.25; padding-block: .4rem }
+#memory { --name-width: 1.2fr; --number-width: 3.8rem; --column-gap: .7rem }
 #memory li { grid-template-columns: minmax(0,var(--name-width)) 1fr repeat(2,var(--number-width)); column-gap: var(--column-gap) }
 #memory .mono { display: grid; grid-template-columns: 1fr repeat(2,var(--number-width)); gap: var(--column-gap) }
 #memory .mono span { text-align: right }
 #memory .process { color: var(--quiet) }
 .speed li b { font-size: .94em; font-weight: 500; text-align: right }
 .speed li small { display: block; font-size: .73rem; font-weight: 400; color: var(--quiet) }
+.speed li > span { overflow-wrap: anywhere }
+.speed li .engine { color: var(--ink); margin-block: .16rem }
 .speed i { height: 12px; background: linear-gradient(to right, var(--bar) var(--pct),var(--track) var(--pct)) }
 .chart-pair li:nth-child(1 of :not([hidden])), .speed .observed { --bar: var(--accent) }
 .speed .prefix { --bar: var(--cached) }
@@ -314,8 +339,16 @@ footer span a { text-decoration: underline }
   footer { font-size: .8rem; gap: .7rem 1.4rem }
   footer span { width: 100% }
 }
+@media (max-width: 600px) {
+  .chart-controls { display: grid; grid-template-columns: 1fr; align-items: stretch }
+  .chart-controls input { min-width: 0; width: 100% }
+  .speed li, #context li { grid-template-columns: minmax(0,1fr) auto; gap: .4rem .7rem; }
+  .speed li > i { grid-row: 2; grid-column: 1/-1; }
+  #memory li { grid-template-columns: minmax(0,1fr) repeat(2,3.8rem); }
+  #memory li > i { grid-row: 2; grid-column: 1/-1; }
+}
 @media (max-width: 450px) {
-  #memory li { grid-template-columns: 1fr repeat(2,var(--number-width)); row-gap: .3rem; padding-block: .5rem }
+  #memory li { grid-template-columns: minmax(0,1fr) repeat(2,var(--number-width)); row-gap: .3rem; padding-block: .5rem }
   #memory li i { grid-row: 2; grid-column: 1/-1; height: 7px }
   .theme { width: 36px; height: 44px }
   .theme svg { left: 2px }

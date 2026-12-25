@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>OMP Model Profiles — LLM RoadWarrior</title>
-  <meta name="description" content="Choose OMP model roles, local helpers and opt-in cloud advisors. A practical guide with 31 downloadable, role-only preset examples.">
+  <meta name="description" content="Choose OMP model roles, local helpers and opt-in cloud advisors. Compare 32 downloadable presets, including Qwen4 Cyber Long and Parallel.">
   <meta name="color-scheme" content="light dark">
   <meta name="theme-color" content="#f7f5eb">
   <link rel="icon" href="mark.svg" type="image/svg+xml">
@@ -29,8 +29,8 @@
     <section class="profiles-hero" aria-labelledby="page-title">
       <p class="folio">OMP / All profiles, all roles</p>
       <h1 id="page-title">OMP profiles &amp; roles<span>.</span></h1>
-      <p class="intro">Choose which models Oh My Pi (OMP) uses for chat, planning, background tasks and review. Compare all 31 presets below, then download the ones you want.</p>
-      <div class="actions"><a class="primary" href="omp-profiles/presets.json" download>Download 31 presets <span>↓</span></a><a class="under" href="#setup">Review &amp; merge safely</a></div>
+      <p class="intro">Choose which models Oh My Pi (OMP) uses for chat, planning, background tasks and review. Compare all 32 presets or <a class="under" href="#cyber-setup">set up both Qwen4 Cyber engines</a>.</p>
+      <div class="actions"><a class="primary" href="omp-profiles/presets.json" download>Download 32 presets <span>↓</span></a><a class="under" href="#setup">Review &amp; merge safely</a></div>
     </section>
 
     <section id="matrix" class="profiles-matrix" aria-labelledby="matrix-title">
@@ -46,7 +46,7 @@
       <p id="matrix-legend">Cells show the resolved model and effort; hover for the exact selector. <b>Inherit</b> leaves that role unchanged. <b>Unsuffixed</b> means the selector specifies no effort. ↳ shows a role alias.</p>
       <aside><strong>Using private data?</strong> The matrix shows primary models, not retries. Install the <a href="#advisor">routing extension</a> and check the active policy before using a Local preset. A global cloud fallback can otherwise receive your request if a local model fails.</aside>
       <noscript><p>The interactive matrix needs JavaScript. <a href="omp-profiles/presets.json">Read all profile and role assignments in the JSON catalog</a>; the guide below remains available.</p></noscript>
-      <aside><strong>These are the 31 downloadable examples, not the four installer defaults.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs the four <a href="#bundled">bundled choices</a>. Downloading changes nothing. The JSON contains role maps and reasoning defaults, not credentials, endpoints, permissions or project settings.</aside>
+      <aside><strong>These are 32 downloadable examples.</strong> <code>python3 roadwarrior.py omp-presets --presets all</code> installs only the <a href="#bundled">bundled choices</a>. Downloading changes nothing. The JSON contains role maps and reasoning defaults, not credentials, endpoints, permissions or project settings.</aside>
     </section>
 
     <section id="roles" class="profiles-section" aria-labelledby="roles-title">
@@ -83,7 +83,7 @@
     </section>
 
     <section id="families" class="profiles-section" aria-labelledby="families-title">
-      <p class="folio">02 / Seven main families · 21 presets</p>
+      <p class="folio">02 / Seven main families · 22 presets</p>
       <h2 id="families-title">Choose a main, then an advisor</h2>
       <div class="profiles-grid profiles-variants">
         <article><h3>Local</h3><p>Use one local model for the main assistant, helpers and reviewer. Small jobs request low effort where the route supports it.</p></article>
@@ -94,7 +94,7 @@
       <p>Each family has all three variants. Install its RoadWarrior model, connect it to OMP, then start it—for example, <code>python3 roadwarrior.py start muse-glimmer</code>.</p>
       <p>Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neither label guarantees fewer refusals or better answers. Both are included among the field guide’s starred main models.</p>
       <div class="profiles-grid profiles-families">
-        <article><p class="mono">Main high / planning xhigh</p><h3>Qwen4 Cyber</h3><p>RoadWarrior route: <code>qwen4-cyber</code>; full refusal-reduced weights on MLX-Serve.</p><ul class="preset-names"><li><code>Qwen4-Cyber-Local</code></li><li><code>Qwen4-Cyber-Astra</code></li><li><code>Qwen4-Cyber-Blue</code></li></ul></article>
+        <article><p class="mono">Main high / planning xhigh</p><h3>Qwen4 Cyber</h3><p>Long runs on MLX-Serve. Parallel uses oMLX with the same weights. <a href="#cyber-setup">Switch engines and roles</a>.</p><ul class="preset-names"><li><code>Qwen4-Cyber-Local</code></li><li><code>Qwen4-Cyber-oMLX-Parallel-Local</code></li><li><code>Qwen4-Cyber-Astra</code></li><li><code>Qwen4-Cyber-Blue</code></li></ul></article>
         <article><p class="mono">Always-on reasoning / effort unspecified</p><h3>Cyber-Frost 3.8</h3><p>RoadWarrior route: <code>cyber-frost</code>; cyber-focused weights with SSD-backed embeddings. Its local selectors leave effort unspecified.</p><ul class="preset-names"><li><code>Cyber-Frost-Local</code></li><li><code>Cyber-Frost-Astra</code></li><li><code>Cyber-Frost-Blue</code></li></ul></article>
         <article><p class="mono">Main high / planning xhigh</p><h3>Glimmer 1.5</h3><p>RoadWarrior route: <code>muse-glimmer</code>.</p><ul class="preset-names"><li><code>Glimmer-Local</code></li><li><code>Glimmer-Astra</code></li><li><code>Glimmer-Blue</code></li></ul></article>
         <article><p class="mono">Main high / planning xhigh</p><h3>Qwen4 stock</h3><p>RoadWarrior route: <code>qwen4-omlx</code>, stock MLX-Serve. This is not the Qwen4 Cyber bundled route.</p><ul class="preset-names"><li><code>Qwen4-Local</code></li><li><code>Qwen4-Astra</code></li><li><code>Qwen4-Blue</code></li></ul></article>
@@ -121,11 +121,24 @@
       <p class="folio">04 / Trading &amp; installer defaults</p>
       <h2 id="other-title">Trading &amp; starter presets</h2>
       <article class="profiles-feature"><h3><code>Avanza</code> · Trading assistance</h3><p>Neon handles every assigned role: trading analysis, delegated tasks, execution, review, coding, images and helpers. Main chat uses medium effort; analysis, tasks and execution use high. Requires Google Vertex, not Codex. The preset does not connect to a broker, authorize trades or enforce limits.</p><p>The routing extension disables automatic model fallback for Avanza. Review explicit agent model pins separately; they can override a role.</p><p><strong>Not for unattended live orders.</strong> <a href="https://openai.com/policies/usage-policies/">OpenAI restricts high-stakes financial actions without human review</a>. <a href="https://www.anthropic.com/legal/aup">Anthropic requires qualified human review of high-risk financial recommendations</a>. Do not treat either provider as an unattended trading executor. These rules do not prohibit all trading research or coding.</p><p><strong>Watch for soft refusals:</strong> a successful API response may contain a disclaimer or advice instead of the requested action. Missing action data is a failure, not a completed trade. Require human approval and a broker acknowledgement; do not automatically reroute a policy refusal to another model.</p></article>
-      <h3 id="bundled">Four presets included with the installer</h3>
-      <p>This command installs four starter presets and the routing extension without switching your active model. It updates the old built-in Qwen4 Cyber Local roles but preserves customized presets. For other presets, <a href="#setup">merge the JSON download</a>.</p>
+      <h3 id="cyber-setup">Qwen4 Cyber: one checkpoint, two local presets</h3>
+      <p>On a 128 GiB or larger Mac, use <strong>★ MLX · Long</strong> for long chats or <strong>★ oMLX · Parallel</strong> for concurrent work. <a href="index.html#cyber">Compare the measurements</a>. Both use 17 local roles and the same model ID, so select by preset, not by the bare ID.</p>
+      <p>With Cyber on MLX-Serve and oMLX 0.8.9 installed, run the following once. For a fresh install, follow the <a href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#qwen4-on-mlx">two-engine recipe</a> first.</p>
+      <pre><code>python3 roadwarrior.py wire --models qwen4-cyber --agents omp --yes
+python3 roadwarrior.py omp-presets --presets Qwen4-Cyber-Local,Qwen4-Cyber-oMLX-Parallel-Local</code></pre>
+      <p>When idle, switch to one service and start its matching OMP session. This unloads the previous model but leaves the startup preset unchanged.</p>
+      <div class="profiles-grid">
+        <article><h3>MLX · Long</h3><pre><code>python3 roadwarrior.py switch qwen4-cyber
+omp --preset Qwen4-Cyber-Local --offline</code></pre></article>
+        <article><h3>oMLX · Parallel</h3><pre><code>python3 roadwarrior.py switch qwen4-cyber-omlx
+omp --preset Qwen4-Cyber-oMLX-Parallel-Local --offline</code></pre></article>
+      </div>
+      <h3 id="bundled">Presets included with the installer</h3>
+      <p>This command installs four starters plus Cyber Parallel when the companion is available, and the routing extension. It preserves customized presets and does not change the active model. For other presets, <a href="#setup">merge the JSON download</a>.</p>
       <pre><code>python3 roadwarrior.py omp-presets --presets all</code></pre>
       <div class="profiles-grid">
         <article><h3><code>Qwen4-Cyber-Local</code></h3><p>Run chat, planning, image understanding, delegated work and review on local Qwen4 Cyber. Small helper jobs use low or off reasoning.</p></article>
+        <article><h3><code>Qwen4-Cyber-oMLX-Parallel-Local</code></h3><p>Use the same role assignments and effort levels on the oMLX companion. Skipped by <code>--presets all</code> if unavailable.</p></article>
         <article><h3><code>Generic-OpenAI</code></h3><p>Use cloud Astra for main work and review, with Luna for lighter tasks and judgments. Sign in to Codex first.</p></article>
         <article><h3><code>Hybrid</code></h3><p>Keep chat, planning and images on Qwen4 Cyber; send slow work and judging to cloud models. <strong>Advisor difference:</strong> the installer keeps review local, while the JSON download assigns Astra 6.3 at xhigh. Choose the version that matches your privacy requirements.</p></article>
         <article><h3><code>Hybrid-Low-Refusal</code></h3><p>Start with cloud Astra and Luna. The installer also adds an extension that can retry eligible failed requests on a running Qwen4 Cyber server. The JSON file alone does not install this fallback behavior.</p></article>

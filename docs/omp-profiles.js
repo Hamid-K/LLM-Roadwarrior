@@ -28,7 +28,8 @@
   const localNames = {
     roadwarrior_muse_glimmer: 'Glimmer',
     roadwarrior_qwen4_omlx: 'Qwen4 stock',
-    roadwarrior_qwen4_cyber: 'Qwen4 Cyber',
+    roadwarrior_qwen4_cyber: 'Cyber · MLX · Long',
+    roadwarrior_qwen4_cyber_omlx: 'Cyber · oMLX · Parallel',
     roadwarrior_cyber_frost: 'Cyber-Frost',
     roadwarrior_mistral5_nano: 'Mistral5 Nano',
     roadwarrior_mistral5_flash: 'Mistral5 Flash',

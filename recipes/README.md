@@ -32,9 +32,11 @@ python3 roadwarrior.py monitor open
 
 **Prefill** reads input. **Decode** writes output. **MTP** drafts several tokens for the main model to check. A **prefix cache** saves work when the beginning of a prompt repeats. The **KV cache** holds attention state. Neither cache increases the context limit.
 
-**Concurrency:** adjustable caps are 10 across supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles, subject to native batch and memory limits. Native DS4 has no adjustable parallel setting. Glimmer uses five slots at 758,192 total tokens per request. llama.cpp's `--kv-unified` shares one KV pool, not ten guaranteed full windows. Paddock uses batch width 10 and an in-flight cap of 10. Variant names containing `serial` remain identifiers; for example, FP4's serial mode disables MTP, not the current request cap.
+**Concurrency:** adjustable caps are 10 across supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles, subject to native batch and memory limits. Native DS4 has no adjustable parallel setting. Glimmer uses five slots on Muse Inference or four on oMLX. Dory uses one. llama.cpp's `--kv-unified` shares one KV pool, not ten guaranteed full windows. Paddock uses batch width 10 and an in-flight cap of 10. Variant names containing `serial` remain identifiers; for example, FP4's serial mode disables MTP, not the current request cap.
 
-For main, planning, smaller-task and review roles, see the [OMP profiles and model pairs](../docs/omp-profiles.html). Its 31 downloadable examples are separate from the installer's four presets; `--presets all` installs only those four. Preparing a pair does not select it in OMP.
+For main, planning, smaller-task and review roles, see [OMP profiles and model pairs](../docs/omp-profiles.html). Its 32 downloadable examples are separate from the installer's four starters and optional Cyber Parallel preset. Preparing a pair does not select it in OMP.
+
+**Optional Sushi 1.11.2 builds:** `deepseek1214-sushi=stq175-dspark-72-1112`, `mistral5-nano=mxfp4-mtp-1112` and `mistral5-flash=stq24-mtp-1112` reuse the stock checkpoints below. They passed short-code, tool replay and image controls. Keep the original builds for tested long-input results. Pairing and long retrieval are not qualified on 1.11.2.
 
 ## DeepSeek 1214
 
@@ -177,18 +179,63 @@ python3 roadwarrior.py plan --components omp,selfforge --variants selfforge=q4km
 
 </details>
 
+## Glimmer on oMLX
+
+`muse-glimmer-omlx=mlx4-dflash2-089` · 18438 · 48 GiB minimum · 23.36 GiB for [MLX 4-bit weights](https://huggingface.co/mlx-community/Muse-Glimmer-1.5-30B-MLX-4bit/tree/1ede117ae1ba2dc0b9fa8bc840bf5bd809d6b607) and [DFlash2 assistant](https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B-assistant/tree/f8417c127ef82fd30337acd210ea2a89c9f9f65c). Four slots, no prefix cache, 758,192 total tokens including 8,192 for output. One 750,000-token input returned all seven records in 38m 15s on the 128 GiB M5 Max. At 32K, four-stream code throughput improved 23.8% in paired runs against the INT4 export, but the native route finished OMP repairs faster. This changes both weights and engine.
+
+```sh
+python3 roadwarrior.py plan --components omp,muse-glimmer-omlx --variants muse-glimmer-omlx=mlx4-dflash2-089
+```
+
+## NVIDIA Dory 2.0
+
+`dory` · 18437 · 16 GiB minimum · [4B BF16 GGUF](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory2.0-4B-GGUF/tree/a08b6fd522cfca5b2a5d63cb075073da944125c9) · 7.68 GiB. One text-only request, 16,384 tokens including 4,096 reserved for output. The installer builds the pinned llama.cpp fork. Choose `loops-1`, `loops-2` (default), `loops-3` or `loops-4` when installing, not as a request effort. Two loops passed OMP Read, a saved repair and retrieval at 8,138 input tokens.
+
+```sh
+python3 roadwarrior.py plan --components omp,dory --variants dory=loops-2
+```
+
 ## Qwen4 on MLX
 
-**Choose by checkpoint first.** Cyber is a complete, separately downloaded model. The two stock options share seven shards and port 18427. Switching between them changes the engine, not the weights.
+**Choose by checkpoint first.** Cyber is a complete, separately downloaded model. Stock options share seven shards and port 18427. The two Cyber engines share a different 32.82 GiB checkpoint. Keep the full refusal-reduced model on loopback. Both oMLX routes execute pinned per-model tokenizer code.
+
+### Set up both Cyber engines
+
+On a 128 GiB or larger Mac, stop inference first. On a fresh installation, prepare oMLX 0.8.9, then leave MLX-Serve selected as the primary. The second install reuses the verified weights; it does not download the checkpoint again. If both runtimes are already installed with MLX-Serve primary, skip the two install commands.
+
+```sh
+python3 roadwarrior.py install --components omp,qwen4-cyber --variants qwen4-cyber=oq4e-mtp-089
+python3 roadwarrior.py install --components omp,qwen4-cyber --variants qwen4-cyber=oq4e-mtp-mlxserve-26.12.4
+python3 roadwarrior.py wire --models qwen4-cyber --agents omp --yes
+python3 roadwarrior.py omp-presets --presets Qwen4-Cyber-Local,Qwen4-Cyber-oMLX-Parallel-Local
+```
+
+Use **Switch** in the dashboard or `python3 roadwarrior.py switch` with one service below. This stops the previous model before starting the new one. Launch `omp --preset NAME --offline` with the matching preset. Both share the wire ID `Qwen4-35B-A3B-Cyber-oQ4e-mtp`; select by preset or provider, not the bare model ID.
+
+| OMP name | Service · port | Provider | Preset |
+|---|---|---|---|
+| ★ Qwen4 Cyber · MLX · Long | `qwen4-cyber` · 18428 | `roadwarrior_qwen4_cyber` | `Qwen4-Cyber-Local` |
+| ★ Qwen4 Cyber · oMLX · Parallel | `qwen4-cyber-omlx` · 18439 | `roadwarrior_qwen4_cyber_omlx` | `Qwen4-Cyber-oMLX-Parallel-Local` |
+
+The companion is a service, not an install key. Selecting oMLX alone as primary instead uses 18428. Managed Codex and Claude selectors require the MLX-Serve primary. [Measured Cyber comparison](https://hamid-k.github.io/LLM-Roadwarrior/#cyber): parallel code favored oMLX with MTP on; single-report time and near-1M follow-ups favored MLX-Serve.
+
+### Checkpoints and variants
 
 | Model and variant | Files | OMP window / output | What changes |
 |---|---:|---:|---|
 | `qwen4-cyber=oq4e-mtp-mlxserve-26.12.4` | 32.82 GiB | 1,048,576 / 8,192 | **Low-refusal** · **Recommended for 128 GiB+**. Full Cyber oQ4e checkpoint on MLX-Serve 26.12.4. No runtime adapter. |
 | `qwen4-omlx=oq4e-mlxserve-26.12.4` | 32.80 GiB | 1,048,576 / 8,192 | **Stock** · Same MLX-Serve configuration, with the original oQ4e checkpoint. |
-| `qwen4-omlx=oq4e-mtp-085` | 32.80 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.5 with MLX 0.32.5. Shorter window, MTP on, cache off. Uses pinned per-model tokenizer and processor code. |
+| `qwen4-cyber=oq4e-mtp-089` | 32.82 GiB | 1,048,576 / 8,192 | **Low-refusal** · oMLX 0.8.9, native MTP and 28 GB of RAM-only prefix cache. |
+| `qwen4-omlx=oq4e-mtp-089` | 32.80 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.9, MTP on and cache off. First-install default for this key. |
+| `qwen4-omlx=oq4e-mtp-085` | 32.80 GiB | 32,768 / 8,192 | **Stock** · oMLX 0.8.5 rollback. |
 
 <details>
-<summary>Preview these 3 recipes · commands, checkpoint revisions and API IDs</summary>
+<summary>Preview the MLX recipes · commands, checkpoint revisions and API IDs</summary>
+
+```sh
+python3 roadwarrior.py plan --components omp,qwen4-cyber --variants qwen4-cyber=oq4e-mtp-089
+python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq4e-mtp-089
+```
 
 **qwen4-cyber** · `oq4e-mtp-mlxserve-26.12.4`  
 [allitojimenez/Qwen4-35B-A3B-Cyber-oQ4e-mtp @ aa3650d5](https://huggingface.co/allitojimenez/Qwen4-35B-A3B-Cyber-oQ4e-mtp/tree/aa3650d58ede34273b954e75d9383af736dcef74)  
@@ -220,7 +267,7 @@ python3 roadwarrior.py plan --components omp,qwen4-omlx --variants qwen4-omlx=oq
 |---|---|
 | 1,048,576 context · 8,192 output | Up to 1,040,384 input tokens including system messages, images and tools when reserving the full reply. |
 | Request limit 10 · native MTP | Raises queue and prefill admission limits. Native memory guards remain active; ten full 1M windows are not guaranteed. |
-| 4 hot prefixes · 28 GiB total | Shared RAM budget across prefixes, not 28 GiB per entry. No disk prefix cache. |
+| 4 hot prefixes · 28 GB total | Shared RAM budget across prefixes, not 28 GB per entry. No disk prefix cache. |
 | 84 GiB GPU ceiling | Includes weights, active KV and hot prefixes. The manager recommends another 8 GiB for macOS. Low free RAM triggers a warning, not a block. |
 | 1,200 s timeout | Allows long cold prefills. A near-full Cyber input took about 280 s before its first token. |
 
@@ -615,7 +662,8 @@ Ten slots share one KV pool, with 99 GPU layers requested, Jinja templates, low 
 |---|---:|---:|---|
 | `inkling-atomic=q4k` | 15.43 GiB | 32,768 / 8,192 | **Stock** · b12600. The AD-Q4_K base without an adapter. |
 | `inkling-atomic=q4k-lora` | 15.43 GiB | 32,768 / 8,192 | **Uncensored** · b12600. Adds the AtomicChat LoRA to the same base. The API alias changes to inkling-mini-adapter. |
-| `inkling-ggml=iq4nl` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b12600. Official IQ4_NL weights and projector. This is the first-install build. |
+| `inkling-ggml=iq4nl-13678` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b13678. First-install build. The same-weight short-code test gained 6% over b13171. |
+| `inkling-ggml=iq4nl` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b12600 rollback. Official IQ4_NL weights and projector. |
 | `inkling-ggml=iq4nl-13171` | 16.74 GiB | 32,768 / 8,192 | **Stock** · b13171. Newer Metal kernels with the same model ID, port, weights and projector. |
 
 <details>
@@ -826,9 +874,9 @@ Model and engine versions are pinned independently. These identifiers are useful
 | Engine | What the installer uses |
 |---|---|
 | MLX-Serve | arm64 release archives. 26.12.4 (`83e69b6f`), 26.11.3 (`90047978`), 26.10.3 (`046b6476`) and 26.10.1 (`02bee553`). Stock and Cyber Qwen4 share the 26.12.4 binary, not the model files. |
-| oMLX | Versioned Python environments. 0.7.2 uses MLX 0.32.4. Inkling 0.8.2–0.8.4 and stock Qwen4 0.8.5 use their own package manifests. |
+| oMLX | Versioned Python environments. 0.7.2 uses MLX 0.32.4. Qwen4 and Glimmer share 0.8.9 with separate model settings. Stock Qwen4 retains 0.8.5 as a rollback. |
 | MLX-LM | Inkling stock uses the PR 2086 build `0.32.2+inkling.0c4c991` with Transformers 5.24.0, not the oMLX stack. |
-| llama.cpp | SelfForge uses b13358, Qwen4 uses b13077 and Inkling uses b12600 or b13171. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
+| llama.cpp | SelfForge uses b13358, Qwen4 uses b13077 and Inkling uses b12600, b13171 or b13678. Dory builds the pinned `c7a2009` fork. DeepSeek Vision stock builds b10797 (`832fd6f1`) with CMake and the Apple toolchain. |
 | DS4 | Separate Metal builds: Flash 1214 `812770d8`, Flash 0731 `8db89fe0`, Vision `e5b19e28`, GLM `767e5176`. The earlier `ds41` uses ArgoDrive `4f7b1400` with a typed-example patch. Apex uses `4bd088c2` with a schema patch. |
 | Sushi | Both Mistral 5 Flash profiles use [1.11.1](https://github.com/beamivalice/sushi/releases/tag/v1.11.1). Nano uses [1.11.0](https://github.com/beamivalice/sushi/releases/tag/v1.11.0) (`850b8876`). DeepSeek 1214 uses 1.10.0 (`462ee6e1`). Qwen uses 1.4.1 (`078012e6`), GLM 1.7.0 (`cc9e5b3a`), DeepSeek 1017 R5 or upstream 1.7.3. R5's source recipe uses `ee2b28bd`, Zig 0.17.0, MLX 0.32.3, CMake and macOS/Apple SDK 26.2 or newer. A fresh build needs its own checks. |
 | Muse Inference | [0.1.0rc6](https://github.com/meta-models/muse-inference/releases/tag/v0.1.0rc6) (`1184f0fe`). The arm64 Metal worker and tokenizer run in an isolated Python 3.12.11 environment installed with `uv`. |

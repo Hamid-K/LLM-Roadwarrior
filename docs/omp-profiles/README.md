@@ -1,6 +1,6 @@
 # OMP model profiles
 
-31 presets for Oh My Pi. [Open the interactive matrix and guide](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html).
+32 presets for Oh My Pi. [Open the interactive matrix and guide](https://hamid-k.github.io/LLM-Roadwarrior/omp-profiles.html).
 
 - [presets.json](presets.json): model roles and reasoning defaults. No credentials, endpoints or tool permissions.
 - [preset-routing.ts](preset-routing.ts): blocks automatic fallback for Local and Avanza presets; enables backups only for explicit hybrid presets. Review before installing.
@@ -14,6 +14,7 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 | Preset | Base effort | `default` | `plan` | `slow` | `advisor` | `task` | `developer` | `executor` | `vision` | `judge` | `smol` | `tiny` | `memory` | `commit` | `widget` | `rw_scout` | `rw_sonic` | `rw_review` | `web` | `hybridLocal` |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | `Qwen4-Cyber-Local` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
+| `Qwen4-Cyber-oMLX-Parallel-Local` | high | Cyber oMLX · high | Cyber oMLX · xhigh | Cyber oMLX · xhigh | Cyber oMLX · xhigh | Cyber oMLX · high | Cyber oMLX · high | Cyber oMLX · low | Cyber oMLX · high | Cyber oMLX · unsuffixed | Cyber oMLX · low | Cyber oMLX · off | Cyber oMLX · off | Cyber oMLX · low | Cyber oMLX · low | Cyber oMLX · low | Cyber oMLX · low | Cyber oMLX · xhigh | Inherit | Inherit |
 | `Qwen4-Cyber-Astra` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Astra 6.3 · xhigh | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
 | `Qwen4-Cyber-Blue` | high | Qwen4 Cyber · high | Qwen4 Cyber · xhigh | Qwen4 Cyber · xhigh | Astra 6.3 · high | Qwen4 Cyber · high | Qwen4 Cyber · high | Qwen4 Cyber · low | Qwen4 Cyber · high | Qwen4 Cyber · unsuffixed | Qwen4 Cyber · low | Qwen4 Cyber · off | Qwen4 Cyber · off | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · low | Qwen4 Cyber · xhigh | Inherit | Inherit |
 | `Generic-OpenAI` | high | Astra 6.3 · high | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Astra 6.3 · xhigh | Luna 6 · high | Inherit | Inherit | Astra 6.3 · high | Luna 6 · unsuffixed | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Luna 6 · low | Inherit | Inherit | Inherit | Parallel web · unsuffixed | Inherit |
@@ -75,6 +76,8 @@ Aliases are resolved below. **Inherit** means the preset does not assign that ro
 
 Glimmer, stock Qwen4, Qwen4 Cyber, Cyber-Frost, Mistral5 Nano, DeepSeek1214 and Mistral5 Flash each have Local, Astra and Blue presets. Local keeps review on the main model; Astra and Blue use Astra 6.3 at xhigh and high effort respectively.
 
+Cyber has two local choices. **MLX · Long** uses `Qwen4-Cyber-Local` on `qwen4-cyber` (18428). **oMLX · Parallel** uses `Qwen4-Cyber-oMLX-Parallel-Local` on `qwen4-cyber-omlx` (18439). [Prepare both engines](../../recipes/README.md#qwen4-on-mlx), switch the server first, then launch OMP with `--preset NAME --offline`. The services share one checkpoint, not a live cache.
+
 Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neither label guarantees fewer refusals or better answers. Cyber-Frost always reasons; its local selectors leave effort unspecified. No Inkling duo is offered for either model: RoadWarrior currently admits Inkling pairs only with Glimmer, stock Qwen4 and Nano.
 
 ## Setup
@@ -85,7 +88,7 @@ Qwen4 Cyber is refusal-reduced; Cyber-Frost is a cyber-focused post-train. Neith
 
 `/modelpreset switch NAME` switches the current session and normal global startup preset, not other running sessions. Loading models in RoadWarrior does not select an OMP preset.
 
-`python3 roadwarrior.py omp-presets --presets all` installs the routing extension and **four** bundled presets. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
+`python3 roadwarrior.py omp-presets --presets all` installs the routing extension, four starters and Cyber Parallel when its companion is available. It does not import this collection. The downloaded `Hybrid` assigns a cloud advisor; the bundled version keeps that advisor local.
 
 ### Local pairs
 

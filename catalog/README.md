@@ -4,7 +4,7 @@
 
 [Chat models](#chat-models) · [Agents](#agents) · [Runtimes](#runtimes) · [Image and video](#image-and-video) · [Desktop apps and integrations](#desktop-apps-and-integrations)
 
-RoadWarrior **1.0.0-rc.25** lists **34 chat model keys, 50 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
+RoadWarrior **1.0.0-rc.28** lists **36 chat model keys, 61 variants and 6 coding agents**. A listing means RoadWarrior has a configuration for it. It doesn't mean every client, tool call or context length has been tested. See the [M5 Max field guide](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) for measured context, speed and memory.
 
 ## Where to start
 
@@ -24,7 +24,7 @@ Replace `plan` with `install` to apply the choice. Stop the running model before
 
 ## Chat models
 
-**Bold variant names** are the first-install defaults for their keys. **Recommended** marks the hardware advisor's starters. **Experimental** means the installer flags that variant for limited testing, even when it's a starter. The dashboard stars one configured recipe per family based on RAM fit, readiness and recipe preferences. Temporary memory pressure can prevent loading without changing the star.
+**Bold variant names** are the first-install defaults for their keys. **Recommended** marks the hardware advisor's starters. **Experimental** means the installer flags that variant for limited testing, even when it's a starter. The dashboard stars family picks plus the Cyber oMLX companion when ready and within the RAM profile. Temporary memory pressure can prevent loading without changing the star.
 
 **Stock** means no refusal-reduction edit is advertised, not that the weights are unquantized. **Low-refusal** marks a checkpoint or adapter specifically described as refusal-reduced. **Abliterated** and **Uncensored** retain the distinct labels used by the catalog. These labels describe the weights, not a guarantee of how a model will respond. **Cyber post-train** alone doesn't imply ablation.
 
@@ -36,14 +36,22 @@ RAM is the installer's estimated minimum unified memory in GiB, not download siz
 
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
-| `qwen4-cyber` · 18428 | **`oq4e-mtp-mlxserve-26.12.4`** | 128 | 1,048,576 | **Recommended · Low-refusal · Experimental** — MLX-Serve 26.12.4. The Cyber edit is part of the checkpoint. Native MTP, request limit 10 and a 28 GiB prefix cache. |
-| `qwen4-omlx` · 18427 | **`oq4e-mtp-085`** | 48 | 32,768 | **Stock · Experimental** — oMLX 0.8.5. Uses the pinned Qwen4 tokenizer and processor code with MTP. |
+| `qwen4-cyber` · 18428 | **`oq4e-mtp-mlxserve-26.12.4`** | 128 | 1,048,576 | **Recommended · Low-refusal · Experimental** — MLX · Long. MLX-Serve 26.12.4, native MTP and 28 GB of RAM-only prefix cache. |
+| `qwen4-cyber` · 18439 as companion | `oq4e-mtp-089` | 128 | 1,048,576 | **Low-refusal · Experimental** — oMLX · Parallel. Shared Cyber weights, native MTP, 28 GB RAM-only cache and pinned tokenizer code. |
+| `qwen4-omlx` · 18427 | **`oq4e-mtp-089`** | 48 | 32,768 | **Stock · Experimental** — oMLX 0.8.9 with MTP, pinned tokenizer and processor code. |
+| `qwen4-omlx` · 18427 | `oq4e-mtp-085` | 48 | 32,768 | **Stock · Experimental** — oMLX 0.8.5 rollback. |
 | `qwen4-omlx` · 18427 | `oq4e-mlxserve-26.12.4` | 128 | 1,048,576 | **Stock · Experimental** — MLX-Serve 26.12.4. Reuses the oQ4e weights and adds shared prefix caching. Single-stream retrieval tested. |
 | `qwen4-gguf` · 18426 | **`q4km`** | 48 | 32,768 | **Stock · Experimental** — llama.cpp b13077. Q4_K_M weights with a Q8 vision projector, no draft model. |
 | `qwen4-gguf` · 18426 | `q4km-cyber-lora` | 96 | 1,048,576 | **Low-refusal · LoRA · Experimental** — llama.cpp b13077. Adds the Cyber adapter to stock GGUF and decodes without MTP. |
 | `qwen4-gguf` · 18426 | `q4km-cyber-lora-mtp` | 128 | 1,048,576 | **Low-refusal · LoRA · Experimental** — llama.cpp b13077. Adds a draft sidecar, MTP depth 3 and a 20 GiB prompt cache. |
 
-The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. The stock run checked retrieval; the Cyber run checked that a single request fit. Neither proves that ten full windows fit at once. The Cyber GGUF profiles were tested at 32K, not at their configured ceiling.
+The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system instructions, tools and input. Both Cyber engines retrieved seven markers at that length. This does not prove that ten full windows fit at once. Cyber GGUF was tested at 32K. With MLX-Serve primary, `qwen4-cyber-omlx` is the secondary **service** name for `switch`, not an additional install key. Selecting oMLX as the primary variant instead uses 18428.
+
+### NVIDIA Dory 2.0
+
+| Model key · port | Variant | RAM | Window | Runtime and use |
+|---|---|---:|---:|---|
+| `dory` · 18437 | **`loops-2`**, `loops-1`, `loops-3`, `loops-4` | 16 | 16,384 | **Stock · Experimental** — [4B BF16 text model](../recipes/README.md#nvidia-dory-20), pinned llama.cpp fork, one slot. All four depths share 7.68 GiB of weights. |
 
 ### Mistral 5 Flash
 
@@ -52,6 +60,7 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
 | `mistral5-flash` · 18434 | **`stq24-mtp`** | 128 | 1,048,576 | **Stock · Experimental** — NemoChonk 422B-A24B Preview. Sushi 1.11.1, STQ 2.4, MTP, KV8 and vision. |
+| `mistral5-flash` · 18434 | `stq24-mtp-1112` | 128 | 1,048,576 | **Stock · Experimental** — Sushi 1.11.2. Short code tested, long retrieval unqualified. |
 | `mistral5-dwarfstar` · 18436 | **`q2k-ssd-mtp`** | 128 | 1,048,576 | **Stock · Experimental** — DwarfStar `dd23541`, Q2_K routed experts, embedded vision and MTP. 24 GiB expert cache budget. Separate GGUF download. |
 | `mistral5-flash-obliterated` · 18435 | **`mxfp4-mtp`** | 128 | 1,048,576 | **Abliterated · Experimental** — 0xSero v7, MXFP4/BF16. Also streams active KV pages to SSD. Do not apply stock benchmark scores to these weights. |
 
@@ -62,6 +71,8 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
 | `mistral5-nano` · 18433 | **`mxfp4-mtp`** | 96 | 1,048,576 | **Stock · Experimental** — NemoChonk 95B-A7B Preview. Sushi 1.11.0, MXFP4 experts, MTP, KV8 and vision. Cold 1M prefill took 17m 23s. |
+| `mistral5-nano` · 18433 | `mxfp4-mtp-1112` | 96 | 1,048,576 | **Stock · Experimental** — Sushi 1.11.2. Short code tested, long retrieval unqualified. |
+| `muse-glimmer-omlx` · 18438 | **`mlx4-dflash2-089`** | 48 | 758,192 | **Stock · Experimental** — MLX 4-bit + DFlash2, four slots, no prefix cache. A separate export from Muse Inference. |
 | `muse-glimmer` · 18432 | **`int4-dflash2`** | 64 | 758,192 | **Stock · Experimental** — Meta Glimmer 1.5 30B. Muse Inference on Metal, INT4, DFlash-2, Q4 global KV and vision. Five slots, each with 750,000 input plus 8,192 output tokens. Earlier single-slot 1M retrieval required prefix reuse. |
 
 ### SelfForge 35B
@@ -98,6 +109,7 @@ The 1M MLX profiles reserve 8,192 output tokens, leaving 1,040,384 for system in
 | Model key · port | Variant | RAM | Window | Runtime and use |
 |---|---|---:|---:|---|
 | `deepseek1214-sushi` · 18431 | **`stq175-dspark-72`** | 128 | 1,048,576 | **Stock · Experimental** — Sushi 1.10.0, STQ 1.75, DSpark and vision. 72 GiB total budget. Cache bias 0.2 changes expert selection. |
+| `deepseek1214-sushi` · 18431 | `stq175-dspark-72-1112` | 128 | 1,048,576 | **Stock · Experimental** — Sushi 1.11.2. Short code tested, long retrieval unqualified. |
 | `deepseek1214` · 18429 | **`q2-ssd-vision`** | 128 | 1,048,576 | **Stock · Experimental** — DS4 Metal, Q2 GGUF and vision. 32 GiB expert cache, no drafting. |
 | `deepseek` · 8001 | **`quality128`** | 127 | 300,000 | **Abliterated** — DS4 Metal. V4 Flash 0731 text model with a DSpark draft model. |
 | `deepseek` · 8001 | `headroom128` | 96 | 65,536 | **Abliterated** — DS4 Metal. Smaller 0731 weights without DSpark, trading context for memory headroom. |
@@ -124,7 +136,8 @@ The 1017 profiles normally give OMP 73,728 tokens including output. SSD streamin
 | `inkling-stock` · 18422 | **`nvfp4-mxfp8`** | 32 | 32,768 | **Stock · Experimental** — MLX-LM. Original NVFP4/MXFP8 vision weights with a local response parser. |
 | `inkling-atomic` · 18424 | **`q4k`** | 32 | 32,768 | **Stock · Experimental** — llama.cpp b12600. AtomicChat AD-Q4_K text model without an adapter. |
 | `inkling-atomic` · 18424 | `q4k-lora` | 32 | 32,768 | **Uncensored · LoRA · Experimental** — llama.cpp b12600. Adds the AtomicChat adapter to the text-only base. |
-| `inkling-ggml` · 18425 | **`iq4nl`** | 32 | 32,768 | **Stock · Experimental** — llama.cpp b12600. Official IQ4_NL GGUF with a Q8 vision projector. |
+| `inkling-ggml` · 18425 | **`iq4nl-13678`** | 32 | 32,768 | **Stock · Experimental** — llama.cpp b13678. Official IQ4_NL GGUF with a Q8 vision projector. |
+| `inkling-ggml` · 18425 | `iq4nl` | 32 | 32,768 | **Stock · Experimental** — llama.cpp b12600 rollback. |
 | `inkling-ggml` · 18425 | `iq4nl-13171` | 32 | 32,768 | **Stock · Experimental** — llama.cpp b13171. Newer engine using the same IQ4_NL weights and projector. |
 
 All Inkling profiles normally use a 32,768-token OMP budget. The four `inkling-mtp` choices share one checkpoint.
@@ -152,22 +165,22 @@ python3 roadwarrior.py wire --models qwen4-cyber --agents omp,opencode,prime --d
 
 | Client key | Version | Integration |
 |---|---|---|
-| `omp` | 19.7.0 fallback | **Recommended · Primary** — Oh My Pi. All 34 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
-| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 34 keys. Use the standalone client to avoid a stale server catalog. |
-| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 34 keys. |
-| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 24 model keys. |
+| `omp` | 19.7.0 fallback | **Recommended · Primary** — Oh My Pi. All 36 model keys, named role presets and optional local settings. Keeps an existing OMP installation. |
+| `opencode` | 2.2.5 | **Optional** — OpenCode. Adds OpenAI-compatible provider entries for all 36 keys. Use the standalone client to avoid a stale server catalog. |
+| `prime` | 0.10.2 | **Optional** — Prime Agent. Adds provider and model definitions for all 36 keys. |
+| `hermes` | 0.22.5 | **Optional · Selected routes** — Hermes Agent. Uses a separate `hermes-local` profile for 26 model keys. |
 | `codex` | 0.166.0 | **Optional · Selected routes** — Codex CLI. `codex-local` uses separate Responses API profiles without replacing account settings. |
 | `claude` | 2.1.316 | **Optional · Selected routes** — Claude Code. `claude-local` uses the selected local Messages API route. |
 
-**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated`, `deepseek1214`, `deepseek1214-sushi`, `selfforge`, `qwen4-omlx` with `oq4e-mlxserve-26.12.4` only, `qwen4-cyber`, `mistral5-nano`, `mistral5-flash`, `mistral5-flash-obliterated` and `mistral5-dwarfstar`.
+**Codex and Claude local selectors** cover `nemotron-bolt`, `qwen-fp4-local`, `cyber-frost`, `deepseek1017-stock`, `deepseek1017-abliterated`, `deepseek1214`, `deepseek1214-sushi`, `selfforge`, `dory`, `muse-glimmer-omlx`, `qwen4-omlx` and `qwen4-cyber` (both MLX-Serve only), `mistral5-nano`, `mistral5-flash`, `mistral5-flash-obliterated` and `mistral5-dwarfstar`. Dory and oMLX Glimmer selectors are experimental; client tool loops are unqualified.
 
 The four Mistral routes, DeepSeek 1214 Sushi and full-weight Qwen4 Cyber passed streaming tool and receipt replay on both the Responses and Messages APIs. Chat retrieval is a separate test, not a full-window client session. Muse Glimmer returned 404 on both APIs. Use OMP, Prime, OpenCode or Hermes for Glimmer.
 
 To register an installed model in each compatible client, preview `python3 roadwarrior.py wire --models mistral5-dwarfstar --agents all --dry-run`. Remove `--dry-run` to apply. Use `codex-local --list`, `claude-local --list` or `hermes-local --list` to see the aliases. Start the server separately.
 
-**Hermes** covers `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, both `deepseek1017` keys, `deepseek1214`, `deepseek1214-sushi`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `qwen-fp4-local`, `qwen4-omlx`, `qwen4-cyber`, `cyber-frost`, `glm`, `nemotron-bolt`, `selfforge`, `muse-glimmer`, `mistral5-nano`, `mistral5-flash`, `mistral5-dwarfstar` and `mistral5-flash-obliterated`.
+**Hermes** covers `deepseek`, `deepseek-stock`, `deepseek-vision`, `deepseek-vision-stock`, both `deepseek1017` keys, `deepseek1214`, `deepseek1214-sushi`, `qwen`, `qwen-fast`, `qwen-stock`, `qwen36`, `qwen-fp4-local`, `qwen4-omlx`, `qwen4-cyber`, `cyber-frost`, `glm`, `nemotron-bolt`, `selfforge`, `dory`, `muse-glimmer`, `muse-glimmer-omlx`, `mistral5-nano`, `mistral5-flash`, `mistral5-dwarfstar` and `mistral5-flash-obliterated`.
 
-See the [four bundled OMP presets](../README.md#omp-presets) and the [OMP profiles page](../docs/omp-profiles.html) for role assignments and local/cloud model pairs. The page's 31 downloadable examples are not automatically installed by `--presets all`. Preparing a pair does not select it in OMP.
+See the [bundled OMP presets](../README.md#omp-presets) and the [OMP profiles page](../docs/omp-profiles.html) for role assignments and local/cloud model pairs. The page's 32 downloadable examples are not automatically installed by `--presets all`. Preparing a pair does not select it in OMP.
 
 ## Runtimes
 
@@ -183,7 +196,7 @@ Five OMP children tested Glimmer with 101,504; 101,509; 201,520; 201,542; and 30
 | **oMLX** | Serves MLX checkpoints with per-model settings. Used by Qwen, Inkling, Cyber-Frost and Nemotron. |
 | **llama.cpp** | Runs GGUF weights on Metal. Selected profiles add a vision projector, LoRA adapter or separate draft model. |
 | **DwarfStar (DS4)** | Runs Mistral 5 Flash, DeepSeek, GLM and Apex in separate versioned builds. Some use DSpark drafting or stream weights from SSD. |
-| **Sushi** | Runs STQ, EXL3 and MXFP4 packs. Both Mistral 5 Flash builds share 1.11.1. Nano retains 1.11.0 and DeepSeek 1214 uses 1.10.0. |
+| **Sushi** | Runs STQ, EXL3 and MXFP4 packs. Mistral 5 Flash defaults to 1.11.1, Nano to 1.11.0 and DeepSeek 1214 to 1.10.0. Stock variants also offer 1.11.2. |
 | **Muse Inference** | Runs Meta's Glimmer 1.5 INT4 vision export on Metal with DFlash-2. |
 | **MLX-LM** | **Experimental** — The Inkling stock profile uses the build from PR 2086 for its mixed-precision weights. |
 | **Paddock** | **Experimental** — Patched Metal runner for text-only Qwen3.6. `paddock-studio` opens its separate local UI on port 11500. |

@@ -48,9 +48,17 @@ const rows = models.map(model => {
   const links = element('div', undefined, 'route-links');
   const recipe = element('a', 'Recipe ↗');
   recipe.href = `https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#${model.recipe}`;
-  const scores = element('a', 'Scores ↓');
-  scores.href = `#scores-${model.release}`;
-  links.append(recipe, scores);
+  links.append(recipe);
+  if (model.release) {
+    const scores = element('a', 'Scores ↓');
+    scores.href = `#scores-${model.release}`;
+    links.append(scores);
+  }
+  if (model.key === 'qwen4-cyber' || model.key === 'qwen4-cyber-omlx') {
+    const compare = element('a', 'Engines ↓');
+    compare.href = '#cyber';
+    links.append(compare);
+  }
   const info = element('div');
   info.append(element('p', model.note));
   const tests = element('p', undefined, 'checks');
@@ -59,7 +67,8 @@ const rows = models.map(model => {
   info.append(tests);
   inside.append(info, spec, links);
   const cmd = element('div', undefined, 'cmd');
-  cmd.append(element('code', `python3 roadwarrior.py plan --components omp,${model.key} --variants ${model.key}=${model.variant}`));
+  const component = model.component ?? model.key;
+  cmd.append(element('code', `python3 roadwarrior.py plan --components omp,${component} --variants ${component}=${model.variant}`));
   row.append(summary, inside, cmd);
   guide.append(row);
   return { row, model, words: [model.key, model.name, model.task, model.note, model.runtime].join(' ').toLowerCase() };
@@ -84,26 +93,39 @@ filterGuide();
 document.querySelector('.picker').hidden = document.getElementById('filter').hidden = false;
 
 const methods = {fresh: 'Fresh retrieval', prefix: 'Prefix reuse', observed: 'Observed'};
-function chart(id, metric, format) {
-  const list = document.querySelector(`#${id} ol`);
-  const ranked = models.filter(m => Number.isFinite(m[metric]));
-  const ascending = id === 'memory';
-  ranked.sort((a, b) => ascending ? a[metric] - b[metric] : b[metric] - a[metric]);
-  const max = id === 'context' ? 1048576 : ranked[ascending ? ranked.length - 1 : 0]?.[metric];
+const chartSpecs = [
+  {id: 'speed', metric: 'speed', format: (value, model) => (model.estimated ? '~' : '') + value.toFixed(2)},
+  {id: 'memory', metric: 'gpuDelta', format: value => value.toFixed(2)},
+  {id: 'context', metric: 'context', format: tokens}
+];
+const chartSearch = document.getElementById('chart-search');
+const chartOrder = document.getElementById('chart-order');
+const testWindow = document.getElementById('test-window');
+const collator = new Intl.Collator('en', {numeric: true, sensitivity: 'base'});
+for (const chart of chartSpecs) {
+  const {id, metric, format} = chart;
+  const list = chart.list = document.querySelector(`#${id} ol`);
+  chart.records = [];
+  chart.empty = element('p', 'No matching measurements for these filters.', 'muted');
+  list.after(chart.empty);
+  const ranked = models.filter(model => Number.isFinite(model[metric]));
+  const scale = id === 'context' ? 1048576 : Math.max(...ranked.map(model => model[metric]));
   for (const model of ranked) {
     const item = element('li');
-    const name = element('span', model.short);
+    const name = element('span', model.name);
+    const engine = element('small', `${model.runtime} · ${model.variant}`, 'engine');
+    name.append(engine);
     if (id === 'context') {
-      item.className = model.method;
+      item.className = model.method ?? '';
       const timing = model.elapsed ? ` · ${model.elapsed}` : '';
-      name.append(element('small', methods[model.method] + timing));
+      name.append(element('small', `${methods[model.method] ?? 'Observed'}${timing}`));
     } else {
       item.dataset.window = model.serverWindow;
-      name.append(element('small', `${tokens(model.inputTokens)} input · ${tokens(model.serverWindow)} limit`));
+      name.append(element('small', `${tokens(model.inputTokens)} input · ${tokens(model.serverWindow)} server limit`));
     }
     const bar = element('i');
     const value = model[metric];
-    bar.style.setProperty('--pct', `${value * 100 / max}%`);
+    bar.style.setProperty('--pct', `${value * 100 / scale}%`);
     const amount = element('b', format(value, model));
     item.append(name, bar, amount);
     if (id === 'memory') {
@@ -112,30 +134,52 @@ function chart(id, metric, format) {
       process.setAttribute('aria-label', `${process.textContent} GiB macOS process footprint`);
       item.append(process);
     }
-    list.append(item);
+    const words = [model.key, model.name, model.short, model.runtime, model.variant].join(' ').toLowerCase();
+    chart.records.push({item, model, words});
   }
-  const missing = models.filter(m => !Number.isFinite(m[metric]));
+  const missing = models.filter(model => !Number.isFinite(model[metric]));
   if (missing.length) {
     const details = element('details', undefined, 'missing');
     details.append(element('summary', `No matching measurement · ${missing.length} routes`),
-      element('p', missing.map(m => m.short).join(' · ')));
+      element('p', missing.map(model => `${model.name} (${model.runtime ?? 'runtime not recorded'})`).join(' · ')));
     list.after(details);
   }
 }
-chart('speed', 'speed', (value, model) => (model.estimated ? '~' : '') + value.toFixed(2));
-chart('memory', 'gpuDelta', value => value.toFixed(2));
-chart('context', 'context', tokens);
-
-const testWindow = document.getElementById('test-window');
+function orderCharts() {
+  const order = chartOrder.value;
+  for (const {id, records, metric, list} of chartSpecs) {
+    records.sort(({model: a}, {model: b}) => {
+      const byName = collator.compare(a.name, b.name);
+      const byRuntime = collator.compare(a.runtime, b.runtime);
+      const byMetric = id === 'memory' ? a[metric] - b[metric] : b[metric] - a[metric];
+      if (order === 'runtime') return byRuntime || byName || byMetric;
+      if (order === 'model') return byName || byRuntime || byMetric;
+      return byMetric || byName || byRuntime;
+    });
+    list.replaceChildren(...records.map(record => record.item));
+  }
+}
+function filterCharts() {
+  const terms = chartSearch.value.toLowerCase().trim().split(/\s+/);
+  for (const {records, empty} of chartSpecs) {
+    let count = 0;
+    for (const {item, words} of records) {
+      item.hidden = !terms.every(term => words.includes(term)) ||
+        (item.dataset.window !== undefined && testWindow.value !== '' && item.dataset.window !== testWindow.value);
+      if (!item.hidden) count++;
+    }
+    empty.hidden = count > 0;
+  }
+}
 const limits = new Set(models.map(m => m.serverWindow).filter(Number.isFinite));
 for (const limit of [...limits].sort((a, b) => a - b)) {
   testWindow.add(new Option(tokens(limit), String(limit)));
 }
-testWindow.addEventListener('change', () => {
-  for (const row of document.querySelectorAll('.chart-pair li')) {
-    row.hidden = testWindow.value !== '' && row.dataset.window !== testWindow.value;
-  }
-});
+chartSearch.addEventListener('input', filterCharts);
+chartOrder.addEventListener('change', orderCharts);
+testWindow.addEventListener('change', filterCharts);
+orderCharts();
+filterCharts();
 testWindow.parentElement.hidden = false;
 
 const results = document.getElementById('results');

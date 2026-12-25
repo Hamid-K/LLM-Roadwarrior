@@ -79,7 +79,7 @@
       </div>
       <img class="neural-core" src="media/neural-core.webp" width="1848" height="1254" alt="A coral brain suspended above a processor, with four fine robotic arms reaching into a network of synapses.">
     </div>
-    <div class="scale wrap mono"><span>One Python file</span><span>34 chat routes</span><span>50 variants</span><span>6 agent clients</span><span>8 media packs</span></div>
+    <div class="scale wrap mono"><span>One Python file</span><span>36 chat model keys</span><span>61 variants</span><span>6 agent clients</span><span>8 media packs</span></div>
 
     <section id="console" class="dark">
       <div class="wrap exhibit">
@@ -123,7 +123,7 @@
       <div class="heading"><h2>What fits your Mac?</h2>
         <label id="filter" hidden>Unified memory <select id="ram"><option value="0">All sizes</option><option value="32">32 GiB</option><option value="48">48 GiB</option><option value="64">64 GiB</option><option value="96">96 GiB</option><option value="128">128 GiB</option><option value="256">256 GiB</option><option value="512">512 GiB</option></select></label>
       </div>
-      <p>Start with the task. Expand a model for its agent window, local checks and a command to preview the download. A star marks one pick per family on the reference Mac. It doesn’t mean the weights are already installed.</p>
+      <p>Expand a route for its window, local checks and command. Stars mark family picks on the reference Mac, including <a class="under" href="#cyber">two Qwen4 Cyber engines</a> for different workloads. A star doesn’t mean the model is installed.</p>
       <p class="muted"><b>Coding</b> checks a Python slice correction or a saved repair against seven cases. <b>Policy reasoning</b> checks exact answers on badge logs, access rights and retention rules. Each case allows 512 tokens, including thinking. These are small local tests, separate from the published scores.</p>
       <div class="picker" hidden>
         <input id="search" type="search" placeholder="Find a model, runtime or task" aria-label="Find a model, runtime or task">
@@ -138,35 +138,85 @@
       <details>
         <summary>Current concurrency defaults</summary>
         <p>Adjustable request and queue caps are <b>10</b> on supported Sushi, MLX-Serve, MLX-LM, oMLX and llama.cpp profiles. Native batch limits and memory guards still apply. Native DS4 has no adjustable parallel setting. Paddock uses batch width 10 and an in-flight limit of 10.</p>
-        <p><b>Glimmer uses five slots:</b> 750,000 input tokens plus 8,192 output tokens, or 758,192 total per request. Its native allocation limit rules out ten 1M slots. In llama.cpp, <code>--kv-unified</code> shares one KV pool across slots; ten full windows are not guaranteed to fit.</p>
-        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> Compare 31 downloadable presets. The installer includes four and the <a href="omp-profiles.html#advisor">routing extension</a> that blocks automatic model fallback for Local and Avanza. The JSON alone does not block inherited cloud retries.</p>
+        <p><b>Glimmer</b> uses five slots on Muse Inference and four on oMLX. Each allows 750,000 input plus 8,192 output tokens. Dory serves one request at a time. In llama.cpp, <code>--kv-unified</code> shares one KV pool across slots; ten full windows are not guaranteed to fit.</p>
+        <p><a class="under" href="omp-profiles.html">Choose OMP roles and model pairs →</a> Compare 32 downloadable presets. The installer offers four starters plus Cyber Parallel when available. Install the <a href="omp-profiles.html#advisor">routing extension</a> to block automatic fallback for Local and Avanza. The JSON alone does not block inherited cloud retries.</p>
       </details>
     </section>
 
     <section id="benchmarks" class="wrap chapter">
       <p class="folio">03 / Bench notes</p>
       <h2>On the M5 Max</h2>
-      <p>128 GB unified memory, one model at a time. These charts use all matching measurements, not just starred models. Each key represents one specific runtime and set of weights.</p>
+      <p>128 GB unified memory, one model at a time. Each bar identifies the model, runtime and weight variant. Search for DeepSeek to compare DS4 and Sushi, or search for a runtime to see which models ran on it.</p>
       <div class="chart-jump mono">
-        <a href="#speed">01 / Speed</a><a href="#memory">02 / Memory</a><a href="#context">03 / Context</a><a href="#scores">04 / Public scores</a>
+        <a href="#cyber">Cyber engines</a><a href="#speed">Speed</a><a href="#memory">Memory</a><a href="#context">Context</a><a href="#scores">Public scores</a>
       </div>
+      <section id="cyber" aria-labelledby="cyber-title">
+        <p class="folio">Qwen4 Cyber / Same weights · two engines</p>
+        <h3 id="cyber-title">Long chat or parallel work?</h3>
+        <p>One 32.82 GiB checkpoint, a 1,048,576-token window and a 28 GB RAM-only cache budget. Switch the server first, then choose its matching preset in OMP. Only one engine runs at a time.</p>
+        <div class="cyber-routes">
+          <article>
+            <h4><span class="star">★</span> MLX · Long</h4>
+            <p class="mono">MLX-Serve 26.12.4 · 18428</p>
+            <p>Default for long conversations. Faster on a single report and when resuming near the context limit.</p>
+            <div class="cmd"><code>python3 roadwarrior.py switch qwen4-cyber
+omp --preset Qwen4-Cyber-Local --offline</code></div>
+          </article>
+          <article>
+            <h4><span class="star">★</span> oMLX · Parallel</h4>
+            <p class="mono">oMLX 0.8.9 · 18439</p>
+            <p>Faster on four simultaneous code requests with native drafting. Reused more input tokens across OMP jobs.</p>
+            <div class="cmd"><code>python3 roadwarrior.py switch qwen4-cyber-omlx
+omp --preset Qwen4-Cyber-oMLX-Parallel-Local --offline</code></div>
+          </article>
+        </div>
+        <p><a class="under" href="omp-profiles.html#cyber-setup">Install both local presets →</a> Switching unloads the current model. A preset alone does not start a server.</p>
+        <table aria-label="Qwen4 Cyber measurements on M5 Max">
+          <thead><tr><th scope="col">Measured workload</th><th scope="col">MLX · Long</th><th scope="col">oMLX · Parallel</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Four code replies · drafting off</th><td>284.65 tok/s</td><td>276.81 tok/s</td></tr>
+            <tr><th scope="row">Four code replies · MTP on</th><td>286.87 tok/s</td><td>355.02 tok/s</td></tr>
+            <tr><th scope="row">OMP input tokens reused</th><td>75.15%</td><td>91.29%</td></tr>
+            <tr><th scope="row">One OMP report</th><td>2.59 s</td><td>4.37 s</td></tr>
+            <tr><th scope="row">Four OMP reports together</th><td>10.46 s</td><td>9.79 s</td></tr>
+            <tr><th scope="row">Changed prompt near 1M tokens</th><td>3.52 s</td><td>280.07 s</td></tr>
+          </tbody>
+        </table>
+        <p class="muted"><b>Cache reuse is not task speed.</b> OMP counts cached input tokens divided by total input across 36 jobs per engine, including unsuccessful attempts. The separate near-1M test changed the end of one growing prompt. MLX reused 1,032,192 tokens there; oMLX reused 368,640.</p>
+        <details><summary>How to read these measurements</summary>
+          <p>Code rates include prefill and count four 256-token replies per batch wall time, with thinking and prefix cache off. MTP means native multi-token prediction. The OMP tasks read files, wrote a report and checked the saved result. Times are medians of three trials; the parallel ranges overlapped. All 15 reports per engine passed after the instructions clarified the order of operations. The initial ambiguous instructions yielded 2/15 and 0/15 correct, respectively.</p>
+          <p>These are workload comparisons, not a universal ranking or the 128-token decode measurements below. <a class="under" href="https://github.com/Hamid-K/LLM-Roadwarrior/blob/main/recipes/README.md#qwen4-on-mlx">Setup and runtime details ↗</a></p>
+        </details>
+      </section>
       <div class="heading sample-scope">
-        <p>Each short test used the same text and generated 128 tokens. Tokenizers and chat templates counted 37–178 input tokens. The limit below each name is the server window configured for that measured run, not the amount used or necessarily today’s default.</p>
-        <label hidden>Compare by server window
+        <p>Short tests generated 128 tokens from the same text (37–178 input tokens). The server limit is from that run. Different quantizations can affect speed and memory, so a gap between bars isn’t necessarily a runtime gain.</p>
+        <div class="chart-controls" aria-label="Filter and order chart records">
+          <label>Find model or runtime
+            <input id="chart-search" type="search" placeholder="e.g. DeepSeek, Sushi, llama.cpp" autocomplete="off">
+          </label>
+          <label>Order bars
+            <select id="chart-order">
+              <option value="metric">Metric ranking</option>
+              <option value="model">Model name</option>
+              <option value="runtime">Runtime / version</option>
+            </select>
+          </label>
+        </div>
+        <label hidden>Short-test server window
           <select id="test-window"><option value="">All windows</option></select>
         </label>
       </div>
       <div class="chart-pair">
         <section class="speed" id="speed">
           <h3>Short replies</h3>
-          <p>Fastest first, including reasoning. ~ marks an estimate from streamed fragments rather than a rate reported by the engine.</p>
+          <p>Decode includes reasoning. ~ marks an estimate from streamed fragments rather than a rate reported by the engine.</p>
           <p class="mono">Decode <span>Tokens / second</span></p>
           <ol></ol>
           <a class="under" href="media/m5-max-decode.png">Open the speed graph ↗</a>
         </section>
         <section class="speed" id="memory">
           <h3>GPU memory increase</h3>
-          <p>Bars rank the rise in system GPU memory from before launch to after the reply, smallest first. This is not total RAM or peak use at long context.</p>
+          <p>Increase in system GPU memory from before launch to after the reply. This is not total RAM or peak use at long context.</p>
           <p class="mono">After reply · GiB <span>GPU Δ</span><span>Process</span></p>
           <ol></ol>
           <p class="muted"><strong>Process</strong> is the macOS footprint of the server and its workers. It can omit memory-mapped weights. The two columns overlap; don’t add them.</p>
