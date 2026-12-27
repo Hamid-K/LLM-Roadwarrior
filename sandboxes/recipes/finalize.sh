@@ -20,7 +20,7 @@ sha256sum /opt/image-recipes/* >/opt/image-manifests/recipes.sha256
 apt-get clean
 rm -rf /var/lib/apt/lists/* /root/.cache /root/.npm /root/.bash_history /opt/image-assets /tmp/* /var/tmp/*
 rm -f /etc/ssh/ssh_host_*key* /workspace/browser-proof.png
-# Browser/cache state from validation is never shipped.
-find ~agent/.cache -mindepth 1 -maxdepth 1 -exec rm -rf {} +
+# Native language parsers are an installed runtime dependency, not browser state.
+find ~agent/.cache -mindepth 1 -maxdepth 1 ! -name tree-sitter-language-pack -exec rm -rf {} +
 install -d -o agent -g agent ~agent/.cache /workspace
 printf '%s\n' "$role:packed-state-present" >/opt/image-manifests/packed-state

@@ -12,19 +12,113 @@
   ],
   "profiles": {
     "dev": {
-      "bytes": 2127239123,
-      "sha256": "02e32604de6ca55303b7f9e91de04885c18d3fb4b7a6ca00d2b349f552a4556b",
-      "verified": ["No default route", "OMP 19.8.14", "C, C++, Go, Rust, Node, Bun and Python", "Offline proptest", "13 Neovim grammars and highlight queries"]
+      "bytes": 2128389442,
+      "sha256": "1241dc7de39dcd6312903dedf0e7a4292ddb65bb47dd6c205092605abff1f616",
+      "verified": [
+        "No default route",
+        "OMP 19.8.14",
+        "C, C++, Go, Rust, Node, Bun and Python",
+        "Offline proptest",
+        "13 Neovim grammars and highlight queries"
+      ],
+      "cpus": 4,
+      "memory_mib": 8192,
+      "recipes": {
+        "base.sh": "b82ec5e530b5da226fb50ad4905200245d5c14218c31aa328872eb707cd5be65",
+        "finalize.sh": "2a3032a9546fe5afdb6bb56440c2db0e371df1b528d1000906ab40ac94ec7661",
+        "dev.sh": "be6c5f704d45a24941c8e3330d1645f2824f13dc400fc8efabf6332408959b1b",
+        "editor.lua": "dfabba02ebfb12abff432ccc66b7e5dfe46bae00ec2118ca79fc27bb8e1d1459",
+        "verify-dev.sh": "c33ceb620abd5b54035c5f986f408a1f5a26b44afa17032776964f65e8975271",
+        "verify-editor.lua": "a77823cc780e81fc0f80698234e858dcc886741d5a8507e8b257f17c29ba57dc"
+      },
+      "assets": {
+        "dev-omp-linux-arm64": "443d295404a20375635343310c8d74aa1edb95f807e10b70ff26416da48a2432",
+        "dev-nvim-linux-arm64-v0.13.0.tar.gz": "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
+        "dev-bun-linux-aarch64-v1.5.0.zip": "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159"
+      }
     },
     "internet": {
-      "bytes": 658859913,
-      "sha256": "932879c5f8cb175cac44f0c1c2f9ca492ef33f7fb20732866806fa8680ed370e",
-      "verified": ["No effective capabilities", "NoNewPrivs", "Host loopback listener unreachable", "Chromium PID and network namespaces and seccomp-BPF", "HTTPS page title and screenshot"]
+      "bytes": 658859133,
+      "sha256": "a4182f12581e7bf7dff0e89b053fec7d3efcaca7d1d4779d82b3bacacc094d09",
+      "verified": [
+        "No effective capabilities",
+        "NoNewPrivs",
+        "Host loopback listener unreachable",
+        "Chromium PID and network namespaces and seccomp-BPF",
+        "HTTPS page title and screenshot"
+      ],
+      "cpus": 2,
+      "memory_mib": 4096,
+      "recipes": {
+        "base.sh": "b82ec5e530b5da226fb50ad4905200245d5c14218c31aa328872eb707cd5be65",
+        "finalize.sh": "2a3032a9546fe5afdb6bb56440c2db0e371df1b528d1000906ab40ac94ec7661",
+        "internet.sh": "681392be123066795968a21cff71dd1d19f50a240caea7945b9ed1380cc03efc",
+        "browse.py": "670a87df4a4ec63c4a7164098a036fed870595d156cee116848eead9992fe232",
+        "verify-internet.py": "00ade3f0d4106cc014a5b3609b28db706cf1d97c4264f17776f62ebea7d355bd"
+      },
+      "assets": {}
     },
     "research": {
-      "bytes": 416548531,
-      "sha256": "8722abf8a663f672d662ce15626ef90f2f3c4b38fd36e98eedb70848697ff979",
-      "verified": ["No default route", "Graphviz SVG output", "SQLite aggregation", "pandas and SciPy linear regression"]
+      "bytes": 4316784353,
+      "sha256": "ddc7ba77541878a343a5d614c78e9462e2db5380af0c09d4ccf5955c97b8c69f",
+      "verified": [
+        "No default route",
+        "Full inherited dev/editor verification, including 13 Neovim grammars",
+        "15 pinned Python package versions",
+        "Ghidra 12.2 native ARM64 decompilation",
+        "Zword CLI and MCP handshake; guest OMP configuration",
+        "Rizin, radare2 and GDB/pwndbg",
+        "Eight pinned CodeQL query packs; C/C++ extraction and constant query",
+        "27 offline language parsers and Trailmark source parsing",
+        "Native Keystone/Capstone assembly/disassembly and LIEF ELF parsing",
+        "Two-second benign AFL++ run with ASan",
+        "honggfuzz instrumented compilation",
+        "Static x86-64 compilation and QEMU execution"
+      ],
+      "cpus": 4,
+      "memory_mib": 12288,
+      "recipes": {
+        "base.sh": "b82ec5e530b5da226fb50ad4905200245d5c14218c31aa328872eb707cd5be65",
+        "finalize.sh": "2a3032a9546fe5afdb6bb56440c2db0e371df1b528d1000906ab40ac94ec7661",
+        "dev.sh": "be6c5f704d45a24941c8e3330d1645f2824f13dc400fc8efabf6332408959b1b",
+        "editor.lua": "dfabba02ebfb12abff432ccc66b7e5dfe46bae00ec2118ca79fc27bb8e1d1459",
+        "verify-dev.sh": "c33ceb620abd5b54035c5f986f408a1f5a26b44afa17032776964f65e8975271",
+        "verify-editor.lua": "a77823cc780e81fc0f80698234e858dcc886741d5a8507e8b257f17c29ba57dc",
+        "research.sh": "6ccc1b2cddaa010520a2eca47ffe172dad73cfc140734fb3745065ab639380b2",
+        "verify-research.sh": "10408167d7374b02b3109b276405d846f65f42f0034e89cff9de7ef9a952f991"
+      },
+      "assets": {
+        "dev-omp-linux-arm64": "443d295404a20375635343310c8d74aa1edb95f807e10b70ff26416da48a2432",
+        "dev-nvim-linux-arm64-v0.13.0.tar.gz": "2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8",
+        "dev-bun-linux-aarch64-v1.5.0.zip": "24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159",
+        "research-ghidra-12.2-public.zip": "2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67",
+        "research-codeql-v2.27.7-linux-arm64.zip": "124892b1434a922e32f47af6a96307bf2d7d1a65cc4bc8e2e0bc832ea01b70a4",
+        "research-zword-v0.2.4-aarch64-unknown-linux-gnu.tar.gz": "73d9cfb1f8e43dd7cb5b670102c50aa26209a4f20406b695c98caf1044e86610"
+      },
+      "local_reference": {
+        "image": "omp-vuln-research",
+        "matching_ubuntu_packages": 551,
+        "matching_research_tool_manifest": true,
+        "matching_parser_inventory": true,
+        "inherited_floating_dependency_changes": {
+          "rust": {
+            "original": [
+              "rustc 1.103.0-nightly (9431e4e32 2026-12-23)"
+            ],
+            "rebuilt": [
+              "rustc 1.103.0-nightly (087137af9 2026-12-26)"
+            ]
+          },
+          "npm-global": {
+            "original": [
+              "pnpm@12.30.1"
+            ],
+            "rebuilt": [
+              "pnpm@12.31.0"
+            ]
+          }
+        }
+      }
     }
   },
   "skills": {
@@ -32,6 +126,13 @@
     "packets": 8,
     "files": 74,
     "executable_scripts": 32,
-    "verified": ["Unmodified upstream files", "OMP, Claude and Codex shared installation", "Repeat installation", "Conflicting skill left intact", "Codex-only installation"]
-  }
+    "verified": [
+      "Unmodified upstream files",
+      "OMP, Claude and Codex shared installation",
+      "Repeat installation",
+      "Conflicting skill left intact",
+      "Codex-only installation"
+    ]
+  },
+  "release": "1.0.0-rc.30"
 }

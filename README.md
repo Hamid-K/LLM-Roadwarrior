@@ -117,10 +117,10 @@ Choose **15. SmolVM sandboxes** in the terminal wizard or use the commands below
 | Profile | Default network | Included |
 |---|---|---|
 | `dev` | Offline | OMP, Neovim with 13 grammars, C/C++, Go, Rust, Python, Node and Bun |
-| `research` | Offline | Numerical and document analysis with NumPy, pandas, SciPy, Graphviz, SQLite and Pandoc |
+| `research` | Offline | Full `dev` stack plus the `omp-vuln-research` reverse-engineering, static-analysis, fuzzing and networking tools below |
 | `internet` | Public only | Playwright and headless Chromium with browser sandboxing and private-network blocking |
 
-Use Apple Silicon macOS and an authenticated GitHub CLI (`gh auth status`). `setup` installs a checksum-verified SmolVM 1.45.5 under `~/SmolVM/roadwarrior/`, without replacing a system install. Skip it if that exact version is already on `PATH`. Builds need internet access and use a temporary guest with a 40 GiB sparse disk. The Ubuntu digest and host downloads are pinned; guest packages can change between builds.
+Use Apple Silicon macOS and an authenticated GitHub CLI (`gh auth status`). `setup` installs a checksum-verified SmolVM 1.45.5 under `~/SmolVM/roadwarrior/`, without replacing a system install. Skip it if that exact version is already on `PATH`. Builds need internet access and use a temporary guest with a 40 GiB sparse disk. Research uses 4 vCPUs and 12 GiB RAM. The Ubuntu digest, host downloads and research tool releases are pinned; Ubuntu packages and development-language dependencies can change between builds.
 
 ```sh
 python3 roadwarrior.py sandbox setup
@@ -131,12 +131,32 @@ python3 roadwarrior.py sandbox run internet -- browse https://example.com --text
 python3 roadwarrior.py sandbox build dev
 python3 roadwarrior.py sandbox run dev -- bash
 python3 roadwarrior.py sandbox build research
-python3 roadwarrior.py sandbox run research -- /usr/bin/python3 -c 'import pandas; print(pandas.__version__)'
+python3 roadwarrior.py sandbox run research -- bash
 ```
 
-Each build must pass a fresh guest check before it is saved. `receipt.json` beside the local image records the Ubuntu digest, runtime version, image size and SHA-256, and the recipe hashes. Each `run` starts a disposable guest as UID 1000. No home folder, credentials or model server access is configured. Use `--online` before `--` for public internet in offline profiles. `--input DIR` mounts a dedicated directory read-only at `/input`; `--output DIR` makes a directory writable at `/output`. Treat downloaded files and web content as untrusted. `sandbox remove dev --yes` removes just that local build.
+Each build must pass a fresh guest check before it is saved. `receipt.json` beside the local image records the Ubuntu digest, runtime version, image size and SHA-256, recipe hashes and downloaded asset hashes. Each `run` starts a disposable guest as UID 1000. No home folder, credentials or model server access is configured. Use `--online` before `--` for public internet in offline profiles. `--input DIR` mounts a dedicated directory read-only at `/input`; `--output DIR` makes a directory writable at `/output`. Treat downloaded files and web content as untrusted. `sandbox remove dev --yes` removes just that local build.
 
 `python3 roadwarrior.py sandbox skills omp` installs eight [upstream SmolVM skills](https://github.com/smol-machines/smolvm/tree/bd63f292547ea19a0d0bd870b11a03a5b3c10bdb/docs) verbatim: coding-agent, throwaway-machine, dev-env, branch-and-checkpoint, credentials, pack, teardown and local-api. To share them, specify `omp claude codex` together. The first client stores the files; other selected clients link to them. Conflicting skills are not overwritten. Restart the selected clients to discover new skills.
+
+#### Research image details
+
+`research` builds the same layers as `omp-vuln-research`: Ubuntu → base → dev/editor → research. It does not substitute a data-analysis image or download a prebuilt VM.
+
+| Tools | Included configuration |
+|---|---|
+| Reverse engineering | Ghidra 12.2 with a locally compiled ARM64 decompiler and JDK 25; Zword 0.2.4 CLI/MCP; Rizin 0.9.1; radare2; GDB with pwndbg 2026.10.28; LLDB; binutils; patchelf; checksec |
+| Static analysis | CodeQL 2.27.7 ARM64; Semgrep 1.144.0; Trailmark 0.5.0; clang-tidy; cppcheck |
+| Fuzzing and coverage | AFL++; honggfuzz 2.6; cargo-fuzz 0.13.2; libFuzzer 18; Atheris 3.0.0; Hypothesis 6.151.9; boofuzz 0.4.2; ASan/UBSan; llvm-cov, gcov and lcov |
+| Binary and source libraries | Capstone 5.0.6; Keystone 0.9.2 built natively; Unicorn 2.1.3; LIEF 0.16.6; pyelftools 0.32; NetworkX 3.6.1; tree-sitter 0.25.2 and language-pack 1.10.9 with parsers retained offline |
+| Networking | Nmap, dig, iproute2, tcpdump, tshark, mitmproxy 12.1.2, Scapy 2.6.1, socat, netcat and OpenSSL; networking remains off unless explicitly enabled |
+| Cross-architecture | x86-64 GCC/G++ and binutils; QEMU user-mode and static emulators |
+| Development | The complete `dev` profile, including OMP 19.8.14, Neovim 0.13.0, its plugins and 13 grammars, C/C++, Go, Rust stable/nightly, Python, Node and Bun |
+
+CodeQL query packs are preinstalled at the original image's versions: C++ 1.10.2, C# 1.11.2, Go 1.6.16, Java 1.12.2, JavaScript 2.5.2, Python 1.9.2, Ruby 1.7.2 and Rust 0.1.48. CodeQL's licensing terms apply.
+
+The guest's OMP configuration registers `/usr/local/bin/zword-mcp` with a private `~/zword/store`, import root `/workspace`, and the compact tool catalog. No host configuration or credentials are copied. pwndbg automatic dependency updates are disabled. `/opt/image-manifests` records installed packages, tool versions, parser inventories and recipe hashes. Fresh offline verification exercises the dev/editor stack, native decompilation, MCP handshake, CodeQL extraction, a two-second benign AFL run and x86-64 execution.
+
+If you built the earlier numerical-analysis `research` profile, explicitly remove that disposable build with `sandbox remove research --yes`, then `sandbox build research`. Existing custom images outside RoadWarrior's sandbox directory are not changed.
 
 ### Interactive terminal (TUI)
 

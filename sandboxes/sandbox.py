@@ -33,6 +33,15 @@ ASSETS = {
                                           '2b7008f7f7dbf794b5d9e9a21422d629b4e46df98954b67eca1e0700c21f98b8'),
     'dev-bun-linux-aarch64-v1.5.0.zip': ('oven-sh/bun', 'bun-v1.5.0', 'bun-linux-aarch64.zip',
                                       '24f0230bcb70747cf48920197a22ba4e057d67636381a3a764b6a77f7062f159'),
+    'research-ghidra-12.2-public.zip': ('NationalSecurityAgency/ghidra', 'Ghidra_12.2_build',
+                                      'ghidra_12.2_PUBLIC_20261016.zip',
+                                      '2c2cd776db3c1f6a097ba418922378ac3649cadd5e844a6f5f088ae628a7be67'),
+    'research-codeql-v2.27.7-linux-arm64.zip': ('github/codeql-cli-binaries', 'v2.27.7',
+                                             'codeql-linux-arm64.zip',
+                                             '124892b1434a922e32f47af6a96307bf2d7d1a65cc4bc8e2e0bc832ea01b70a4'),
+    'research-zword-v0.2.4-aarch64-unknown-linux-gnu.tar.gz': (
+        'sai2fast/zword', 'v0.2.4', 'zword-v0.2.4-aarch64-unknown-linux-gnu.tar.gz',
+        '73d9cfb1f8e43dd7cb5b670102c50aa26209a4f20406b695c98caf1044e86610'),
 }
 GUEST_HOME = Path('/home') / 'agent'
 GUEST_ENV = (f'HOME={GUEST_HOME}', 'LANG=C.UTF-8', 'PLAYWRIGHT_BROWSERS_PATH=/opt/browsers',
@@ -133,8 +142,11 @@ def verify(image, profile):
 def build(profile, target):
     if target.exists() or target.is_symlink():
         raise ValueError(f'{profile} already exists. Verify it or explicitly remove it before rebuilding.')
-    files = ('base.sh', 'finalize.sh', *PROFILES[profile])
-    flags = ['--image', UBUNTU, '--cpus', '4', '--mem', '8192', '--storage', '40',
+    layers = ('dev', 'research') if profile == 'research' else (profile,)
+    files = ('base.sh', 'finalize.sh', *(name for layer in layers for name in PROFILES[layer]))
+    assets = {name: spec for name, spec in ASSETS.items() if name.split('-', 1)[0] in layers}
+    memory = '12288' if profile == 'research' else '8192'
+    flags = ['--image', UBUNTU, '--cpus', '4', '--mem', memory, '--storage', '40',
              '--block-private', '--workdir', '/tmp']
     for item in GUEST_ENV:
         flags.extend(['--env', item])
@@ -142,19 +154,19 @@ def build(profile, target):
         scratch = Path(work)
         folder = scratch / profile
         folder.mkdir()
-        if profile == 'dev':
-            for name, spec in ASSETS.items():
-                download(scratch / name, *spec)
+        for name, spec in assets.items():
+            download(scratch / name, *spec)
         with Guest().create(flags) as guest:
             guest.root('mkdir', '-p', '/opt/image-recipes', '/opt/image-assets')
             for name in files:
                 guest.copy(RECIPES / name, '/opt/image-recipes/' + name)
-            if profile == 'dev':
-                for name in ASSETS:
-                    guest.copy(scratch / name, '/opt/image-assets/' + name)
-            guest.root('bash', '/opt/image-recipes/base.sh', profile)
-            guest.root('bash', '/opt/image-recipes/' + profile + '.sh')
-            guest.root('bash', '/opt/image-recipes/finalize.sh', profile)
+            for name in assets:
+                guest.copy(scratch / name, '/opt/image-assets/' + name)
+            guest.root('bash', '/opt/image-recipes/base.sh', layers[0])
+            for layer in layers:
+                guest.root('bash', '/opt/image-recipes/' + layer + '.sh')
+            identity = 'omp-vuln-research' if profile == 'research' else profile
+            guest.root('bash', '/opt/image-recipes/finalize.sh', identity)
             guest.machine('stop')
             policy = ['--cpus', '2', '--mem', '4096'] if profile == 'internet' else ['--no-net']
             entry = ['/usr/local/bin/internet-entry'] if profile == 'internet' else []
@@ -164,7 +176,8 @@ def build(profile, target):
         image = folder / (profile + '.smolmachine')
         verify(image, profile)
         receipt = dict(profile=profile, smolvm=VERSION, ubuntu=UBUNTU, bytes=image.stat().st_size,
-                       sha256=digest(image), recipes={name: digest(RECIPES / name) for name in files})
+                       sha256=digest(image), recipes={name: digest(RECIPES / name) for name in files},
+                       assets={name: spec[3] for name, spec in assets.items()})
         (folder / 'receipt.json').write_text(json.dumps(receipt, indent=2) + '\n')
         folder.rename(target)
         print('Saved:', target / image.name)
