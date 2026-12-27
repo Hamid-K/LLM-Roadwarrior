@@ -8,6 +8,7 @@ Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each d
 
 | Test | Candidate | Decision | Technical reason |
 |---|---|---|---|
+| Dec 27 | Cyber oQ4e · MLX-Serve 26.12.4 · 96-token repair budget | Limited | Both reasoning-on attempts hit the cap before visible output. Disabling thinking returned the exact Python statement twice. Do not compare truncated replies with completed edits. |
 | Dec 27 | [MLX.fast `d81696c`](https://github.com/Layr-Labs/mlxfast-qwen4-35b-a3b-engine/tree/d81696c17187e632e53166d27ad1754145d198bb) · pinned stock oQ4e `1818a05` | Held | Public 512+128 capture passed: 353.0 vs 128.5 decode tok/s on [serial `13ef41d`](https://github.com/Layr-Labs/mlxfast-qwen4-35b-a3b-engine/tree/13ef41dc4adf0d62b616a93e603e659f041dfe7b). Separate raw-worker trial: 164 vs 9 s to ready, 98.7 vs 33.3 GiB peak allocation. First prefill added 81 s. Local runs, not an official score. |
 | Dec 27 | MLX.fast `d81696c` · Cyber oQ4e `aa3650d` · MTP depth 3 | Held | Including prompt handling, 121 vs 176 tok/s on a 256-token code reply; 171 vs 281 tok/s on four simultaneous 128-token replies. Swift worker vs cached MLX-Serve 26.12.4, not a kernel comparison. Memory pressure reached warning. No prefix reuse or vision in this worker. |
 | Dec 27 | MLX.fast · stock and Cyber checkpoint substitution | Skipped | Three stock shards and five Cyber shards differ from the pinned pack. Use the exact reference revision for the public token oracle. Compare Cyber against its own serial output. |
@@ -48,10 +49,23 @@ Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each d
 | Oct 5 | Qwen3.8 Stock · MLX-Serve 26.10.1 | Held | 20/24 typed cases; all four array-literal repeats failed. Fast passed 24/24 on the same runtime. |
 | Oct 3 | Qwen3.8 Fast / Stock and main oQ4e · initial refresh | Skipped | Fast and Stock needed ~77 GB with ~59 GB available. Main oQ4e opened a listener but refused first inference with HTTP 507. Later runs had different headroom. |
 
+## Ling 3.3 Flash
+
+| Test | Candidate | Decision | Technical reason |
+|---|---|---|---|
+| Dec 27 | [Stock Ling IQ1_M · 139.07 GB](https://huggingface.co/Xylolabs/Ling-3.3-flash-GGUF/tree/7cdfab310d138f822c227ba26a4291c2b0dfb7de) · [Xylolabs llama.cpp `d26bab5`](https://github.com/XylolabsInc/llama.cpp/commit/d26bab57f38d5c9d00ffcee2dd458998dc1e91d6) · Metal | Limited | `--load-mode mmap --cpu-moe --no-repack` at 4K worked. Both runs passed 6/6. The 141-token sequence decoded at 3.94–5.46 tok/s; six requests took 146–185 s excluding load. Other downloads were active. |
+| Dec 27 | Stock Ling 3.3 Flash IQ1_M · Xylolabs `d26bab5` · zero GPU layers | Held | 6/6 correct, 232.50 s total vs 185.10 and 146.15 s on adjacent Metal runs with CPU experts. Same four shards and prompts. |
+| Dec 27 | [Ling 3.3 Flash · modified JANGT1.5](https://huggingface.co/dealignai/Ling-3.3-flash-UNCENSORED-JANGT1.5/tree/007b43c0f9ce6440ad622a32c25a2dc370a6586b) · [vMLX `ad3fa22`](https://github.com/osaurus-ai/vmlx-swift/pull/911) | Limited | Arithmetic and Python repair matched twice each. Peak sampled process footprint reached 99.7 GiB. Memory pressure stopped the longer generation test and a retry with all guests stopped. No sustained decode or DSpark result. |
+| Dec 27 | [Strata 0.2.44 · Xylolabs Ling build](https://huggingface.co/Xylolabs/Ling-3.3-flash-Strata/tree/58e55e5c459c7bc474666671959ad642f2ea4a0f) | Skipped | The published runner targets Linux x86-64 and NVIDIA CUDA 13. The macOS Strata engine for NemoChonk is not this build. |
+| Dec 27 | Ling 3.3 Flash · oMLX 0.8.9 | Skipped | Support for `bailing_moe_v3_vl` was still under review in [oMLX #7096](https://github.com/jundot/omlx/pull/7096). The installed version predates it. |
+
 ## DeepSeek, GLM and Apex
 
 | Test | Candidate | Decision | Technical reason |
 |---|---|---|---|
+| Dec 27 | [Atomic Chat GLM-5.4 IQ1_M · 185 GB](https://huggingface.co/AtomicChat/GLM-5.4-Uncensored-GSQ-RCO-GGUF/tree/b04203c9b2245db6932e1792c597ae6b2e25a4b6) · llama.cpp b13729 · 60/79 layers on Metal | Limited | `--load-mode mmap --cpu-moe --no-repack -ngl 60 -ub 64` at 4K, low effort. 12.16 GiB Metal buffers plus 161.32 GiB host buffers, mostly file-backed. Correct arithmetic and repair took 40.98 and 66.34 s. A 16 GB GPU budget is not a 16 GB system requirement. |
+| Dec 27 | Atomic Chat GLM-5.4 IQ1_M · llama.cpp b13729 · 79/79 layers on Metal, CPU experts | Held | At 4K and `-ub 128`, Metal used 16.73 GiB including KV and compute. `--reasoning off` still produced reasoning. Arithmetic and repair took 51.28 and 146.26 s. The next reply exceeded 180 s; retrieval was not reached. |
+| Dec 27 | [CyberSeek 2 · DeepSeek 1214](https://www.lyber.ai/blog/introducing-cyberseek/) | Skipped | Hosted only. The publisher keeps the checkpoint private. A local run of base DeepSeek would not test the edited weights. |
 | Dec 24 | DeepSeek 1214 STQ 1.75 · Sushi 1.11.2 | Limited | Short code improved 10.6% over 1.10.0. Long retrieval and paired-model operation were not requalified. |
 | Dec | DeepSeek 1214 Q2 · DS4 `812770d` + DSpark | Held | Draft added 8.10 GiB to the 1M plan. Short decode 17.24 vs 18.31 tok/s target-only. Both 24 and 32 GiB draft trials hit the swap-growth stop. |
 | Dec | DeepSeek 1214 Q2 · 40 GiB expert cache | Held | Retrieval hit the 512 MiB swap-growth stop. Retained 32 GiB with the 1M allocation. |
@@ -86,6 +100,8 @@ Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each d
 
 | Test | Candidate | Decision | Technical reason |
 |---|---|---|---|
+| Dec 27 | Mistral 5 Nano · [Strata 0.2.42](https://github.com/Niko1221/Strata/releases/tag/v0.2.42) Metal 0.1.94 · GSQ-RCO IQ3_S + DMTP5 | Held | Six exact replies in 5.55 s vs 4.04 s with Sushi 1.11.0 MXFP4. Retrieval at 63.6K took 43.45 vs 30.41 s; both correct. Timings exclude model load. Different packs and transports. |
+| Dec 27 | Mistral 5 Nano · Strata 0.2.42 Metal · GSQ-RCO IQ3_S without DMTP5 | Held | Six replies in 9.80 and 9.59 s without drafting vs 5.55 s with it. Identical generated token IDs. DMTP5 accepted 415 of 458 drafts. |
 | Dec 24 | Glimmer INT4 · Muse Inference 0.1.0rc7 | Held | Short 128-token screen: 48.03 vs 48.08 output tok/s on rc6. No clear batch improvement; one patch request took 6.36 vs 0.80 s. |
 | Dec 24 | Glimmer MLX 4-bit + DFlash2 · oMLX 0.8.8 | Demoted | Short screen 43.56 vs 57.72 output tok/s on 0.8.9. Only 0.8.9 advanced to the paired comparison. |
 | Dec 24 | Glimmer MLX 4-bit + DFlash2 · oMLX 0.8.9 as sole route | Limited | Four-stream code improved 23.8% over INT4 rc6, but OMP Read took 10.03 vs 3.96 s and saved repair 16.42 vs 6.34 s. Different exports. Keep both. |
@@ -101,6 +117,7 @@ Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each d
 
 | Test | Candidate | Decision | Technical reason |
 |---|---|---|---|
+| Dec 27 | [Gemma 4 E2B](https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/tree/c6a1202a829ddd234650c1adaebfa7215c935c8b) · LiteRT-LM 0.22.0.dev20261220 · Core AI INT4 vs Metal mixed QAT | Limited | 13 alternating launches, MTP off. At 4,085 input, ANE vs GPU: 7,021 vs 7,597 prefill and 54.6 vs 110.6 decode tok/s. All 16K summaries preserved three facts; 3.81 vs 2.59 s. ANE dispatch verified. Different quantizations, not a chip-only comparison. |
 | Dec 24 | Inkling IQ4_NL · llama.cpp b13171 | Demoted | b13678 improved paired short-code throughput by 6.0% on the same weights and projector. b13171 remains selectable. |
 | Dec 24 | Inkling oQ4e MTP · oMLX 0.8.9 | Held | 84.65 vs 82.93 output tok/s on 0.8.4 in a three-request screen. Below the 5% threshold. |
 | Dec 16 | Inkling IQ4_NL · llama.cpp b13358 | Held | Short reply 2.15 vs 2.16 s on b13171. Launch to first answer rose from 5.35 to 7.94 s. |
@@ -126,10 +143,19 @@ Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each d
 | Oct 31 | 1.2.0 · GLM Q2, both Apex mixed Q2, DeepSeek text/vision GGUF and DS4.1 Q2 | Skipped | Unsupported GGUF layouts; the DeepSeek model family was also unavailable. Sidecars do not supply a decoder. |
 | Oct 31 | 1.2.0 · Qwen STQ 2.75 and GLM Sushi 2.4 | Skipped | Routed STQ/EXL3 tensors do not match the affine loader. |
 
+## Agent integrations
+
+| Test | Candidate | Decision | Technical reason |
+|---|---|---|---|
+| Dec 27 | Gemma 4 E2B · LiteRT-LM Core AI INT4 as a helper for Qwen4 Cyber MLX-Serve 26.12.4 | Limited | With simultaneous 4K classification, both tasks finished in 0.687 s vs 1.382 s on Qwen alone doing both. Main task: 0.527 s vs 0.521 s without a helper. All seven trials per setup passed. Direct requests, not an OMP preset test. |
+| Dec 27 | [Freefall 0.3.2](https://github.com/walidboulanouar/freefall/tree/23c2f77a6c980ef8a0a006e224c8325723bce5bb) · OMP stdio MCP | Limited | OMP discovered nine tools. The OpenAI-compatible provider identified 2/2 generated frames through Qwen4 Cyber. No desktop capture, speech or live input tested. Keep desktop access opt-in. |
+| Dec 27 | [wasmkernel-sandbox 0.1.1](https://github.com/Aditya1404Sal/wasmkernel/tree/v0.1.1) · offline Linux guest | Limited | Forked writes stayed separate and saved state reopened. The default guest user could not write to `/root`; use a writable guest directory. Not a test of native ARM64 toolchains. |
+
 ## Media and measurement exclusions
 
 | Test | Candidate | Decision | Technical reason |
 |---|---|---|---|
+| Dec 27 | Xylolabs Ling llama.cpp `d26bab5` · legacy `--mmap` option | Skipped | The launcher rejected the flag before loading. This build and upstream b13729 accept `--load-mode mmap`. |
 | Dec 25 | 256-token reasoning-on throughput as visible answer speed | Skipped | 85/108 requests generated no visible answer before the cap. Valid generated-token timings, not visible text throughput. |
 | Dec 25 | Qwen3.6 · 2,048-token bilingual accuracy budget | Limited | 9/16 answers truncated. Do not treat those nine as verified semantic errors. |
 | Dec 12 | Incomplete checkpoint sets | Skipped | Missing pinned files for DeepSeek 0731, both Vision routes, DeepSeek Stock, Qwen main/Stock/Sushi, GLM DS4, DS4.1 and both Apex variants. No inferred speeds. |
