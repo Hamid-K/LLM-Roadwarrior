@@ -157,6 +157,7 @@ This adds four starter presets plus Cyber Parallel when available, not the downl
 | Choose a model that fits your Mac | [Support catalog](catalog/README.md) |
 | Find exact weights, runtimes and settings | [Model recipes](recipes/README.md) |
 | Compare measured speed, context and memory | [M5 Max benchmarks](https://hamid-k.github.io/LLM-Roadwarrior/#benchmarks) |
+| Check why a runtime, quantization or setting was not selected | [Runtime decision ledger](DECISIONS.md) |
 | Compare publisher evaluations | [Public scores](https://hamid-k.github.io/LLM-Roadwarrior/#scores) |
 
 A configured context window is not a tested maximum. Publisher scores may use different weights, quantization or agent settings from the local recipes. Model weights and runtimes have their own licenses.
