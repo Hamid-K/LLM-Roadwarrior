@@ -110,6 +110,34 @@ To use a different model library, put `--root` before the command and use the sa
 python3 roadwarrior.py --root "$HOME/LocalAI/models" monitor open
 ```
 
+### Optional SmolVM sandboxes
+
+Choose **15. SmolVM sandboxes** in the terminal wizard or use the commands below. Build an Ubuntu 24.04 ARM64 guest on your Mac from [source recipes](sandboxes/). RoadWarrior publishes [verification results](sandboxes/verification.json), **not VM images**. Models and OMP can stay on the host. This option does not redirect agent commands automatically.
+
+| Profile | Default network | Included |
+|---|---|---|
+| `dev` | Offline | OMP, Neovim with 13 grammars, C/C++, Go, Rust, Python, Node and Bun |
+| `research` | Offline | Numerical and document analysis with NumPy, pandas, SciPy, Graphviz, SQLite and Pandoc |
+| `internet` | Public only | Playwright and headless Chromium with browser sandboxing and private-network blocking |
+
+Use Apple Silicon macOS and an authenticated GitHub CLI (`gh auth status`). `setup` installs a checksum-verified SmolVM 1.45.5 under `~/SmolVM/roadwarrior/`, without replacing a system install. Skip it if that exact version is already on `PATH`. Builds need internet access and use a temporary guest with a 40 GiB sparse disk. The Ubuntu digest and host downloads are pinned; guest packages can change between builds.
+
+```sh
+python3 roadwarrior.py sandbox setup
+python3 roadwarrior.py sandbox list
+python3 roadwarrior.py sandbox build internet
+python3 roadwarrior.py sandbox verify internet
+python3 roadwarrior.py sandbox run internet -- browse https://example.com --text
+python3 roadwarrior.py sandbox build dev
+python3 roadwarrior.py sandbox run dev -- bash
+python3 roadwarrior.py sandbox build research
+python3 roadwarrior.py sandbox run research -- /usr/bin/python3 -c 'import pandas; print(pandas.__version__)'
+```
+
+Each build must pass a fresh guest check before it is saved. `receipt.json` beside the local image records the Ubuntu digest, runtime version, image size and SHA-256, and the recipe hashes. Each `run` starts a disposable guest as UID 1000. No home folder, credentials or model server access is configured. Use `--online` before `--` for public internet in offline profiles. `--input DIR` mounts a dedicated directory read-only at `/input`; `--output DIR` makes a directory writable at `/output`. Treat downloaded files and web content as untrusted. `sandbox remove dev --yes` removes just that local build.
+
+`python3 roadwarrior.py sandbox skills omp` installs eight [upstream SmolVM skills](https://github.com/smol-machines/smolvm/tree/bd63f292547ea19a0d0bd870b11a03a5b3c10bdb/docs) verbatim: coding-agent, throwaway-machine, dev-env, branch-and-checkpoint, credentials, pack, teardown and local-api. To share them, specify `omp claude codex` together. The first client stores the files; other selected clients link to them. Conflicting skills are not overwritten. Restart the selected clients to discover new skills.
+
 ### Interactive terminal (TUI)
 
 Run `python3 roadwarrior.py` without a command for guided setup, diagnostics, repair and the model service picker. The picker can filter models, load or stop a service, and follow its log.

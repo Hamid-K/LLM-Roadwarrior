@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-27",
+  "platform": "macOS arm64",
+  "smolvm": "1.45.5",
+  "ubuntu": "ubuntu:24.04@sha256:90aa95dc2dc1c90f4757324b71c82f19bcafc69e46b22ac44fa3aeef7541a563",
+  "scope": "One local build per profile. Image hashes identify the builds tested, not expected hashes for new builds.",
+  "verified_for_each": [
+    "Fresh guest boot and UID 1000",
+    "Read-only input; output matched the input byte for byte",
+    "Workspace marker and mounts absent on next boot",
+    "Disposable machine removed after exit"
+  ],
+  "profiles": {
+    "dev": {
+      "bytes": 2127239123,
+      "sha256": "02e32604de6ca55303b7f9e91de04885c18d3fb4b7a6ca00d2b349f552a4556b",
+      "verified": ["No default route", "OMP 19.8.14", "C, C++, Go, Rust, Node, Bun and Python", "Offline proptest", "13 Neovim grammars and highlight queries"]
+    },
+    "internet": {
+      "bytes": 658859913,
+      "sha256": "932879c5f8cb175cac44f0c1c2f9ca492ef33f7fb20732866806fa8680ed370e",
+      "verified": ["No effective capabilities", "NoNewPrivs", "Host loopback listener unreachable", "Chromium PID and network namespaces and seccomp-BPF", "HTTPS page title and screenshot"]
+    },
+    "research": {
+      "bytes": 416548531,
+      "sha256": "8722abf8a663f672d662ce15626ef90f2f3c4b38fd36e98eedb70848697ff979",
+      "verified": ["No default route", "Graphviz SVG output", "SQLite aggregation", "pandas and SciPy linear regression"]
+    }
+  },
+  "skills": {
+    "revision": "bd63f292547ea19a0d0bd870b11a03a5b3c10bdb",
+    "packets": 8,
+    "files": 74,
+    "executable_scripts": 32,
+    "verified": ["Unmodified upstream files", "OMP, Claude and Codex shared installation", "Repeat installation", "Conflicting skill left intact", "Codex-only installation"]
+  }
+}
