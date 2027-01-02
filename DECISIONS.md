@@ -1,8 +1,38 @@
 # Runtime decision ledger
 
-Apple M5 Max, 128 GiB. Dates are test periods in 2026, not release dates. Each decision applies to the named combination only. See the [catalog](catalog/README.md) for current defaults and [recipes](recipes/README.md) for settings.
+Apple M5 Max, 128 GiB. Dates are test periods, not release dates. Entries without an explicit year before January 2027 refer to 2026. Each decision applies to the named combination only. See the [changelog](CHANGELOG.md) for release status, [catalog](catalog/README.md) for defaults and [recipes](recipes/README.md) for settings.
 
 **Demoted** = replaced in the named role. **Held** = measured, not selected for that role. **Limited** = useful only within the stated scope. **Skipped** = no valid comparison; not zero throughput. Repeated attempts with the same cause share a row. Revisit when the named constraint changes.
+
+## January 2, 2027 · unreleased selection changes
+
+| Test | Candidate | Decision | Technical reason |
+|---|---|---|---|
+| Jan 2 | MFLUX 0.24.0 · image API and new media pack installs | Demoted | Replaced by 0.25.0 for new installs. Qwen Image 2.1 Turbo generation peak fell from 30.15 to 21.62 GB and editing from 29.52 to 22.77 GB in a matched 1024² screen. Keep 0.24.0 for rollback and existing verified receipts. |
+| Jan 2 | Mistral 5 Nano 1.11.0 and Flash 1.11.1 · Sushi | Limited | Retain as long-window defaults. Sushi 2.0.0 is a separate 16K, two-slot choice on the same weights, not a replacement for the tested long windows. |
+| Jan 2 | Cyber oQ4e · oMLX 0.8.9 with MLX-Serve 26.12.4 | Limited | Keep the stable companion by default. `long-dev2` opts into 0.8.10.dev2 on the Parallel endpoint. Development results cover 160K, not the stable build's full-window capability. |
+| Jan 2 | MLX.fast `d81696c` · Cyber oQ4e | Held | Upstream HEAD still matched the December trial. No retest or new speed claim. In that trial four short simultaneous replies delivered 171 vs 281 tok/s on cached MLX-Serve 26.12.4. |
+
+## January 1, 2027 · runtime comparisons
+
+| Test | Candidate | Decision | Technical reason |
+|---|---|---|---|
+| Jan 1 | Cyber oQ4e MTP · oMLX 0.8.10.dev2 / MLX 0.33.0 vs 0.8.9 / 0.32.5 | Limited | Six candidates between seven controls. Paired median four-stream throughput +9.3%, changed 160K prompt wall time −20.6%, cached 170-token sequence wall time −25.1%. Cold first text improved only 4.3%. OMP passed 11/12 vs 13/14; one candidate repair produced correct code but failed the full client check. |
+| Jan 1 | Cyber oQ4e MTP · MLX-Serve 26.12.6 vs 26.12.4 | Held | One screen each: same 39.68 s to first text at 160K, changed prompt 0.85 vs 0.17 s, four streams 297 vs 328 output tok/s. Both passed tool replay, image and OMP tasks. |
+| Jan 1 | Cyber oQ4e · HorizonKV 0.9.0, refresh 32, vs 0.3.0 and native MLX-LM | Limited | All retrieved seven records at 65,536 and 131,072. At 131,072 the new build took 75.34 s vs 79.04 s and 60.13 s. Peak MLX memory 33.37 vs 33.37 and 37.08 GiB. Text only, no MTP. |
+| Jan 1 | Mistral 5 Nano MXFP4 · Sushi 2.0.0 vs 1.11.0 | Limited | 13 alternating launches at 16K, two slots. Paired median two-stream throughput +17.3%, OMP read plus saved repair −21.3% wall time. All 13 passed retrieval, vision, replay and OMP. Not a qualification at 1M or ten slots. |
+| Jan 1 | Mistral 5 Flash STQ 2.4 · Sushi 2.0.0 vs 1.11.1, 72 GiB | Limited | Both passed the 16K two-slot screen. Two exact replies took 7.06 vs 8.23 s and OMP repair 32.72 vs 43.67 s. One run per engine. |
+| Jan 1 | DeepSeek 1214 STQ 1.75 · Sushi 2.0.0 vs 1.10.0, DSpark, 72 GiB | Held | Two exact replies took 4.08 vs 3.69 s and solo 3.63 vs 2.87 s. Saved OMP repair improved to 14.65 vs 24.36 s. One 16K screen each. |
+| Jan 1 | Hy4.1-Flash STQ 2.25 · Sushi 2.0.0, 72 GiB, two slots | Limited | All three sequence replies truncated at 384 tokens. With 1,536 allowed, all completed correctly, including two concurrent requests in 10.16 s. Vision passed. One of two OMP repairs failed. |
+| Jan 1 | Muse Glimmer INT4 + DFlash2 · 0.1.0rc8 vs rc6 | Held | Two runs each passed vision, tools, OMP and eight reasoning responses. Reasoning took 55.74 vs 52.48 s total. No evidence to raise the 758,192-token limit. |
+| Jan 1 | Glimmer Thinkingless vs Shiftedx stock QAD INT4 `8340fe0` · oMLX 0.8.9 + DFlash2 | Limited | Four high-effort problems in both orders: both 8/8; 2,344 vs 3,555 tokens, 22.64 vs 36.61 s. Both passed images, tools, OMP and retrieval. Small task set, not a general accuracy claim. |
+| Jan 1 | Neutrino-2 Mac · Fermion 0.3.46 balanced KV, 32K vs Inkling oQ4e MTP 0.8.4 | Limited | At about 31.6K both retrieved the correct marker; 27.75 vs 12.60 s. Short capped replies reached 115–122 vs 82–85 output tok/s. Both missed one saved OMP repair in two runs. Inkling also lost a concurrent pair to an engine error. Neutrino at 65,536 passed retrieval at 41,865 tokens. |
+| Jan 1 | Apple on-device · OMP 19.9.1 helper | Limited | Correct arithmetic. Returned the right category with extra formatting, failing exact output. |
+| Jan 1 | MFLUX 0.25.0 vs 0.24.0 · Qwen Image 2.1 Turbo and FLUX.3 Klein | Limited | Eight 1024² outputs, seed 4207. Both edited the same cup while retaining the composition. Qwen generation peak MLX memory 21.62 vs 30.15 GB. FLUX edit time 43.15 vs 43.26 s. No speed conclusion from one seed. |
+| Jan 1 | Qwen-Image-3.5 | Skipped | No official local checkpoint found. Hosted requests were outside the authorized test. |
+| Jan 1 | Ideogram 4.6 Dev · MFLUX 0.25.0 | Skipped | Gated weights returned HTTP 401. Requires license acceptance and authorized Hugging Face access. |
+| Jan 1 | Freefall 0.6.0 vs 0.3.2 | Limited | Both returned nine matching MCP tool names and input schemas. No desktop capture, model traffic or input tested. |
+| Jan 1 | SmolVM 1.47.3 vs 1.45.5 | Limited | Both ran a disposable guest with the same rootfs and no network, then reported no machines. No performance or broader isolation claim. |
 
 ## Qwen4 and long-context engines
 
